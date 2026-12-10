@@ -105,6 +105,7 @@
           <div class="panel-heading map-heading">
             <div><h2 id="map-title">Bản đồ công viên</h2><p id="map-summary"></p></div>
             <div class="map-controls">
+              <button id="map-return" type="button" class="button">Về lịch trình</button>
               <button id="gps-toggle" type="button" class="button gps-toggle" aria-pressed="false">
                 <svg class="icon" aria-hidden="true"><use href="#i-gps"></use></svg> <span>Bật GPS</span>
               </button>
@@ -243,6 +244,9 @@
             <button id="quick-arrive" type="button" class="button">Đã tới</button>
             <button id="quick-complete" type="button" class="button route-button">Đã xong</button>
           </div>
+          <button id="next-map" type="button" class="button next-map-button" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Xem trên bản đồ
+          </button>
           <div id="quick-clock-controls" class="quick-clock-controls" hidden>
             <p id="quick-clock-note" class="data-source"></p>
             <button id="quick-clock-toggle" type="button" class="time-link">Dùng giờ Nhật hiện tại</button>
@@ -270,6 +274,7 @@
           <div class="wait-filters" role="group" aria-label="Lọc giờ chờ">
             <button type="button" class="chip" data-wait-filter="route" aria-pressed="true">Trong tuyến hôm nay</button>
             <button type="button" class="chip" data-wait-filter="busy" aria-pressed="false">Đông nhất</button>
+            <button type="button" class="chip" data-wait-filter="meets" aria-pressed="false">Gặp gỡ</button>
           </div>
           <ul id="wait-chart" class="wait-chart" aria-label="Giờ chờ theo thứ tự lịch trình" hidden></ul>
         </section>
@@ -301,7 +306,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.6</span>
+        <span id="app-version">v3.7</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -332,6 +337,7 @@
       <button id="edit-arrival" type="button" class="button" hidden>Sửa giờ tới…</button>
       <button id="undo-completion" type="button" class="button" hidden>Hoàn tác đã xong</button>
       <button id="skip-stop" type="button" class="button">Bỏ qua điểm này</button>
+      <button id="detail-ollivanders-cut" type="button" class="button route-button" hidden></button>
     </div>
     <form id="complete-form" class="planner-form" hidden>
       <label id="record-time-label" for="complete-time">Giờ hoàn thành (giờ Nhật)</label>
@@ -377,7 +383,8 @@
     </div>
     <p class="data-source maps-help">Dùng bản đồ và mốc đi bộ của UJP khi đi trong công viên.</p>
     </div>
-    <footer class="detail-dock">
+    <footer id="stop-detail-dock" class="detail-dock">
+      <button id="detail-to-schedule" class="button" type="button" hidden>Về lịch trình</button>
       <button id="close-detail-dock" class="button route-button" type="button">Đóng</button>
     </footer>
   </dialog>

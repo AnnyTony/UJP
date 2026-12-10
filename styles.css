@@ -243,6 +243,7 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .day-blocks { top: 31px; }
 .day-block { position: absolute; z-index: 2; top: calc(var(--lane) * 57px); display: grid; align-content: center; gap: 1px; min-height: 48px; padding: 4px 6px; border-color: var(--category); background: var(--category-pale); color: var(--category); font-size: .77rem; line-height: 1.1; }
 .day-block span { font-size: .68rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.day-block .day-time-source { color: var(--muted); font-size: .63rem; }
 .day-block strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .day-block.is-done { opacity: .7; }
 .day-block.is-inactive { opacity: .56; }
@@ -261,6 +262,7 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .timeline-button.is-projected-late .forecast-meta { color: #8b291c; }
 .quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
 .quick-actions > .button { min-width: 0; padding-inline: 5px; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.next-map-button { width: 100%; margin-top: 6px; color: var(--wine); }
 .quick-clock-controls { margin-top: 5px; }
 .quick-clock-controls p { margin: 0; }
 .time-link { min-height: 44px; border: 0; padding: 0 4px; background: transparent; color: var(--wine); font-size: .83rem; font-weight: 700; text-decoration: underline; }
@@ -303,6 +305,7 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .detail-grip { width: 36px; height: 5px; border-radius: 5px; background: #b9a9b2; position: absolute; top: 0; left: 50%; transform: translateX(-50%); pointer-events: none; }
 .detail-dock { position: sticky; bottom: 0; flex: none; background: var(--paper); border-top: 1px solid var(--line); padding: 8px clamp(14px, 4vw, 23px) 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .detail-dock .button { width: 100%; }
+.detail-dock.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .completion-state { color: var(--wine); font-size: .94rem; font-weight: 750; }
 .sheet::backdrop { background: linear-gradient(to top, transparent calc(var(--status-height) + var(--safe-bottom)), #22131bad calc(var(--status-height) + var(--safe-bottom))); }
 body:has(dialog[open]) { overflow: hidden; }
@@ -406,6 +409,7 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
   .quick-times summary { position: absolute; top: 10px; right: 11px; }
   .panel-heading { padding: 12px 10px; }
   .map-heading h2 { font-size: 1rem; }
+  .map-heading { flex-wrap: wrap; }
   .map-heading p { font-size: .79rem; }
   .map-controls { gap: 5px; }
   .gps-toggle { padding-inline: 7px; }

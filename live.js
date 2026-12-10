@@ -2,7 +2,9 @@
 
 const Live = (() => {
   const url = "https://api.themeparks.wiki/v1/entity/47f61fac-7586-41ac-ae80-61c9257cf33e/live";
+  const hoursUrl = "https://api.themeparks.wiki/v1/entity/47f61fac-7586-41ac-ae80-61c9257cf33e/schedule";
   const key = "ujp-live:" + new URL(".", location.href).pathname;
+  const hoursKey = key + ":hours";
   const interval = 5 * 60 * 1000;
   const clock = new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Tokyo", hourCycle: "h23", hour: "2-digit", minute: "2-digit"
@@ -15,6 +17,8 @@ const Live = (() => {
   };
 
   let cache = readCache();
+  let hoursCache = readCache(hoursKey);
+  let loadingHours = false;
   let byId = new Map();
   let byName = new Map();
   let controller = null;
@@ -23,8 +27,8 @@ const Live = (() => {
   let onChange = () => {};
   indexData();
 
-  function readCache() {
-    try { return JSON.parse(localStorage.getItem(key)) ?? {}; }
+  function readCache(storageKey = key) {
+    try { return JSON.parse(localStorage.getItem(storageKey)) ?? {}; }
     catch { return {}; }
   }
 
@@ -83,12 +87,16 @@ const Live = (() => {
     return performances(activity, date).map(slot => slot.start);
   }
 
-  function opening(date) {
+  function parkHours(date) {
     const park = cache.response;
     const hours = park?.operatingHours ?? park?.schedule;
-    if (!Array.isArray(hours)) return "";
-    const entry = hours.find(item => item?.date === date && (!item.type || item.type === "OPERATING"));
-    const opens = Date.parse(entry?.openingTime);
+    const forDate = item => item?.date === date && (!item.type || item.type === "OPERATING");
+    return (Array.isArray(hours) ? hours.find(forDate) : null)
+      ?? (Array.isArray(hoursCache.days) ? hoursCache.days.find(forDate) : null);
+  }
+
+  function opening(date) {
+    const opens = Date.parse(parkHours(date)?.openingTime);
     return Number.isFinite(opens) && jstDate(opens) === date ? jstTime(opens) : "";
   }
 
@@ -102,6 +110,32 @@ const Live = (() => {
     const time = item?.queue?.STANDBY?.waitTime;
     const minutes = item?.status === "OPERATING" && Number.isFinite(time) && time >= 0 ? time : null;
     return { minutes, status: item?.status, label: statusLabels[item?.status] ?? "Chưa có dữ liệu" };
+  }
+
+  function describe(activity, now = Date.now()) {
+    const data = wait(activity);
+    const old = Boolean(cache.fetchedAt) && !isFresh(now);
+    const date = jstDate(now);
+    const slots = performances(activity, date);
+    const next = slots.find(slot => slot.start >= now)?.start;
+    const ended = slots.length && slots.every(slot => (Number.isFinite(slot.end) ? slot.end : slot.start) < now);
+    const badge = (label, short, reason) => ({ ...data, label, short, reason, old, next });
+    if (data.status === "DOWN") return badge("Tạm dừng", "Tạm dừng", "Có thể mở lại trong ngày.");
+    if (data.status === "REFURBISHMENT") return badge("Đóng để bảo trì", "Bảo trì", "");
+    if (ended && data.minutes == null) return badge("Đã hết suất hôm nay", "Hết suất", "");
+    if (data.status === "CLOSED") {
+      const hours = parkHours(date);
+      const opens = Date.parse(hours?.openingTime);
+      const closes = Date.parse(hours?.closingTime);
+      if (now >= closes) return badge("Đã hết giờ hoạt động", "Hết giờ", "Công viên đóng cửa lúc " + jstTime(closes) + " giờ Nhật.");
+      if (now < opens) return badge("Chưa tới giờ mở cổng", "Chưa mở", "Công viên mở lúc " + jstTime(opens) + " giờ Nhật.");
+      if (next != null) return badge("Chưa tới giờ diễn", "Chưa mở", "");
+      if (Number.isFinite(opens) && Number.isFinite(closes)) {
+        return badge("Đóng trong giờ công viên mở", "Đóng", "Kiểm tra giờ mở lại trong app USJ.");
+      }
+      return badge("Đang đóng", "Đóng", "Kiểm tra giờ mở lại trong app USJ.");
+    }
+    return badge(data.label, "", "");
   }
 
   function summary() {
@@ -167,12 +201,42 @@ const Live = (() => {
     }
   }
 
-  function poll() {
-    if (navigator.locks && navigator.onLine && !document.hidden) {
-      return navigator.locks.request(key, { ifAvailable: true }, lock => lock ? refresh() : undefined)
-        .catch(refresh);
+  async function refreshHours() {
+    const now = Date.now();
+    const stored = readCache(hoursKey);
+    if ((stored.attemptedAt ?? 0) > (hoursCache.attemptedAt ?? 0)) {
+      hoursCache = stored;
+      if (hoursCache.days) notify();
     }
-    return refresh();
+    if (!navigator.onLine || document.hidden || loadingHours || jstDate(now) === jstDate(hoursCache.fetchedAt ?? 0)
+        || now - (hoursCache.attemptedAt ?? 0) < 60 * 60 * 1000) return;
+    hoursCache.attemptedAt = now;
+    loadingHours = true;
+    const request = new AbortController();
+    const timeout = setTimeout(() => request.abort(), 10000);
+    try {
+      const response = await fetch(hoursUrl, { cache: "no-store", signal: request.signal });
+      if (!response.ok) return;
+      const payload = await response.json();
+      if (!Array.isArray(payload.schedule) || !payload.schedule.length) return;
+      hoursCache = { attemptedAt: now, fetchedAt: Date.now(), days: payload.schedule };
+      notify();
+    } catch { /* Giữ giờ đã lưu nếu mất mạng. */ }
+    finally {
+      clearTimeout(timeout);
+      loadingHours = false;
+      try { localStorage.setItem(hoursKey, JSON.stringify(hoursCache)); }
+      catch { /* Dùng giờ trong phiên hiện tại. */ }
+    }
+  }
+
+  function poll() {
+    const update = () => Promise.all([refresh(), refreshHours()]);
+    if (navigator.locks && navigator.onLine && !document.hidden) {
+      return navigator.locks.request(key, { ifAvailable: true }, lock => lock ? update() : undefined)
+        .catch(update);
+    }
+    return update();
   }
 
   function start(render) {
@@ -182,7 +246,7 @@ const Live = (() => {
     window.addEventListener("offline", () => { controller?.abort(); notify(); });
     window.addEventListener("pagehide", () => controller?.abort());
     window.addEventListener("pageshow", poll);
-    window.addEventListener("storage", event => { if (event.key === key) poll(); });
+    window.addEventListener("storage", event => { if (event.key === key || event.key === hoursKey) poll(); });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) controller?.abort();
       else poll();
@@ -190,6 +254,6 @@ const Live = (() => {
     poll();
   }
 
-  return { start, wait, performances, showtimes, opening, jstTime, jstDate, isFresh, summary,
+  return { start, wait, describe, performances, showtimes, opening, jstTime, jstDate, isFresh, summary,
     fetchedAt: () => cache.fetchedAt ?? 0 };
 })();

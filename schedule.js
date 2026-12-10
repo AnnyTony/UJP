@@ -21,6 +21,11 @@ const Schedule = (() => {
     return Math.max(low, Math.min(high, value));
   }
 
+  function standbyMinutes(keys, waits, fallback = 0) {
+    const available = (keys ?? []).map(key => waits[key]).filter(Number.isFinite);
+    return available.length ? Math.min(...available) : fallback;
+  }
+
   function waitRatio(finished) {
     const samples = Object.values(finished)
       .filter(item => Number.isFinite(item.wait) && item.wait >= 0 && item.standby > 0)
@@ -37,7 +42,9 @@ const Schedule = (() => {
     const open = Number.isFinite(visit.eventStart) ? visit.eventStart : minutes(visit.timedStart);
     const planStart = visit.forecastStart ?? (Number.isFinite(open) ? open : start);
     const expressKeys = (EXPRESS_RIDES[visit.id] ?? []).filter(key => !visit.deferred?.includes(key));
-    const standby = (visit.waitsFor ?? []).map(key => waits[key]).filter(Number.isFinite);
+    const standby = standbyMinutes(visit.waitsFor, waits, visit.defaultWait);
+    const originalStandby = visit.originalWaitsFor
+      ? standbyMinutes(visit.originalWaitsFor, waits, visit.originalDefaultWait) : standby;
     const dwell = Math.max(0, visit.dwellMinutes ?? 15);
     const anchor = Number.isFinite(open);
     const meetAhead = visit.event === "parade" || visit.event === "christmas" ? 15 : visit.showExtra ? 5 : 0;
@@ -47,7 +54,7 @@ const Schedule = (() => {
       planStart, dwell, minDwell: Math.min(dwell, visit.minDwell ?? dwell), open, anchor, deadline,
       meetBy: visit.timedEnd ? deadline : open - meetAhead,
       express: expressKeys.length ? estimateExpress(waits[expressKeys[0]], ratio) : 0,
-      standby: visit.extraWait ?? (standby.length ? Math.min(...standby) : visit.defaultWait ?? 0)
+      standby: visit.extraWait ?? Math.min(standby, originalStandby)
     };
   }
 
@@ -91,7 +98,9 @@ const Schedule = (() => {
           continue;
         }
         row.standby = Math.min(row.standby, Math.max(0, latest - arrival - 5));
-        row.dwell = Math.min(row.dwell, latest - arrival - row.standby);
+        // Tính phần trò đã bỏ cả khi vòng chơi đã được rút ngắn để kịp vé Nintendo.
+        const available = latest - arrival - row.standby - (visit.childDwellCut ?? 0);
+        row.dwell = Math.min(row.dwell, Math.max(0, available));
       }
       if (info.anchor) {
         row.anchor = true;
