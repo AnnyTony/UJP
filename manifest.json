@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Giáng sinh ở USJ",
+  "short_name": "USJ 25/12",
+  "description": "Bản đồ và lịch trình gia đình ở Universal Studios Japan ngày 25/12/2026.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ef",
+  "theme_color": "#771b34",
+  "icons": [
+    { "src": "./icons/usj-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/usj-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

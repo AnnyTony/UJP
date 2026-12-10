@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#771b34">
+  <meta name="description" content="Bản đồ và lịch trình đi Universal Studios Japan của gia đình ngày 25/12/2026.">
+  <title>Giáng sinh ở USJ · 25/12/2026</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/usj-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/usj-192.png">
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./stops.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    <symbol id="i-gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-5 1-6m4 11-1-5-3-3m-5 1 2-4 3-2 4 4 3 1"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="trip-title">
+        <p class="trip-date">OSAKA <span aria-hidden="true"></span> THỨ SÁU, 25/12/2026</p>
+        <h1>Giáng sinh ở <em>USJ</em></h1>
+        <p class="trip-meta">Universal Studios Japan <span>·</span> 2 người lớn, 1 trẻ em</p>
+      </div>
+      <div class="masthead-art" aria-hidden="true">
+        <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span>
+        <svg class="spark spark-one"><use href="#i-spark"></use></svg>
+        <svg class="spark spark-two"><use href="#i-spark"></use></svg>
+      </div>
+      <div class="japan-clock" role="group" aria-label="Giờ Nhật (JST)">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span class="clock-label-desktop">Giờ Nhật (JST)</span><span class="clock-label-mobile" aria-hidden="true">JST</span></span>
+        <time id="jst-clock">--:--:--</time>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <nav class="view-nav" aria-label="Chế độ xem">
+      <div class="tabs">
+        <button id="tab-map" type="button" aria-controls="map-view" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg> Bản đồ
+        </button>
+        <button id="tab-timeline" type="button" aria-controls="timeline-view" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> Lịch trình
+        </button>
+      </div>
+      <span id="connection" class="connection" role="status" hidden></span>
+    </nav>
+
+    <div class="dashboard">
+      <div class="workspace">
+        <section id="map-view" class="panel map-panel" aria-labelledby="map-title">
+          <div class="panel-heading map-heading">
+            <div><h2 id="map-title">Bản đồ công viên</h2><p id="map-summary"></p></div>
+            <div class="map-controls">
+              <button id="gps-toggle" type="button" class="button gps-toggle" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-gps"></use></svg> <span>Bật GPS</span>
+              </button>
+              <button id="recenter" type="button" class="button recenter-button" aria-label="Về vị trí tôi" title="Về vị trí tôi" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> <span>Về vị trí tôi</span>
+              </button>
+            </div>
+          </div>
+          <p id="gps-message" class="map-gps-status" role="status" hidden></p>
+          <div class="map-frame">
+            <div id="map" aria-label="Bản đồ các điểm dừng">
+              <p id="map-loading" class="map-message" role="status">Đang mở bản đồ…</p>
+            </div>
+            <span id="map-background-status" class="map-tile-notice" role="status" hidden></span>
+            <button id="copy-stops" type="button" class="button calibration-button" hidden>Sao chép JSON của stops.js</button>
+          </div>
+          <div class="map-footer">
+            <ul class="legend" aria-label="Chú giải bản đồ">
+              <li><span class="legend-dot express-timed"></span> Express hẹn giờ</li>
+              <li><span class="legend-dot express-anytime"></span> Express linh hoạt</li>
+              <li><span class="legend-dot non-express"></span> Điểm tham quan</li>
+              <li><span class="legend-dot event"></span> Sự kiện</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="timeline-view" class="panel timeline-panel" aria-labelledby="timeline-title" hidden>
+          <div class="panel-heading"><div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div></div>
+          <ol id="timeline-list" class="timeline-list"></ol>
+        </section>
+      </div>
+
+      <aside class="sidebar" aria-label="Điều phối lịch trình">
+        <section class="panel progress-panel" aria-labelledby="next-title">
+          <div class="progress-top"><h2 id="next-title">Điểm tiếp theo</h2><span id="progress-count"></span></div>
+          <div id="progress-track" class="progress-track" role="progressbar" aria-label="Tiến độ chuyến đi" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+            <span id="progress-fill"></span>
+          </div>
+          <div id="next-stop" class="next-stop"></div>
+          <p id="distance" class="distance" hidden></p>
+        </section>
+
+        <section class="panel express-panel" aria-labelledby="express-title">
+          <div class="express-heading">
+            <span class="ticket-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+            <h2 id="express-title">Express sắp tới</h2>
+          </div>
+          <button id="express-link" class="express-link" type="button" hidden></button>
+          <p id="express-time" class="express-time"></p>
+          <span id="countdown" class="countdown" hidden></span>
+          <p id="active-express" class="active-express" hidden></p>
+        </section>
+
+        <section class="panel plan-panel" aria-labelledby="plan-title">
+          <h2 id="plan-title">Chọn phương án</h2>
+          <div class="plan-options" aria-label="Phương án lịch trình" role="group">
+            <button type="button" data-plan="A" aria-pressed="true">A · Có diễu hành</button>
+            <button type="button" data-plan="B" aria-pressed="false">B · WaterWorld</button>
+          </div>
+          <p id="plan-description"></p>
+          <details class="quick-times" id="quick-times">
+            <summary><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Giờ thực tế</summary>
+            <label for="evening-time">Giờ vào Nintendo buổi tối</label>
+            <div class="time-field"><input id="evening-time" type="time" aria-describedby="time-help"><button id="clear-evening" type="button" class="button clear-time" aria-label="Xóa giờ Nintendo tối">Xóa</button></div>
+            <label for="parade-time">Giờ diễu hành thực tế</label>
+            <div class="time-field"><input id="parade-time" type="time" aria-describedby="time-help"><button id="clear-parade" type="button" class="button clear-time" aria-label="Xóa giờ diễu hành">Xóa</button></div>
+            <p id="time-help">Nhập giờ Nhật theo vé Nintendo và lịch trong ứng dụng USJ. App tự lưu giờ bạn nhập.</p>
+          </details>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="page-footer">
+      <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Giờ mở cửa &amp; suất diễn USJ</a>
+      <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
+      <button id="reset" type="button" class="button">Đặt lại ngày mới</button>
+    </footer>
+    <noscript>Bật JavaScript để xem bản đồ và lịch trình.</noscript>
+  </main>
+
+  <dialog id="stop-dialog" class="sheet" aria-labelledby="detail-name">
+    <div class="sheet-header">
+      <span id="detail-number" class="stop-number"></span>
+      <button id="close-detail" type="button" class="button close-button" aria-label="Đóng chi tiết" autofocus>×</button>
+    </div>
+    <h2 id="detail-name"></h2>
+    <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
+    <p id="detail-express" class="detail-express" hidden></p>
+    <p id="detail-option" class="detail-express" hidden></p>
+    <div class="detail-directions">
+      <h3><svg class="icon" aria-hidden="true"><use href="#i-walk"></use></svg> Đi theo mốc</h3>
+      <p id="detail-landmarks"></p>
+    </div>
+    <h3>Lưu ý tại điểm dừng</h3>
+    <p id="detail-tips"></p>
+    <label class="note-label" for="detail-note">Ghi chú của gia đình</label>
+    <textarea id="detail-note" rows="2" maxlength="2000" placeholder="Thêm ghi chú…" spellcheck="true"></textarea>
+    <div class="sheet-actions">
+      <label id="done-label" class="done-control"><input id="detail-done" type="checkbox"> Đã xong</label>
+      <a id="detail-map-link" class="button route-button" target="_blank" rel="noopener">Chỉ đường Google Maps</a>
+    </div>
+  </dialog>
+
+  <dialog id="reset-dialog" class="sheet reset-sheet" aria-labelledby="reset-title">
+    <h2 id="reset-title">Đặt lại ngày mới?</h2>
+    <p>Tiến độ, ghi chú và giờ tự nhập trên thiết bị này sẽ bị xóa. Lịch quay về phương án A.</p>
+    <div class="sheet-actions">
+      <button id="cancel-reset" type="button" class="button" autofocus>Giữ lịch hiện tại</button>
+      <button id="confirm-reset" type="button" class="button route-button">Đặt lại</button>
+    </div>
+  </dialog>
+
+  <dialog id="export-dialog" class="sheet" aria-labelledby="export-title">
+    <div class="sheet-header"><h2 id="export-title">JSON để hiệu chỉnh ghim</h2><form method="dialog"><button class="button close-button" aria-label="Đóng bản JSON">×</button></form></div>
+    <p>Chọn và sao chép nội dung dưới đây để thay mảng STOPS trong stops.js.</p>
+    <textarea id="export-json" aria-label="JSON của các điểm dừng" rows="8" readonly></textarea>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <footer class="status-bar" aria-label="Trạng thái chuyến đi">
+    <span id="bar-clock">JST --:--</span>
+    <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
+    <span id="bar-done"></span>
+    <span id="bar-gps">GPS: OFF</span>
+    <span id="bar-plan">PA A</span>
+  </footer>
+</body>
+</html>
