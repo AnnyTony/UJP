@@ -2,7 +2,7 @@
 const VERSION = "3.4";
 const SCOPE = self.registration.scope;
 const PREFIX = "ujp-usj:" + new URL(SCOPE).pathname + ":";
-const SHELL = PREFIX + "shell-" + VERSION;
+const SHELL = PREFIX + "shell-" + VERSION + "-2";
 const CDN = PREFIX + "leaflet-" + VERSION;
 const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
 const CDN_URLS = new Set([LEAFLET + "leaflet.js", LEAFLET + "leaflet.css"]);

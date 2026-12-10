@@ -1672,7 +1672,7 @@ function applyImported() {
 function refreshLegacyAdjustment() {
   const previous = state.adjustment;
   if (!previous || previous.model === 4 || !previous.fromKey) return false;
-  visits = routeVisits();
+  visits = previous.rows.length ? routeVisits() : originalRoute();
   state.adjustment = calculate(previous.start, previous.rest, previous.fromKey);
   return true;
 }
