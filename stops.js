@@ -3,6 +3,7 @@ const TRIP_DATE = "2026-12-25";
 const MAP_CENTER = [34.6659, 135.4325];
 const OFFLINE_MAP_BOUNDS = [[34.659479015, 135.421042573], [34.671520548, 135.441957427]];
 const INDOOR_SHOWS = ["sing", "george", "monsters"];
+const OLLIVANDERS_MINUTES = 30;
 const TAX_FREE = "Từ 01/11/2026, tại cửa hàng đưa hộ chiếu để ghi nhận giao dịch đủ điều kiện, trả giá đã gồm thuế và giữ hóa đơn. Ngày về 31/12 tại Kansai, xác nhận hàng với hải quan trước khi gửi hành lý. Cửa hàng hoặc đơn vị hoàn thuế xử lý khoản hoàn sau xác nhận.";
 
 const STOPS = [
@@ -42,8 +43,10 @@ const STOPS = [
     time: "12:20–13:40", type: "express-anytime", lat: 34.668194, lng: 135.431755, walkNode: "castle",
     activities: ["forbidden", "ollivanders", "hippogriff"],
     landmarks: "Ra khỏi Nintendo theo biển Amity Village và Harry Potter → qua rừng thông → tìm tàu lửa đỏ.",
-    dwellMinutes: 75, minDwell: 50,
+    // 65 phút tham quan và ăn trưa + khoảng 15 phút chờ Express độc lập.
+    dwellMinutes: 65, minDwell: 50,
     tips: "Chơi Forbidden Journey trước khi ăn. Ghế mô phỏng chuyển động mạnh, ai dễ say có thể chờ. Ăn tại Three Broomsticks và ngồi nghỉ nếu kịp. Nếu trễ, ghé cửa hàng đũa thay suất Ollivanders. Bỏ Flight of the Hippogriff theo quyết định gia đình.",
+    tipsWithoutOllivanders: "Chơi Forbidden Journey rồi ăn trưa. Có thể ăn tại Three Broomsticks hoặc chọn món nhanh nếu sát giờ. Đã bỏ suất Ollivanders để giữ giờ diễu hành.",
     tipTemplate: "Rời Harry Potter khoảng {departure}. {paradeAdvice}",
     planOverrides: {
       B: { tipTemplate: "Rời Harry Potter khoảng {departure} để theo tuyến trong nhà." }
@@ -67,6 +70,7 @@ const STOPS = [
   {
     id: 8, name: "Minion Park (Villain-Con & Minion Mayhem)", shortName: "Minion Park",
     time: "15:00–15:55", type: "express-timed", timedStart: "15:00", timedEnd: "15:30",
+    // Hai trò và phần giới thiệu chiếm 55 phút, cộng chờ Express theo dữ liệu.
     dwellMinutes: 55, minDwell: 40,
     lat: 34.663839, lng: 135.432276, walkNode: "minion", activities: ["blast", "mayhem", "minionsWinter"],
     landmarks: "Theo biển Minion Park → tìm cổng Minion màu vàng rực.",

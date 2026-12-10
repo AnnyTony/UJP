@@ -95,8 +95,8 @@ const Live = (() => {
     if (cache.fetchedAt) {
       const date = jstDate(cache.fetchedAt);
       const day = date === TRIP_DATE ? "" : " " + date.slice(8) + "/" + date.slice(5, 7);
-      if (isFresh()) return "Cập nhật lúc " + jstTime(cache.fetchedAt) + " JST" + day;
-      return "Dữ liệu cũ lúc " + jstTime(cache.fetchedAt) + " JST" + day;
+      if (isFresh()) return "Cập nhật lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
+      return "Dữ liệu cũ lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
     }
     if (!navigator.onLine) return "Ngoại tuyến · Chưa có giờ chờ đã lưu";
     return failure || "Đang lấy giờ chờ công viên…";

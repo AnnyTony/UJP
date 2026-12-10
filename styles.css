@@ -57,7 +57,6 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .japan-clock { display: grid; gap: 4px; min-width: 182px; padding: 11px 18px; border: 1px solid #ffffff57; border-radius: 16px; background: #42122578; }
 .japan-clock span { display: flex; align-items: center; gap: 7px; font-size: .87rem; color: #ffeadc; white-space: nowrap; }
 .japan-clock time { font-size: 2rem; line-height: 1.1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; font-weight: 760; }
-.japan-clock .clock-label-mobile { display: none; }
 .masthead-art { position: absolute; inset: 0 10% 0 auto; width: min(420px, 50%); color: #f9d29e; pointer-events: none; }
 .orbit { position: absolute; width: 370px; height: 116px; border: 1px solid #ffd5a343; border-radius: 50%; right: 0; top: 23%; transform: rotate(-30deg); }
 .orbit-two { transform: rotate(-42deg); }
@@ -74,7 +73,7 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .tabs { display: inline-grid; grid-template-columns: repeat(3, 1fr); padding: 4px; gap: 4px; border-radius: 14px; background: #efe8e4; }
 .tabs button { min-height: 44px; display: flex; justify-content: center; align-items: center; gap: 8px; border: 0; border-radius: 10px; padding: 0 19px; background: transparent; font-size: .94rem; font-weight: 720; white-space: nowrap; }
 .tabs button[aria-pressed="true"] { color: var(--wine); background: var(--paper); box-shadow: 0 1px 3px #43132320; }
-.connection { color: var(--muted); font-size: .82rem; font-weight: 650; text-align: right; }
+.connection { color: #216349; font-size: .84rem; font-weight: 700; text-align: right; }
 .connection[data-online="false"] { color: #814600; }
 .nearby-open { margin-bottom: 7px; color: var(--wine); }
 
@@ -120,7 +119,8 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .event { --category: var(--event); --category-pale: #e8f4ea; }
 .pin-hit { display: grid; place-items: center; background: transparent; border: 0; }
 .pin, .stop-number { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 50%; background: var(--category); color: white; font-family: system-ui, sans-serif; font-weight: 790; font-size: .95rem; font-variant-numeric: tabular-nums; flex: none; }
-.pin { width: 32px; height: 32px; border: 2px solid #fffefa; box-shadow: 0 2px 6px #24111c7a; }
+.pin { position: relative; width: 32px; height: 32px; border: 2px solid #fffefa; box-shadow: 0 2px 6px #24111c7a; padding-right: 4px; }
+.pin-chevron { position: absolute; inset: 50% 3px auto auto; transform: translateY(-53%); font-size: .77rem; }
 .pin-hit.is-next .pin { box-shadow: 0 0 0 3px #fcdeb0, 0 3px 9px #26132087; }
 .pin-hit.is-done .pin { color: var(--category); background: #fffefa; outline: 1px solid var(--category); }
 .pin-wait { position: absolute; left: 27px; top: 27px; z-index: 1; color: var(--heat-ink); background: var(--heat-light); border: 1px solid #fffefa; box-shadow: 0 1px 4px #24111c55; border-radius: 7px; padding: 1px 4px; font: 800 .63rem/1.1 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
@@ -176,6 +176,7 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .wait-track { flex: 1; overflow: hidden; height: 6px; border-radius: 8px; background: #eee6e3; }
 .wait-fill { height: 100%; border-radius: inherit; background: linear-gradient(180deg, var(--heat-top), var(--heat-deep)); box-shadow: 0 1px 3px #24111c44; }
 .wait-row-status { flex: none; color: var(--heat-ink, var(--muted)); background: var(--heat-light, #efeff0); border-radius: 99px; padding: 1px 6px; font-size: .66rem; line-height: 1.2; font-weight: 700; }
+.wait-outside { color: var(--muted); font-size: .68rem; }
 #crowd-estimate { color: var(--ink); font-weight: 730; }
 .parade-alert { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-bottom: 6px; background: #fff9ef; border-color: #ead7b9; }
 .parade-alert p { margin-top: 5px; font-size: .87rem; }
@@ -296,6 +297,15 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
 .stop-actions { justify-content: flex-start; margin-top: 3px; margin-bottom: 11px; }
 .planner-form, .gate-control { padding: 9px; background: #f5eee8; border-radius: 9px; margin-bottom: 10px; }
 .planner-form label, .gate-control label { display: block; font-size: .9rem; font-weight: 690; margin-block: 3px; }
+.time-stepper { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 5px; }
+.time-stepper input { text-align: center; font-variant-numeric: tabular-nums; }
+.time-stepper input, #replan-time, #replan-origin { display: block; min-height: 44px; width: 100%; min-width: 0; padding: 4px 10px; border: 1px solid #9a8891; border-radius: 8px; background: white; font-size: 1rem; }
+.time-shortcuts { display: flex; gap: 5px; margin-bottom: 7px; }
+.time-shortcuts .button { flex: 1; }
+.planner-form .complete-passed { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.complete-passed input { width: 18px; height: 18px; accent-color: var(--wine); }
+.activity-cut .activity-heading strong { color: var(--muted); text-decoration: line-through; }
+.activity-cut .button { margin-top: 5px; }
 .planner-form input[type="number"] { min-height: 44px; width: 100%; padding: 4px 8px; border: 1px solid #bdb0b6; border-radius: 8px; background: white; }
 #express-wait-field { margin-top: 8px; }
 .rest-options { border: 0; margin: 5px 0 0; padding: 0; min-width: 0; }
@@ -324,8 +334,7 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
   .trip-title h1 { grid-area: 2 / 1 / 3 / -1; margin: 1px 0 4px; }
   .trip-meta { grid-area: 3 / 1 / 4 / -1; font-size: .82rem; }
   .japan-clock { grid-area: 1 / 2; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 7px; }
-  .japan-clock > span > .icon, .japan-clock .clock-label-desktop { display: none; }
-  .japan-clock .clock-label-mobile { display: inline; font-size: .64rem; color: var(--gold); }
+  .japan-clock > span > .icon { display: none; }
   .japan-clock time { font-size: .9rem; }
   .masthead-art { right: 6%; }
   .spark-one { display: none; }

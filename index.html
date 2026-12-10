@@ -15,6 +15,7 @@
   <script defer src="./walkways.js"></script>
   <script defer src="./live.js"></script>
   <script defer src="./schedule.js"></script>
+  <script defer src="./vendor/leaflet.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -42,8 +43,8 @@
         <svg class="spark spark-one"><use href="#i-spark"></use></svg>
         <svg class="spark spark-two"><use href="#i-spark"></use></svg>
       </div>
-      <div class="japan-clock" role="group" aria-label="Giờ Nhật (JST)">
-        <span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span class="clock-label-desktop">Giờ Nhật (JST)</span><span class="clock-label-mobile" aria-hidden="true">JST</span></span>
+      <div class="japan-clock" role="group" aria-label="Giờ Nhật">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Giờ Nhật</span>
         <time id="jst-clock">--:--:--</time>
       </div>
     </div>
@@ -83,6 +84,7 @@
           <p id="replan-summary" class="data-source"></p>
           <p id="replan-alert" class="forecast-warning" hidden></p>
           <div class="replan-links">
+            <button id="ollivanders-cut" class="button route-button" type="button" hidden></button>
             <button id="christmas-alternative" class="button" type="button" hidden></button>
             <button id="restore-baseline" class="button" type="button">Hủy tính lại giờ</button>
           </div>
@@ -103,6 +105,7 @@
           <div id="map-directions" class="map-directions" tabindex="-1" hidden>
             <div><strong id="map-destination"></strong><p id="map-walk-origin" class="data-source"></p></div>
             <a id="map-google-directions" class="button" target="_blank" rel="noopener">Google Maps</a>
+            <button id="whole-route" type="button" class="button">Xem toàn tuyến</button>
             <button id="clear-directions" type="button" class="button close-button" aria-label="Đóng dẫn đường">×</button>
           </div>
           <div class="map-frame">
@@ -131,7 +134,7 @@
         <section id="timeline-view" class="panel timeline-panel" aria-labelledby="timeline-title" hidden>
           <div class="panel-heading">
             <div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div>
-            <button id="replan" class="button route-button" type="button">Tính lại lịch</button>
+            <button id="replan" class="button route-button" type="button">Cứu hộ lịch</button>
           </div>
           <ol id="timeline-list" class="timeline-list"></ol>
           <section class="alternatives" aria-labelledby="alternatives-title">
@@ -158,7 +161,7 @@
               <label><input type="checkbox" data-prepare="print">In một bản vé có QR để dự phòng</label>
               <label><input type="checkbox" data-prepare="battery">Sạc pin dự phòng và mang cáp</label>
               <label><input type="checkbox" data-prepare="vjw">Chuẩn bị mã QR Visit Japan Web</label>
-              <label><input type="checkbox" data-prepare="offline">Mở UJP bằng Wi-Fi và chờ thấy Đã lưu ngoại tuyến</label>
+              <label><input type="checkbox" data-prepare="offline">Mở UJP bằng Wi-Fi và chờ thấy Dùng được khi mất mạng</label>
             </fieldset>
             <fieldset class="checklist">
               <legend>Trong công viên</legend>
@@ -194,7 +197,7 @@
         <section class="panel express-panel" aria-labelledby="express-title">
           <div class="express-heading">
             <span class="ticket-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
-            <h2 id="express-title">Express sắp tới</h2>
+            <h2 id="express-title">Vé Express kế tiếp</h2>
           </div>
           <button id="express-link" class="express-link" type="button" hidden></button>
           <p id="express-time" class="express-time"></p>
@@ -211,7 +214,7 @@
             <button type="button" class="chip" data-wait-filter="route" aria-pressed="true">Trong tuyến hôm nay</button>
             <button type="button" class="chip" data-wait-filter="busy" aria-pressed="false">Đông nhất</button>
           </div>
-          <ul id="wait-chart" class="wait-chart" aria-label="Giờ chờ hàng thường, từ lâu nhất" hidden></ul>
+          <ul id="wait-chart" class="wait-chart" aria-label="Giờ chờ theo thứ tự lịch trình" hidden></ul>
         </section>
 
         <section class="panel plan-panel" aria-labelledby="plan-title">
@@ -223,7 +226,7 @@
           <p id="plan-description"></p>
           <p class="ticket-note">Đã chốt 10/12 theo vé: Choice A = Minion Mayhem, Choice B = JAWS.</p>
           <details class="quick-times" id="quick-times">
-            <summary><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Giờ thực tế</summary>
+            <summary><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Chỉnh giờ vé và show</summary>
             <label for="evening-time">Giờ vào Nintendo buổi tối</label>
             <div class="time-field"><input id="evening-time" type="time" aria-describedby="time-help"><button id="clear-evening" type="button" class="button clear-time" aria-label="Xóa giờ Nintendo tối">Xóa</button></div>
             <label for="parade-time">Giờ diễu hành thực tế <span id="parade-source" class="data-source"></span></label>
@@ -241,7 +244,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.3</span>
+        <span id="app-version">v3.4</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -262,7 +265,7 @@
     <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
     <p id="detail-express" class="detail-express" hidden></p>
     <div id="detail-gate" class="gate-control" hidden>
-      <label for="gate-arrival">Tới cổng lúc (JST)</label>
+      <label for="gate-arrival">Tới cổng lúc (giờ Nhật)</label>
       <div class="time-field"><input id="gate-arrival" type="time"><button id="gate-default" type="button" class="button">Mặc định</button></div>
     </div>
     <div class="sheet-actions stop-actions">
@@ -270,13 +273,23 @@
       <button id="skip-stop" type="button" class="button">Bỏ qua điểm này</button>
     </div>
     <form id="complete-form" class="planner-form" hidden>
-      <label for="complete-time">Giờ hoàn thành thực tế (JST)</label>
-      <input id="complete-time" type="time" required>
+      <label for="complete-time">Giờ hoàn thành (giờ Nhật)</label>
+      <div class="time-stepper">
+        <button type="button" class="button" data-time-step="-5" aria-label="Lùi 5 phút">−5′</button>
+        <input id="complete-time" type="text" inputmode="numeric" placeholder="11:00" maxlength="5" required aria-describedby="complete-time-help">
+        <button type="button" class="button" data-time-step="5" aria-label="Thêm 5 phút">+5′</button>
+      </div>
+      <p id="complete-time-help" class="data-source">Dùng giờ 24 tiếng. Nhập 1100 hoặc 11:00.</p>
+      <div class="time-shortcuts">
+        <button id="complete-now" type="button" class="button">Giờ hiện tại</button>
+        <button id="complete-estimate" type="button" class="button">Giờ dự kiến</button>
+      </div>
       <div id="express-wait-field" hidden>
         <label for="complete-wait">Chờ Express thực tế (phút, tùy chọn)</label>
         <input id="complete-wait" type="number" inputmode="numeric" min="0" max="240" step="1" placeholder="Ví dụ 10">
         <p id="express-wait-source" class="data-source"></p>
       </div>
+      <label class="complete-passed"><input id="complete-passed" type="checkbox" checked>Đánh dấu đã qua các điểm trước đó</label>
       <div class="sheet-actions">
         <button id="save-completion" type="submit" class="button route-button">Lưu và tính lại</button>
         <button id="cancel-completion" type="button" class="button">Hủy</button>
@@ -318,11 +331,12 @@
   </dialog>
 
   <dialog id="replan-dialog" class="sheet" aria-labelledby="replan-title">
-    <div class="sheet-header"><h2 id="replan-title">Tính lại lịch</h2><form method="dialog"><button class="button close-button" aria-label="Đóng tính lại lịch">×</button></form></div>
+    <div class="sheet-header"><h2 id="replan-title">Cứu hộ lịch</h2><form method="dialog"><button class="button close-button" aria-label="Đóng cứu hộ lịch">×</button></form></div>
     <form id="replan-form" class="planner-form">
-      <label for="replan-time">Giờ bắt đầu tính (JST)</label>
-      <input id="replan-time" type="time" required>
-      <p id="replan-origin" class="data-source"></p>
+      <label for="replan-time">Tính từ giờ nào? (giờ Nhật)</label>
+      <input id="replan-time" type="text" inputmode="numeric" placeholder="14:30" maxlength="5" required>
+      <label for="replan-origin">Đang ở / Vừa xong điểm nào?</label>
+      <select id="replan-origin" required></select>
       <fieldset class="rest-options">
         <legend>Nghỉ thêm</legend>
         <div class="rest-buttons">
@@ -365,11 +379,11 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
   <footer class="status-bar" aria-label="Trạng thái chuyến đi">
-    <span id="bar-clock">JST --:--</span>
+    <span id="bar-clock">Giờ Nhật --:--</span>
     <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
     <span id="bar-done"></span>
     <span id="bar-gps">GPS: OFF</span>
-    <span id="bar-plan">PA A</span>
+    <span id="bar-plan">Phương án A</span>
   </footer>
 </body>
 </html>

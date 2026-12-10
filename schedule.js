@@ -97,7 +97,7 @@ const Schedule = (() => {
         row.anchor = true;
         row.deadline = deadline;
         row.meetBy = info.window ? deadline : open - info.meetAhead;
-        row.late = Math.max(0, arrival - deadline);
+        row.late = inProgress ? 0 : Math.max(0, arrival - deadline);
         if (row.late) {
           rows.push({ ...row, excluded: true, reason: "late" });
           breaches++;
