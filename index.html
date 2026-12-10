@@ -194,6 +194,7 @@
           <p id="live-summary" class="data-source" role="status"></p>
           <p id="crowd-estimate" hidden></p>
           <p>Giờ chờ là của hàng thường. Vé Express đi làn riêng.</p>
+          <ul id="wait-chart" class="wait-chart" aria-label="Giờ chờ hàng thường, từ lâu nhất" hidden></ul>
         </section>
 
         <section class="panel plan-panel" aria-labelledby="plan-title">
@@ -223,7 +224,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.1</span>
+        <span id="app-version">v3.2</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -232,15 +233,17 @@
     <noscript>Bật JavaScript để xem bản đồ và lịch trình.</noscript>
   </main>
 
-  <dialog id="stop-dialog" class="sheet" aria-labelledby="detail-name">
-    <div class="sheet-header">
+  <dialog id="stop-dialog" class="sheet detail-sheet" aria-labelledby="detail-name">
+    <div id="detail-scroll" class="detail-scroll">
+    <div id="detail-drag" class="sheet-header detail-header">
       <span id="detail-number" class="stop-number"></span>
+      <span class="detail-grip" aria-hidden="true"></span>
       <button id="close-detail" type="button" class="button close-button" aria-label="Đóng chi tiết" autofocus>×</button>
     </div>
     <h2 id="detail-name"></h2>
+    <p id="detail-forecast" class="data-source" hidden></p>
     <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
     <p id="detail-express" class="detail-express" hidden></p>
-    <p id="detail-forecast" class="data-source" hidden></p>
     <div id="detail-gate" class="gate-control" hidden>
       <label for="gate-arrival">Tới cổng lúc (JST)</label>
       <div class="time-field"><input id="gate-arrival" type="time"><button id="gate-default" type="button" class="button">Mặc định</button></div>
@@ -280,6 +283,10 @@
       <a id="detail-map-link" class="button route-button" target="_blank" rel="noopener">Mở vị trí trên Google Maps</a>
     </div>
     <p class="data-source maps-help">Dùng bản đồ và mốc đi bộ của UJP khi đi trong công viên.</p>
+    </div>
+    <footer class="detail-dock">
+      <button id="close-detail-dock" class="button route-button" type="button">Đóng</button>
+    </footer>
   </dialog>
 
   <dialog id="replan-dialog" class="sheet" aria-labelledby="replan-title">

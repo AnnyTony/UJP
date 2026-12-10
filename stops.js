@@ -10,37 +10,43 @@ const STOPS = [
     id: 1, name: "Cổng chính USJ & Quả địa cầu", shortName: "Cổng USJ",
     time: "08:00–08:15", type: "non-express", lat: 34.6654, lng: 135.4343,
     landmarks: "Qua khu soi túi → tới quả địa cầu → theo cổng vào và mái vòm Hollywood.",
-    tips: "Rời khách sạn ở Namba khoảng 07:30. Tới cổng 08:00–08:15 để xếp hàng soi túi. USJ công bố mở cửa 09:00 ngày 25/12 và có thể cho vào sớm. Khi vào cổng, tự lấy suất Nintendo tối cho cả nhà trong app USJ và xem lịch diễn."
+    tips: "USJ công bố mở cửa 09:00 ngày 25/12 và có thể cho vào sớm. Khi vào cổng, tự lấy suất Nintendo tối cho cả nhà trong app USJ và xem lịch diễn.",
+    tipTemplate: "Rời khách sạn ở Namba khoảng {hotelLeave}. Tới cổng {gateArrival} để xếp hàng soi túi."
   },
   {
     id: 2, name: "Universal Wonderland (Trò nhẹ cho bé)", shortName: "Wonderland",
     time: "08:45–10:10", type: "non-express", lat: 34.6673, lng: 135.4326,
     activities: ["snoopy", "bubble", "cupcake", "playland"],
     landmarks: "Từ trục Hollywood theo biển Wonderland → tìm cổng Snoopy & Hello Kitty.",
-    tips: "Bắt đầu khi đã vào cổng. Chọn 2–3 trò nhẹ nếu kịp. Ưu tiên Bubble Bubble và Imagination Playland để tránh gió lạnh. Rời khu lúc 10:10 để đứng trước cổng Nintendo lúc 10:20."
+    tips: "Chọn 2–3 trò nhẹ nếu kịp. Ưu tiên Bubble Bubble và Imagination Playland để tránh gió lạnh.",
+    tipTemplate: "Rời Wonderland khoảng {departure}. Khung vé Nintendo bắt đầu lúc {nintendoOpen}."
   },
   {
     id: 3, name: "SUPER NINTENDO WORLD (Mario Kart & Yoshi)", shortName: "Nintendo",
     time: "10:30–11:30", type: "express-timed", timedStart: "10:30", timedEnd: "11:30",
     lat: 34.6686, lng: 135.4301, activities: ["mario", "yoshi"],
     landmarks: "Từ Wonderland theo bảng SUPER NINTENDO WORLD → cổng hình ống cống xanh.",
-    tips: "Đứng chờ cổng lúc 10:20. Chơi Mario Kart (10:30–11:00) rồi Yoshi’s Adventure (11:00–11:30). Ở lại trong khu để đi tiếp sang Donkey Kong Country."
+    tips: "Chơi Mario Kart rồi Yoshi’s Adventure. Ở lại trong khu để đi tiếp sang Donkey Kong Country.",
+    tipTemplate: "Dự kiến vào khoảng {start} và xong khoảng {departure}."
   },
   {
     id: 4, name: "Donkey Kong Country (Mine Cart Madness)", shortName: "Donkey Kong",
     time: "11:30–12:00", type: "express-timed", timedStart: "11:30", timedEnd: "12:00",
     lat: 34.6693, lng: 135.4323, activities: ["mine"],
     landmarks: "Từ khu Mario, gần cửa hàng 1UP Factory → qua đường hầm đá sang khu Donkey Kong.",
-    tips: "Mine Cart Madness là tàu lượn gia đình có đoạn lao dốc và cua gắt. Ai dễ chóng mặt có thể chờ ở khu Donkey Kong, người còn lại dùng vé Express đã có. Dời mua quà Nintendo sang lượt tối để giữ giờ 12:20. Nếu mua ngay, chừa thêm khoảng 20 phút và rút bớt Ollivanders."
+    tips: "Mine Cart Madness là tàu lượn gia đình có đoạn lao dốc và cua gắt. Ai dễ chóng mặt có thể chờ ở khu Donkey Kong. Dời mua quà Nintendo sang lượt tối hoặc rút bớt Ollivanders nếu muốn mua ngay.",
+    tipTemplate: "Dự kiến xong lúc {departure}. Dùng khung vé ở đầu bảng để canh giờ vào."
   },
   {
     id: 5, name: "Harry Potter (Forbidden Journey, Ollivanders & Ăn trưa)", shortName: "Harry Potter",
     time: "12:20–13:40", type: "express-anytime", lat: 34.6675, lng: 135.4292,
     activities: ["forbidden", "ollivanders", "hippogriff"],
     landmarks: "Ra khỏi Nintendo theo biển Amity Village và Harry Potter → qua rừng thông → tìm tàu lửa đỏ.",
-    tips: "Chơi Forbidden Journey trước khi ăn. Ghế mô phỏng chuyển động mạnh, ai dễ say có thể chờ. Ăn tại Three Broomsticks và dành 20–30 phút ngồi nghỉ nếu kịp. Nếu trễ, ghé cửa hàng đũa thay suất Ollivanders. Bỏ Flight of the Hippogriff theo quyết định gia đình (10/12). Khung 13:50–14:20 để trống cho diễu hành. Rời Harry Potter lúc 13:35 để tới Gramercy trước 13:45.",
+    dwellMinutes: 75, minDwell: 50,
+    tips: "Chơi Forbidden Journey trước khi ăn. Ghế mô phỏng chuyển động mạnh, ai dễ say có thể chờ. Ăn tại Three Broomsticks và ngồi nghỉ nếu kịp. Nếu trễ, ghé cửa hàng đũa thay suất Ollivanders. Bỏ Flight of the Hippogriff theo quyết định gia đình.",
+    tipTemplate: "Rời Harry Potter khoảng {departure}. {paradeAdvice}",
     planOverrides: {
-      B: { tips: "Chơi Forbidden Journey trước khi ăn. Ghế mô phỏng chuyển động mạnh, ai dễ say có thể chờ. Ăn tại Three Broomsticks và dành 20–30 phút ngồi nghỉ nếu kịp. Bỏ Flight of the Hippogriff theo quyết định gia đình (10/12), vé 13:50–14:20. Rời khu khoảng 13:40 để tới show trong nhà ở Hollywood." }
+      B: { tipTemplate: "Rời Harry Potter khoảng {departure} để theo tuyến trong nhà." }
     }
   },
   {
@@ -48,11 +54,13 @@ const STOPS = [
     time: "18:10–18:40", type: "express-anytime", lat: 34.6662, lng: 135.4317,
     activities: ["jaws"],
     landmarks: "Theo lối ven hồ tới Amity Village → tìm mô hình cá mập treo gần lối vào JAWS.",
-    tips: "Dùng Choice B theo vé, không có giờ cố định. Sau suất Giáng sinh, ghé JAWS để xem hiệu ứng lửa trên hồ buổi tối.",
+    tips: "Dùng Choice B theo vé. Hiệu ứng lửa trên hồ dễ thấy hơn vào buổi tối.",
+    tipTemplate: "Dự kiến ghé JAWS khoảng {start}.",
     planOverrides: {
       B: {
         time: "16:20–16:50",
-        tips: "Dùng Choice B sau Minion Park nếu JAWS đã mở lại. Đây là trò ngoài trời, mưa to có thể làm tạm dừng. Nếu chưa mở, nghỉ trong nhà và giữ giờ show 17:30. Có thể quay lại JAWS sau show nếu đã mở."
+        tips: "Dùng Choice B khi JAWS mở. Mưa to có thể làm trò ngoài trời tạm dừng. Nếu chưa mở, có thể đợi trong nhà và ghé lại sau show Giáng sinh.",
+        tipTemplate: "Dự kiến ghé JAWS khoảng {start}. {christmasAfterJaws}"
       }
     }
   },
@@ -61,25 +69,28 @@ const STOPS = [
     time: "15:00–16:10", type: "express-timed", timedStart: "15:00", timedEnd: "15:30",
     lat: 34.6638, lng: 135.4306, activities: ["blast", "mayhem", "minionsWinter"],
     landmarks: "Theo biển Minion Park → tìm cổng Minion màu vàng rực.",
-    tips: "Vào làn Villain-Con Minion Blast khoảng 15:05–15:10 trong khung vé 15:00–15:30. Sau đó dùng Choice A cho Despicable Me: Minion Mayhem. Đây là trò mô phỏng, ghế lắc và có thể gây say."
+    tips: "Chơi Villain-Con Minion Blast rồi dùng Choice A cho Despicable Me: Minion Mayhem. Trò mô phỏng có ghế lắc, dễ gây say.",
+    tipTemplate: "Dự kiến vào khoảng {start} và rời Minion Park lúc {departure}."
   },
   {
     id: 9, name: "New York — NO LIMIT! Parade", shortName: "Diễu hành",
     time: "14:00–14:40", type: "event", lat: 34.6643, lng: 135.4320,
     activities: ["parade"],
     landmarks: "Từ Harry Potter theo biển New York / Hollywood → tìm dãy nhà gạch đỏ và Gramercy Park. Chọn phía gần Minion Park.",
-    tips: "Rời Harry Potter lúc 13:35, giữ chỗ trước 13:45. Kiểm tra lịch chính thức khoảng 15–18/12. Nếu diễu hành bị hủy hoặc trời mưa, tự bấm Phương án B để xem show trong nhà."
+    tips: "Kiểm tra lịch chính thức khoảng 15–18/12. Nếu diễu hành bị hủy hoặc trời mưa, tự bấm phương án B để xem show trong nhà.",
+    tipTemplate: "{paradeAdvice}"
   },
   {
     id: 10, name: "Hollywood — Show trong nhà & Mua quà", shortName: "Hollywood",
     time: "16:15–17:15", type: "non-express", lat: 34.6651, lng: 135.4328,
-    activities: INDOOR_SHOWS,
+    activities: INDOOR_SHOWS, dwellMinutes: 60, minDwell: 35,
     landmarks: "Theo trục Hollywood → tìm biển của show đã chọn. SING on Tour nằm ở rạp Illumination Theater.",
-    tips: "Từ Minion Park đi sang Hollywood. Chọn một show có suất phù hợp và ngồi nghỉ. Có thể nhắm Monsters khoảng 16:30 sau khi kiểm tra lịch ngày đi. " + TAX_FREE,
+    tips: "Chọn một show có suất phù hợp trong app USJ và ngồi nghỉ. " + TAX_FREE,
+    tipTemplate: "Dự kiến ở Hollywood từ {start} đến {departure}. Chọn suất kết thúc trước giờ rời khu.",
     planOverrides: {
       B: {
         time: "13:50–14:50",
-        tips: "Chọn một trong ba show trong nhà có suất phù hợp trong khung dự phòng 13:45–14:55. Rời Hollywood đủ sớm để đến Minion Park 15:00. " + TAX_FREE
+        tipTemplate: "Dự kiến ở Hollywood từ {start} đến {departure}. Chọn một suất trong nhà, rồi theo tuyến tới Minion Park."
       }
     }
   }
@@ -89,21 +100,24 @@ const CHRISTMAS_VISIT = {
   id: 11, key: "9:christmas", locationId: 9, name: "Gramercy Park — Light Up the Night", shortName: "Giáng sinh",
   time: "17:30–18:00", type: "event", activities: ["christmas"],
   landmarks: "Theo trục New York có dãy nhà gạch đỏ → tìm sân khấu và cây thông ở Gramercy Park.",
-  tips: "Chừa thời gian tìm chỗ. USJ công bố suất dự kiến 17:30 và 19:30. Xác nhận giờ ngày 25/12 trong app USJ và cập nhật mục Giờ thực tế nếu có thay đổi."
+  tips: "Xác nhận giờ ngày 25/12 trong app USJ và cập nhật mục Giờ thực tế nếu có thay đổi.",
+  tipTemplate: "{christmasAdvice}"
 };
 
 const HARRY_EVENING_VISIT = {
   id: 12, key: "5:evening", locationId: 5, name: "Harry Potter — Ngắm lâu đài lên đèn", shortName: "Lâu đài tối",
-  time: "18:45 trở đi", type: "non-express", activities: [],
+  time: "18:45 trở đi", type: "non-express", activities: [], dwellMinutes: 20, minDwell: 20,
   landmarks: "Từ Amity Village theo biển Harry Potter → qua cổng làng Hogsmeade để nhìn về lâu đài.",
-  tips: "Dạo khu Hogsmeade và ngắm lâu đài. Nếu đã lấy suất Nintendo tối, canh giờ tới cổng khu Nintendo theo vé."
+  tips: "Dạo khu Hogsmeade và ngắm lâu đài. Nếu đã lấy suất Nintendo tối, canh giờ tới cổng khu Nintendo theo vé.",
+  tipTemplate: "Dự kiến ghé Hogsmeade lúc {start}."
 };
 
 const NINTENDO_EVENING_VISIT = {
   id: 13, key: "3:evening", locationId: 3, name: "SUPER NINTENDO WORLD — Lượt tối", shortName: "Nintendo tối",
   type: "event", activities: [], timedStart: "", timedEnd: "",
   landmarks: "Theo biển SUPER NINTENDO WORLD đến cổng hình ống cống xanh để kiểm tra vé vào khu.",
-  tips: "Mở vé Area Timed Entry đã tự lấy trong app USJ. Tới theo giờ trên vé. Đây là dịp mua quà ở 1UP Factory nếu đã dời mua sắm từ buổi trưa."
+  tips: "Mở vé Area Timed Entry đã tự lấy trong app USJ. Đây là dịp mua quà ở 1UP Factory nếu đã dời mua sắm từ buổi trưa.",
+  tipTemplate: "Giờ vào Nintendo đã lưu là {start}."
 };
 
 const PLAN_ROUTES = {

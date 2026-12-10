@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.1 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.2 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,10 +10,10 @@ PWA tiếng Việt v3.1 cho 2 người lớn và 1 trẻ em tại Universal Stud
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ **Đã lưu ngoại tuyến**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trên iPhone/Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**. Mở lại app khi có mạng và xem **v3.1** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ **Đã lưu ngoại tuyến**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trên iPhone/Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**. Mở lại app khi có mạng và xem **v3.2** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B đi Hollywood xem show trong nhà trước Minion, sau đó ghé JAWS nếu mở và xem show Giáng sinh. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Giờ thực tế** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
-4. Chạm ghim hoặc thẻ để xem mốc đi bộ, mức đông, suất tiếp theo và ghi chú. Chọn **Đã xong lúc…**, kiểm tra giờ Nhật điền sẵn và bấm **Lưu và tính lại**. Ô chờ Express là tùy chọn. **Bỏ qua điểm này** rút điểm khỏi tuyến, còn thẻ trong lịch trình dùng để khôi phục. Nút Google Maps mở ghim tọa độ.
+4. Chạm ghim hoặc thẻ để xem mốc đi bộ, mức đông, suất tiếp theo và ghi chú. Chọn **Đã xong lúc…**, kiểm tra giờ Nhật điền sẵn và bấm **Lưu và tính lại**. Ô chờ Express là tùy chọn. **Bỏ qua điểm này** rút điểm khỏi tuyến, còn thẻ trong lịch trình dùng để khôi phục. Nút **Đóng** luôn ở đáy bảng. Có thể chạm nền hoặc vuốt xuống từ tay nắm.
 5. Giờ chờ là số của hàng thường. App lấy dữ liệu ở tab đang mở, cách nhau ít nhất 5 phút, và gắn nhãn giờ lấy cho dữ liệu đã lưu. Khi mất mạng, app dùng ảnh nền USJ đóng gói sẵn. Ô bản đồ OSM trực tuyến theo cache HTTP của nhà cung cấp. [ThemeParks.wiki](https://themeparks.wiki/) · [Chính sách ô bản đồ OSM](https://operations.osmfoundation.org/policies/tiles/)
 6. Tiến độ, ghi chú, checklist và giờ tự nhập được lưu riêng theo trình duyệt. Dùng **Đặt lại ngày mới** và xác nhận để đặt lại chúng. Khi đổi tài nguyên, tăng `VERSION` trong `sw.js` và cập nhật số hiển thị ở chân trang.
 
@@ -21,6 +21,8 @@ PWA tiếng Việt v3.1 cho 2 người lớn và 1 trẻ em tại Universal Stud
 
 - Dùng **Tính lại lịch** để xem trước giờ JST và thử nghỉ 0, 15 hoặc 30 phút. App dùng GPS khi tín hiệu đủ tốt quanh USJ, hoặc lấy lượt hoàn thành gần nhất. **Quay về lịch gốc** trả về thứ tự và giờ gốc, đồng thời giữ tiến độ đã đánh dấu.
 - Lịch thử giữ khung Express và suất diễn, sau đó chọn tuyến linh hoạt theo thời gian đi bộ và giờ chờ ước tính. Dự báo đi bộ tính 65 m/phút, cộng đường vòng quanh hồ và thêm thời gian khi đông. Cổng ở giờ cao điểm có khoảng 25 phút soi túi và ít nhất 10 phút tới Wonderland. Thời lượng chơi, giờ qua cổng và giờ chờ Express được ước tính riêng.
+- Lịch giữ thứ tự gốc khi vẫn kịp cùng số mốc cố định. Nếu còn thiếu tối đa 15 phút trước mốc kế tiếp, app có thể rút ngắn lượt Harry Potter hoặc Hollywood. Thẻ lịch ghi rõ giờ xong dự kiến, khung vé và lý do khi đổi thứ tự.
+- Màu của huy hiệu, biểu đồ và số phút trên ghim dựa vào hàng thường. Trò có Express hiện thêm ước tính cho làn Express. Màu nền ghim vẫn theo loại điểm.
 - **Chia sẻ lịch** tạo link chứa phương án, giờ và các lượt đã xong hoặc bỏ qua. Mở link trên máy kia để nhập lịch. Dữ liệu ghi chú, checklist và tọa độ GPS được lưu riêng trên từng máy.
 
 ## Hiệu chỉnh tọa độ
