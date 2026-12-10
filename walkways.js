@@ -98,6 +98,30 @@ const NINTENDO_BOUNDS = [
   [34.66793, 135.42953]
 ];
 
+// Ranh USJ theo OpenStreetMap, relation 5695002. Khung ảnh rộng hơn ranh công viên.
+const USJ_BOUNDARY = [
+  [34.666430, 135.427737], [34.665336, 135.428420], [34.663983, 135.429206],
+  [34.663287, 135.429844], [34.662811, 135.430257], [34.661736, 135.430925],
+  [34.662975, 135.434265], [34.663296, 135.434902], [34.663821, 135.435524],
+  [34.664333, 135.435874], [34.666972, 135.437459], [34.667592, 135.436199],
+  [34.669090, 135.434118], [34.668753, 135.433637], [34.668744, 135.432886],
+  [34.669739, 135.432285], [34.669567, 135.431632], [34.669712, 135.431487],
+  [34.669241, 135.429965], [34.668927, 135.429156], [34.667754, 135.429703],
+  [34.666536, 135.428085]
+];
+
+const WALKWAY_LANDMARKS = {
+  gate: "Cổng USJ", entry: "Quả địa cầu", beverly: "Đại lộ Hollywood",
+  hollywoodWest: "Đại lộ Hollywood", hollywoodEast: "Đại lộ Hollywood",
+  gramercy: "Gramercy Park", waterfront: "Bờ hồ New York",
+  wonderlandJunction: "Lối vào Wonderland", snoopy: "Snoopy Studios",
+  amityLanding: "Ven hồ Amity", amityWalk: "Ven hồ Amity", amityEast: "Ven hồ Amity",
+  jurassicNorth: "Lối Jurassic Park", jurassic: "Jurassic Park",
+  sanFrancisco: "Khu San Francisco", minionGate: "Cổng Minion Park",
+  nintendoGate: "Cổng Nintendo", donkeyEntrance: "Đường hầm Donkey Kong",
+  harryFork: "Rừng thông", hogsmeade: "Làng Hogsmeade", castle: "Lâu đài Hogwarts"
+};
+
 const Walkways = (() => {
   const nodes = new Map(Object.entries(WALKWAY_NODES).map(([name, point]) => [name, {
     point, lat: point[0], lng: point[1], edges: []
@@ -121,15 +145,28 @@ const Walkways = (() => {
     b.edges.push({ to: from, points: points.slice().reverse(), meters });
   }
 
-  function inNintendo({ lat, lng }) {
+  function inside({ lat, lng }, boundary) {
     let inside = false;
-    let previous = NINTENDO_BOUNDS.at(-1);
-    for (const [y, x] of NINTENDO_BOUNDS) {
+    let previous = boundary.at(-1);
+    for (const [y, x] of boundary) {
       const [py, px] = previous;
       if ((y > lat) !== (py > lat) && lng < x + (px - x) * (lat - y) / (py - y)) inside = !inside;
       previous = [y, x];
     }
     return inside;
+  }
+
+  function inPark(location) {
+    const [[south, west], [north, east]] = OFFLINE_MAP_BOUNDS;
+    const edge = {
+      lat: Math.max(south, Math.min(north, location.lat)),
+      lng: Math.max(west, Math.min(east, location.lng))
+    };
+    return distance(location, edge) <= 200 && inside(location, USJ_BOUNDARY);
+  }
+
+  function inNintendo(location) {
+    return inside(location, NINTENDO_BOUNDS);
   }
 
   function nearest(point, maxDistance = Infinity) {
@@ -171,8 +208,10 @@ const Walkways = (() => {
     return new Map([...best].map(([end, meters]) => {
       const legs = [];
       for (let entry = previous.get(end); entry; entry = previous.get(entry.from)) legs.push(entry.edge);
-      const points = [nodes.get(start).point, ...legs.reverse().flatMap(edge => edge.points.slice(1))];
-      return [end, { meters, points }];
+      legs.reverse();
+      const points = [nodes.get(start).point, ...legs.flatMap(edge => edge.points.slice(1))];
+      const pathNodes = [start, ...legs.map(edge => edge.to)];
+      return [end, { meters, points, nodes: pathNodes }];
     }));
   }
 
@@ -186,5 +225,5 @@ const Walkways = (() => {
     return a ? Math.ceil(path(a, b).meters / 65 * (crowded ? 1.3 : 1)) : 0;
   }
 
-  return { distance, inNintendo, nearest, path, minutes };
+  return { distance, inPark, inNintendo, nearest, path, minutes };
 })();

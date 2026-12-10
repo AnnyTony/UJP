@@ -88,8 +88,9 @@ let offlineMapLoaded = false;
 const pins = new Map();
 let mapFilter = "itinerary";
 let amenityLayer = null;
+let amenityDestination = null;
 let guidanceLine = null;
-let guidanceMarker = null;
+let guidanceMarkers = null;
 let guidance = null;
 let amenityLayerKey = "";
 let nearbySnapshot = "";
@@ -534,8 +535,9 @@ function renderWaitChart() {
       summary.append(track);
     }
     const level = row.minutes == null ? null : crowdLevel(row.minutes);
-    const status = element("span", "wait-row-status", level ? row.label + " · " + level.label : row.label);
+    const status = element("span", "wait-row-status", level ? row.label + " · " + level.label : row.listLabel || row.label);
     status.dataset.tone = level?.tone ?? "down";
+    if (row.reason) status.title = row.reason;
     summary.append(status, element("span", "activity-kind", activityKind(row.key)));
     if (busy && !routeRides.has(row.key)) summary.append(element("span", "wait-outside", "Ngoài tuyến"));
     item.append(summary);
@@ -781,9 +783,13 @@ function latestCompletion(route, start) {
   return applicable.at(-1) ?? route.filter(visit => state.done.includes(visit.key) && !state.finished[visit.key]).at(-1);
 }
 
-function gpsOrigin() {
-  if (!gpsPosition || gpsPosition.accuracy > 100) return null;
-  const location = { lat: gpsPosition.latitude, lng: gpsPosition.longitude };
+function gpsLocation(coords) {
+  return coords ? { lat: coords.latitude, lng: coords.longitude } : null;
+}
+
+function gpsOrigin(coords = gpsPosition) {
+  const location = gpsLocation(coords);
+  if (!location || coords.accuracy > 100 || !Walkways.inPark(location)) return null;
   const walkNode = Walkways.nearest(location, 115);
   return walkNode ? { ...location, walkNode } : null;
 }
@@ -1120,17 +1126,20 @@ function renderRoute() {
   const activeCount = visits.filter(visit => !isSkipped(visit)).length;
   const mapCount = visits.filter(visit => !isSkipped(visit) && !visit.forecast?.excluded).length;
   const timeline = $("timeline-list");
+  const harryAction = ollivandersAction(state.adjustment ?? baselineSchedule());
   timeline.replaceChildren(...visits.map(visit => {
     const item = document.createElement("li");
     item.id = "visit-" + visit.key.replaceAll(":", "-");
     item.append(card(visit, false));
+    if (harryAction && visit.key === "5" && !isDone(visit) && !isSkipped(visit)) {
+      item.append(routeAction(harryAction, toggleOllivanders));
+    }
     if (gapContext(visit)) item.append(routeAction("Lấp khoảng trống", () => openGap(visit.key)));
     if (visit.extra && !(visit.wishlist && isDone(visit))) item.append(routeAction("× Gỡ khỏi lịch", () => removeInserted(visit.key)));
     return item;
   }));
   const noNext = completed === activeCount ? "Đã hoàn thành lịch trình." : "Không còn điểm tiếp theo. Mở Lịch trình để xem lại.";
   $("next-stop").replaceChildren(nextStop ? card(nextStop, true) : element("p", "", noNext));
-  $("next-map").hidden = !nextStop;
   setText("progress-count", completed + "/" + activeCount + " lượt");
   $("progress-track").setAttribute("aria-valuenow", completed);
   $("progress-track").setAttribute("aria-valuemax", Math.max(1, activeCount));
@@ -1556,7 +1565,6 @@ function openDetail(visit, trigger) {
   updateQuickTimes();
   renderDetailNearby();
   $("detail-note").value = state.notes[visit.key] ?? "";
-  $("detail-map-link").href = "https://www.google.com/maps/search/?api=1&query=" + visit.lat + "," + visit.lng;
   renderDetailLive();
   $("stop-dialog").showModal();
   $("detail-scroll").scrollTop = 0;
@@ -1590,6 +1598,7 @@ function renderStopActions() {
     ? ollivandersAction(state.adjustment ?? baselineSchedule()) : "");
   $("detail-to-schedule").hidden = currentView !== "map";
   $("stop-detail-dock").classList.toggle("split", currentView === "map");
+  setText("detail-guide-label", detailTrigger?.classList.contains("pin-hit") ? "Dẫn đường" : "Dẫn đường tới đây");
   setText("complete-stop", isPassed(detail) ? "Hoàn tác đã qua" : finished ? "Sửa giờ xong…" : done ? "Hoàn tác đã xong" : "Đã xong lúc…");
   setText("skip-stop", skipped ? "Khôi phục điểm này" : "Bỏ qua điểm này");
 }
@@ -1693,20 +1702,6 @@ function scrollBelowTabs(target) {
   target.style.scrollMarginTop = "calc(" + Math.ceil($("view-tools").offsetHeight + 4)
     + "px + env(safe-area-inset-top, 0px))";
   target.scrollIntoView({ block: "start" });
-}
-
-function openNextOnMap() {
-  const visit = nextStop;
-  if (!visit) return;
-  showView("map");
-  chooseMapFilter("itinerary");
-  if (matchMedia("(max-width: 780px)").matches) scrollBelowTabs($("map-view"));
-  requestAnimationFrame(() => {
-    if (currentView !== "map") return;
-    const pin = pins.get(visit.key)?.marker;
-    if (map && pin) map.panInside(pin.getLatLng(), { padding: [45, 45], animate: false });
-    openDetail(visits.find(item => item.key === visit.key) ?? visit, pin?.getElement() ?? $("next-map"));
-  });
 }
 
 function returnToTimeline() {
@@ -1855,13 +1850,15 @@ async function initializeMap() {
     map.on("zoomend", refreshMap);
     amenityLayer = L.layerGroup().addTo(map);
     guidanceLine = L.polyline([], { color: "#1173ba", weight: 5, opacity: .94, dashArray: "8 8", interactive: false }).addTo(map);
+    guidanceMarkers = L.layerGroup().addTo(map);
     $("copy-stops").hidden = !CALIBRATE;
     refreshMap();
     $("map-loading").remove();
     if ("ResizeObserver" in window) new ResizeObserver(queueMapSizeRefresh).observe($("map"));
     requestAnimationFrame(() => {
       refreshMapSize();
-      if (!userHasPanned && !guidance) fitRouteBounds();
+      if (guidance) renderGuidance(true);
+      else if (!userHasPanned) fitRouteBounds();
     });
     updateTileNotice();
     updateUserLocation();
@@ -1998,6 +1995,7 @@ function updateWalkingEstimate() {
 }
 
 function crowdedWalk() {
+  // Chỉ cộng 30% thời gian đi bộ khi chờ trung bình cho nhóm trò mẫu đạt mức Đông (từ 60 phút).
   return ["high", "peak"].includes(crowdEstimate()?.tone);
 }
 
@@ -2005,16 +2003,15 @@ function walkingLabel(minutes) {
   return minutes ? minutes + " phút" : "Dưới 1 phút";
 }
 
-function nearbyOrigin() {
-  const gps = gpsOrigin();
-  if (gps) return { ...gps, name: "vị trí GPS", restrictedArea: Walkways.inNintendo(gps) ? "nintendo" : "" };
-  const completed = latestCompletion(visits, 1439);
-  const tripIsToday = Live.jstDate() === TRIP_DATE;
-  const now = Schedule.minutes(Live.jstTime(Date.now()));
-  const nextStart = Schedule.minutes(visitStart(nextStop));
-  const nextIsNow = tripIsToday && now >= nextStart && now <= nextStart + 60;
-  const stop = (nextIsNow ? nextStop : completed ?? nextStop) ?? BY_ID.get(1);
+function fallbackOrigin() {
+  const stop = latestCompletion(visits, 1439) ?? { ...BY_ID.get(1), key: "1", number: 1 };
   return { ...stop, name: stop.shortName };
+}
+
+function nearbyOrigin(coords = gpsPosition) {
+  const gps = gpsOrigin(coords);
+  return gps ? { ...gps, name: "vị trí của tôi", restrictedArea: Walkways.inNintendo(gps) ? "nintendo" : "" }
+    : fallbackOrigin();
 }
 
 function accessibleAmenity(place, origin) {
@@ -2079,7 +2076,7 @@ function renderDetailNearby() {
     button.type = "button";
     button.append(element("small", "", label),
       element("strong", "", place.name + " · " + walkingLabel(minutes)));
-    button.addEventListener("click", () => startGuidance(place, detail));
+    button.addEventListener("click", () => startGuidance(place));
     list.append(button);
   }
 }
@@ -2107,10 +2104,11 @@ function refreshAmenities() {
     const locked = !accessibleAmenity(place, origin);
     const label = place.name + (locked ? " · " + NINTENDO_LOCKED : "");
     marker.getElement().setAttribute("aria-label", label);
-    marker.bindTooltip(label);
     marker.on("click", () => {
-      if (locked) toast(NINTENDO_LOCKED);
-      else startGuidance(place);
+      amenityDestination = place;
+      setText("amenity-title", place.name);
+      setText("amenity-summary", place.area + (locked ? " · " + NINTENDO_LOCKED : " · " + place.note));
+      $("amenity-dialog").showModal();
     });
     marker.getElement().addEventListener("keydown", event => {
       if (event.key !== " ") return;
@@ -2120,52 +2118,105 @@ function refreshAmenities() {
   }
 }
 
-function startGuidance(place, origin = null) {
-  if (!accessibleAmenity(place, origin ?? nearbyOrigin())) return;
+function startGuidance(place) {
+  if (!place) return;
   if ($("nearby-dialog").open) $("nearby-dialog").close();
   if ($("stop-dialog").open) $("stop-dialog").close();
-  guidance = { place, origin };
+  if ($("amenity-dialog").open) $("amenity-dialog").close();
+  guidance = { place, fix: null, locating: false, error: "", nearReadings: 0, arrived: false, lastReading: null };
   showView("map");
+  if (!place.kind) chooseMapFilter("itinerary");
   renderGuidance();
   requestAnimationFrame(() => {
+    if (currentView !== "map" || guidance?.place !== place) return;
+    refreshMapSize();
     renderGuidance(true);
     if (matchMedia("(max-width: 780px)").matches) scrollBelowTabs($("map-view"));
     $("map-directions").focus({ preventScroll: true });
   });
 }
 
+function outsideParkMessage(coords) {
+  const point = gpsLocation(coords);
+  if (!point || Walkways.inPark(point)) return "";
+  const km = Walkways.distance(point, BY_ID.get(1)) / 1000;
+  return "Đang ở ngoài công viên USJ (cách khoảng " + DISTANCE_FORMAT.format(Math.max(.01, Math.round(km * 100) / 100))
+    + " km tới cổng).";
+}
+
+function guidancePath(origin, place) {
+  const start = [origin.lat, origin.lng];
+  const end = [place.lat, place.lng];
+  const path = Walkways.path(origin, place);
+  const point = ([lat, lng]) => ({ lat, lng });
+  const meters = path.nodes.length === 1 ? Walkways.distance(origin, place)
+    : path.meters + Walkways.distance(origin, point(path.points[0])) + Walkways.distance(point(path.points.at(-1)), place);
+  const points = path.nodes.length === 1 ? [start, end] : [start, ...path.points, end];
+  const names = path.nodes.map(node => WALKWAY_LANDMARKS[node]).filter(Boolean);
+  const stops = [origin.name, ...names, place.shortName ?? place.name];
+  const landmarks = stops.filter((name, index) => name !== stops[index - 1]).join(" → ");
+  return { points, meters, landmarks };
+}
+
+function guideMarker(place, label, destination = false) {
+  const tag = element("span", "guidance-map-label" + (destination ? " destination" : ""), label);
+  const icon = leaflet.divIcon({ html: tag, className: "", iconSize: [1, 1], iconAnchor: [-7, destination ? 20 : 0] });
+  leaflet.marker([place.lat, place.lng], { icon, keyboard: false, interactive: false, zIndexOffset: 600 })
+    .addTo(guidanceMarkers);
+}
+
 function renderGuidance(reframe = false) {
-  if (!map || !guidanceLine) return;
-  const origin = guidance?.origin ?? nearbyOrigin();
-  if (guidance && !accessibleAmenity(guidance.place, origin)) guidance = null;
   $("map-directions").hidden = !guidance;
-  route.setStyle({ opacity: guidance ? .19 : .98 });
-  routeCasing.setStyle({ opacity: guidance ? .25 : .96 });
+  $("map-view").classList.toggle("is-guiding", Boolean(guidance));
+  route?.setStyle({ opacity: guidance ? .19 : .98 });
+  routeCasing?.setStyle({ opacity: guidance ? .25 : .96 });
+  guidanceMarkers?.clearLayers();
   if (!guidance) {
-    guidanceLine.setLatLngs([]);
-    guidanceMarker?.remove();
-    guidanceMarker = null;
+    guidanceLine?.setLatLngs([]);
     return;
   }
-  const { place } = guidance;
-  const { points } = Walkways.path(origin, place);
-  guidanceLine.setLatLngs(points);
-  if (!guidanceMarker || guidanceMarker.options.title !== place.name) {
-    guidanceMarker?.remove();
-    guidanceMarker = leaflet.marker([place.lat, place.lng], {
-      icon: amenityIcon(place, true), zIndexOffset: 450, title: place.name, keyboard: false
-    }).addTo(map);
-  }
-  setText("map-destination", place.name + " · " + walkingLabel(Walkways.minutes(origin, place, crowdedWalk())));
-  setText("map-walk-origin", "Từ " + origin.name + (origin.name === place.area ? "" : " · " + place.area));
+  const { place, fix, arrived, locating, error } = guidance;
+  const coords = gpsPosition ?? fix;
+  const gps = gpsOrigin(coords);
+  const origin = nearbyOrigin(coords);
+  const outside = outsideParkMessage(coords);
+  const restricted = place.kind && !accessibleAmenity(place, origin);
+  const sameStop = !gps && place.key && origin.key === place.key;
+  const gate = sameStop && place.key === "1" && !state.done.includes("1");
+  const path = !restricted && !sameStop && !arrived ? guidancePath(origin, place) : null;
+  const canWalk = path && path.meters >= 1;
+  const minutes = canWalk ? Math.ceil(path.meters / 65 * (crowdedWalk() ? 1.3 : 1)) : 0;
+  const status = arrived ? "Đã tới nơi" : gate ? "Mở Google Maps để đi tới cổng USJ từ vị trí hiện tại."
+    : sameStop ? "Bạn đang ở đây" : restricted ? NINTENDO_LOCKED : !canWalk ? "Đích ở ngay điểm xuất phát." : "";
+  setText("map-destination", place.name);
+  optionalText("map-walk-origin", gps ? "Từ vị trí của tôi (GPS)"
+    : "Từ #" + origin.number + " " + origin.name + " · Xem trước từ điểm trong lịch");
+  optionalText("map-walk-metrics", canWalk ? walkingLabel(minutes) + " đi bộ · "
+    + DISTANCE_FORMAT.format(Math.round(path.meters)) + " m" : "");
+  optionalText("map-walk-landmarks", canWalk ? path.landmarks : "");
+  optionalText("map-guidance-status", status);
+  const notice = outside || (coords && !gps ? (coords.accuracy > 100
+    ? "GPS sai số ±" + Math.ceil(coords.accuracy) + " m. Đang dùng điểm trong lịch."
+    : "Chưa bắt được lối đi từ GPS. Đang dùng điểm trong lịch.") : "");
+  optionalText("map-guidance-gps", error || notice || gpsError || (locating || gpsStatus === "waiting" ? "Đang lấy vị trí GPS…" : ""));
+  $("guidance-gps-once").hidden = gpsTracking();
+  $("guidance-gps-once").disabled = locating;
+  setText("guidance-gps-label", locating ? "Đang lấy vị trí…" : "Cập nhật từ GPS");
   optionalText("map-menu-dishes", place.dishes?.join(" · ") ?? "");
   $("map-menu-link").hidden = !place.menuUrl;
   if (place.menuUrl) $("map-menu-link").href = place.menuUrl;
+  const dest = outside ? BY_ID.get(1) : place;
+  setText("map-google-directions", outside || gate ? "Google Maps tới cổng USJ" : "Google Maps");
   $("map-google-directions").href = "https://www.google.com/maps/dir/?api=1&destination="
-    + encodeURIComponent(place.lat + "," + place.lng) + "&travelmode=walking";
-  if (reframe) {
-    map.fitBounds([...points, [place.lat, place.lng]], {
-      paddingTopLeft: [34, 56], paddingBottomRight: [46, 64],
+    + encodeURIComponent(dest.lat + "," + dest.lng) + "&travelmode=walking";
+  if (!map || !guidanceLine) return;
+  guidanceLine.setLatLngs(canWalk ? path.points : []);
+  if (canWalk) guideMarker(origin, "Xuất phát");
+  guideMarker(place, "Đích đến", true);
+  if (reframe && currentView === "map" && $("map").clientWidth) {
+    const mobile = matchMedia("(max-width: 780px)").matches;
+    map.fitBounds(canWalk ? path.points : [[place.lat, place.lng]], {
+      paddingTopLeft: [36, 68], paddingBottomRight: [mobile ? 56 : 58, mobile ? 108 : 84],
       maxZoom: navigator.onLine && !tileHasError ? 18 : 17, animate: false
     });
     refreshAmenities();
@@ -2175,7 +2226,7 @@ function renderGuidance(reframe = false) {
 function updateUserLocation() {
   if (!map) return;
   const L = leaflet;
-  if (gpsPosition) {
+  if (gpsPosition && Walkways.inPark(gpsLocation(gpsPosition))) {
     const coordinates = [gpsPosition.latitude, gpsPosition.longitude];
     if (!userDot) {
       accuracyCircle = L.circle(coordinates, {
@@ -2195,31 +2246,95 @@ function updateUserLocation() {
   }
 }
 
+function gpsTracking() {
+  return watchId !== null || gpsStatus === "waiting";
+}
+
 function renderGps() {
-  const watching = watchId !== null || gpsStatus === "waiting";
+  const watching = gpsTracking();
+  const outside = outsideParkMessage(gpsPosition);
   $("gps-toggle").setAttribute("aria-pressed", watching);
   $("gps-toggle").querySelector("span").textContent = watching ? "Tắt GPS" : "Bật GPS";
-  $("recenter").disabled = !gpsPosition;
+  $("recenter").disabled = !gpsPosition || Boolean(outside);
   let message = gpsError;
   let barLabel = gpsStatus === "off" ? "OFF" : gpsStatus === "error" ? "ERR" : "Đang dò";
   if (gpsPosition) {
     const { latitude, longitude, accuracy } = gpsPosition;
     $("bar-gps").title = latitude.toFixed(4) + ", " + longitude.toFixed(4);
     barLabel = "±" + Math.ceil(accuracy) + " m";
-    message = accuracy > 100
+    message = outside || (accuracy > 100
       ? "Tín hiệu GPS yếu (±" + Math.ceil(accuracy) + " m). Ra chỗ thoáng để định vị tốt hơn."
-      : "GPS đang bật · Sai số ±" + Math.ceil(accuracy) + " m.";
+      : "GPS đang bật · Sai số ±" + Math.ceil(accuracy) + " m.");
   } else if (gpsStatus === "waiting") {
     message = "Đang tìm vị trí GPS…";
   }
   if (!gpsPosition) $("bar-gps").removeAttribute("title");
   setText("bar-gps", "GPS " + (barLabel === "OFF" ? "tắt" : barLabel === "ERR" ? "lỗi" : barLabel));
-  $("gps-message").dataset.error = String(gpsStatus === "error" || gpsPosition?.accuracy > 100);
+  $("gps-message").dataset.error = String(Boolean(outside) || gpsStatus === "error" || gpsPosition?.accuracy > 100);
   optionalText("gps-message", message);
   updateUserLocation();
   updateWalkingEstimate();
   renderNearby();
   refreshMap();
+  if (!map) renderGuidance();
+}
+
+function gpsFailure(error) {
+  const messages = {
+    1: "Chưa được cấp quyền GPS. Cho phép định vị trong cài đặt trang rồi thử lại.",
+    2: "Chưa xác định được vị trí. Thử ra chỗ thoáng hoặc gần cửa sổ.",
+    3: "GPS mất quá lâu để bắt tín hiệu. Thử ra chỗ thoáng."
+  };
+  return messages[error?.code] ?? "Không thể đọc vị trí GPS.";
+}
+
+function clearGuidanceFix() {
+  if (!guidance) return;
+  Object.assign(guidance, { fix: null, locating: false, error: "", nearReadings: 0, arrived: false, lastReading: null });
+}
+
+function updateGuidanceArrival({ coords, timestamp }) {
+  if (!guidance || (timestamp != null && timestamp === guidance.lastReading)) return;
+  guidance.lastReading = timestamp;
+  if (!gpsOrigin(coords)) {
+    guidance.nearReadings = 0;
+    guidance.arrived = false;
+    return;
+  }
+  const near = Walkways.distance(gpsLocation(coords), guidance.place) <= 25;
+  const count = guidance.nearReadings;
+  guidance.nearReadings = near ? Math.min(2, Math.max(0, count) + 1) : Math.max(-2, Math.min(0, count) - 1);
+  if (guidance.nearReadings === 2) guidance.arrived = true;
+  if (guidance.nearReadings === -2) guidance.arrived = false;
+}
+
+function readGuidanceGps() {
+  if (!guidance || guidance.locating || gpsTracking()) return;
+  const current = guidance;
+  if (!window.isSecureContext || !navigator.geolocation) {
+    current.error = "Thiết bị cần hỗ trợ định vị và mở app qua HTTPS để dùng GPS.";
+    renderGuidance();
+    return;
+  }
+  const session = gpsSession;
+  const finish = (coords, error = "") => {
+    if (guidance !== current || session !== gpsSession) return;
+    current.locating = false;
+    current.fix = coords;
+    current.error = error;
+    renderGuidance(true);
+  };
+  current.locating = true;
+  current.error = "";
+  renderGuidance();
+  try {
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      if (![coords.latitude, coords.longitude, coords.accuracy].every(Number.isFinite)) finish(null, gpsFailure());
+      else finish(coords);
+    }, error => finish(null, gpsFailure(error)), { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+  } catch (error) {
+    finish(null, gpsFailure(error));
+  }
 }
 
 function clearGpsWatch() {
@@ -2227,10 +2342,11 @@ function clearGpsWatch() {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
   watchId = null;
   gpsPosition = null;
+  clearGuidanceFix();
 }
 
 function toggleGps() {
-  if (watchId !== null || gpsStatus === "waiting") {
+  if (gpsTracking()) {
     clearGpsWatch();
     gpsStatus = "off";
     gpsError = "";
@@ -2243,35 +2359,38 @@ function toggleGps() {
     renderGps();
     return;
   }
-  const messages = {
-    1: "Chưa được cấp quyền GPS. Cho phép định vị trong cài đặt trang rồi thử lại.",
-    2: "Chưa xác định được vị trí. Thử ra chỗ thoáng hoặc gần cửa sổ.",
-    3: "GPS mất quá lâu để bắt tín hiệu. Thử ra chỗ thoáng."
-  };
+  clearGuidanceFix();
   const session = ++gpsSession;
   gpsStatus = "waiting";
   gpsError = "";
   renderGps();
   try {
-    watchId = navigator.geolocation.watchPosition(
-      ({ coords }) => {
+    const id = navigator.geolocation.watchPosition(
+      position => {
         if (session !== gpsSession) return;
+        const { coords } = position;
         if (![coords.latitude, coords.longitude, coords.accuracy].every(Number.isFinite)) return;
+        const hadRoute = Boolean(gpsOrigin());
         gpsPosition = coords;
         gpsStatus = "active";
         gpsError = "";
+        updateGuidanceArrival(position);
         renderGps();
+        if (guidance && !hadRoute && gpsOrigin()) renderGuidance(true);
       },
       error => {
         if (session !== gpsSession) return;
         gpsPosition = null;
+        clearGuidanceFix();
         if (error.code === 1) clearGpsWatch();
         gpsStatus = "error";
-        gpsError = messages[error.code] ?? "Không thể đọc vị trí GPS.";
+        gpsError = gpsFailure(error);
         renderGps();
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
     );
+    if (session === gpsSession) watchId = id;
+    else navigator.geolocation.clearWatch(id);
   } catch {
     clearGpsWatch();
     gpsStatus = "error";
@@ -2615,7 +2734,11 @@ function resetDay() {
 
 function bindEvents() {
   for (const view of VIEWS) $("tab-" + view).addEventListener("click", () => showView(view, true));
-  $("next-map").addEventListener("click", openNextOnMap);
+  $("next-map").addEventListener("click", () => startGuidance(nextStop));
+  $("detail-guide").addEventListener("click", () => startGuidance(detail));
+  $("amenity-guide").addEventListener("click", () => startGuidance(amenityDestination));
+  $("amenity-dialog").addEventListener("close", () => { amenityDestination = null; });
+  $("guidance-gps-once").addEventListener("click", readGuidanceGps);
   $("map-return").addEventListener("click", returnToTimeline);
   $("detail-to-schedule").addEventListener("click", returnToTimeline);
   $("open-wishlist").addEventListener("click", () => {
@@ -2874,7 +2997,9 @@ function bindEvents() {
   $("confirm-reset").addEventListener("click", resetDay);
   $("gps-toggle").addEventListener("click", toggleGps);
   $("recenter").addEventListener("click", () => {
-    if (map && gpsPosition) map.setView([gpsPosition.latitude, gpsPosition.longitude], Math.max(map.getZoom(), 17));
+    if (map && gpsPosition && Walkways.inPark(gpsLocation(gpsPosition))) {
+      map.setView([gpsPosition.latitude, gpsPosition.longitude], Math.max(map.getZoom(), 17));
+    }
   });
 
   window.addEventListener("offline", () => {

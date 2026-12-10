@@ -99,10 +99,16 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .chip[aria-pressed="true"] { color: #fff; background: var(--wine); border-color: var(--wine); }
 .map-filters .chip, .map-wc { box-shadow: 0 2px 7px #35253c30; min-height: 44px; }
 .map-wc { position: absolute; left: 7px; bottom: 25px; z-index: 500; color: #164d78; border-color: #b6cddd; }
-.map-directions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; margin: 0 11px 8px; padding: 8px; background: #edf6ff; border-radius: 9px; }
-.map-directions > div { flex: 1 1 140px; }
+.map-directions { margin: 0 11px 8px; padding: 8px; background: #edf6ff; border-radius: 9px; }
+.guidance-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.guidance-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.guidance-actions .button { padding-inline: 8px; font-size: .8rem; }
 .map-directions strong { color: #144878; }
 .map-directions p { margin: 3px 0 0; }
+.guidance-landmarks { color: #144878; font-size: .83rem; font-weight: 680; }
+.guidance-status { color: #20583c; font-size: .85rem; font-weight: 740; }
+.guidance-map-label { display: inline-block; padding: 3px 6px; color: #124878; background: #fffefa; border: 1px solid #1173ba; border-radius: 6px; font-size: .71rem; font-weight: 750; white-space: nowrap; box-shadow: 0 1px 3px #22405644; }
+.guidance-map-label.destination { color: white; background: #125a8d; }
 .amenity-marker { display: grid; place-content: center; border: 2px solid white; border-radius: 50%; color: white; background: #176547; box-shadow: 0 2px 6px #26202d50; font: 800 .9rem system-ui, sans-serif; }
 .amenity-marker.wc { background: #245f99; }
 .amenity-marker.is-selected { outline: 3px solid #1173ba; }
@@ -112,6 +118,7 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .legend-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--category); flex: none; }
 .map-gps-status { margin: 0 15px 10px; font-size: .84rem; color: #214a73; }
 .map-gps-status[data-error="true"] { color: #912a18; }
+.map-panel.is-guiding .map-gps-status { display: none; }
 
 .express-timed { --category: var(--timed); --category-pale: #fff0e9; }
 .express-anytime { --category: var(--anytime); --category-pale: #f3eafb; }
@@ -262,7 +269,9 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .timeline-button.is-projected-late .forecast-meta { color: #8b291c; }
 .quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
 .quick-actions > .button { min-width: 0; padding-inline: 5px; font-size: .84rem; font-variant-numeric: tabular-nums; }
-.next-map-button { width: 100%; margin-top: 6px; color: var(--wine); }
+#next-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.next-map-button { gap: 4px; color: var(--wine); }
+#detail-guide { margin: 2px 0 10px; }
 .quick-clock-controls { margin-top: 5px; }
 .quick-clock-controls p { margin: 0; }
 .time-link { min-height: 44px; border: 0; padding: 0 4px; background: transparent; color: var(--wine); font-size: .83rem; font-weight: 700; text-decoration: underline; }
@@ -282,7 +291,6 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .activity-item .showtimes { color: var(--wine); font-weight: 670; }
 .detail-live { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 9px 0; margin-bottom: 11px; }
 .sheet .detail-live .data-source { margin-bottom: 2px; }
-.sheet .maps-help { margin-bottom: 0; }
 .prepare-content { display: grid; gap: 12px; }
 .checklist { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 3px 11px; }
 .checklist legend { padding: 0 5px; font-weight: 750; }

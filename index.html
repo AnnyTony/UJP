@@ -116,11 +116,21 @@
           </div>
           <p id="gps-message" class="map-gps-status" role="status" hidden></p>
           <div id="map-directions" class="map-directions" tabindex="-1" hidden>
-            <div><strong id="map-destination"></strong><p id="map-walk-origin" class="data-source"></p><p id="map-menu-dishes" class="data-source" hidden></p></div>
-            <a id="map-menu-link" class="button" target="_blank" rel="noopener" hidden>Menu USJ (cần mạng)</a>
-            <a id="map-google-directions" class="button" target="_blank" rel="noopener">Google Maps</a>
-            <button id="whole-route" type="button" class="button">Xem toàn tuyến</button>
-            <button id="clear-directions" type="button" class="button close-button" aria-label="Đóng dẫn đường">×</button>
+            <div class="guidance-heading">
+              <div><strong id="map-destination"></strong><p id="map-walk-metrics" class="data-source" hidden></p></div>
+              <button id="clear-directions" type="button" class="button close-button" aria-label="Đóng dẫn đường">×</button>
+            </div>
+            <p id="map-walk-origin" class="data-source" hidden></p>
+            <p id="map-walk-landmarks" class="guidance-landmarks" aria-label="Các mốc đi qua" hidden></p>
+            <p id="map-guidance-status" class="guidance-status" role="status" hidden></p>
+            <p id="map-guidance-gps" class="data-source" role="status" hidden></p>
+            <p id="map-menu-dishes" class="data-source" hidden></p>
+            <div class="guidance-actions">
+              <button id="guidance-gps-once" type="button" class="button" hidden><span aria-hidden="true">📍</span><span id="guidance-gps-label">Cập nhật từ GPS</span></button>
+              <a id="map-google-directions" class="button" target="_blank" rel="noopener">Google Maps</a>
+              <a id="map-menu-link" class="button" target="_blank" rel="noopener" hidden>Menu USJ (cần mạng)</a>
+              <button id="whole-route" type="button" class="button">Xem toàn tuyến</button>
+            </div>
           </div>
           <div class="map-frame">
             <div id="map" aria-label="Bản đồ các điểm dừng">
@@ -212,6 +222,7 @@
               <label><input type="checkbox" data-prepare="battery">Sạc pin dự phòng và mang cáp</label>
               <label><input type="checkbox" data-prepare="vjw">Chuẩn bị mã QR Visit Japan Web</label>
               <label><input type="checkbox" data-prepare="offline">Mở UJP bằng Wi-Fi và chờ thấy Dùng được khi mất mạng</label>
+              <label><input type="checkbox" data-prepare="home-screen">Cài UJP ra màn hình chính qua Safari → Chia sẻ → Thêm vào Màn hình chính</label>
             </fieldset>
             <fieldset class="checklist">
               <legend>Trong công viên</legend>
@@ -243,10 +254,8 @@
           <div id="next-actions" class="quick-actions" hidden>
             <button id="quick-arrive" type="button" class="button">Đã tới</button>
             <button id="quick-complete" type="button" class="button route-button">Đã xong</button>
+            <button id="next-map" type="button" class="button next-map-button"><span aria-hidden="true">🧭</span> Dẫn đường</button>
           </div>
-          <button id="next-map" type="button" class="button next-map-button" hidden>
-            <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> Xem trên bản đồ
-          </button>
           <div id="quick-clock-controls" class="quick-clock-controls" hidden>
             <p id="quick-clock-note" class="data-source"></p>
             <button id="quick-clock-toggle" type="button" class="time-link">Dùng giờ Nhật hiện tại</button>
@@ -306,7 +315,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.7</span>
+        <span id="app-version">v3.8</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -366,6 +375,7 @@
     <div class="detail-directions">
       <h3><svg class="icon" aria-hidden="true"><use href="#i-walk"></use></svg> Đi theo mốc</h3>
       <p id="detail-landmarks"></p>
+      <button id="detail-guide" type="button" class="button route-button"><span aria-hidden="true">🧭</span><span id="detail-guide-label">Dẫn đường tới đây</span></button>
     </div>
     <h3>Lưu ý tại điểm dừng</h3>
     <p id="detail-tips"></p>
@@ -378,15 +388,20 @@
     </section>
     <label class="note-label" for="detail-note">Ghi chú của gia đình</label>
     <textarea id="detail-note" rows="2" maxlength="2000" placeholder="Thêm ghi chú…" spellcheck="true"></textarea>
-    <div class="sheet-actions">
-      <a id="detail-map-link" class="button route-button" target="_blank" rel="noopener">Mở vị trí trên Google Maps</a>
-    </div>
-    <p class="data-source maps-help">Dùng bản đồ và mốc đi bộ của UJP khi đi trong công viên.</p>
     </div>
     <footer id="stop-detail-dock" class="detail-dock">
       <button id="detail-to-schedule" class="button" type="button" hidden>Về lịch trình</button>
       <button id="close-detail-dock" class="button route-button" type="button">Đóng</button>
     </footer>
+  </dialog>
+
+  <dialog id="amenity-dialog" class="sheet" aria-labelledby="amenity-title">
+    <div class="sheet-header">
+      <h2 id="amenity-title"></h2>
+      <form method="dialog"><button class="button close-button" aria-label="Đóng thông tin điểm ghim" autofocus>×</button></form>
+    </div>
+    <p id="amenity-summary" class="data-source"></p>
+    <button id="amenity-guide" type="button" class="button route-button"><span aria-hidden="true">🧭</span> Dẫn đường</button>
   </dialog>
 
   <dialog id="nearby-dialog" class="sheet nearby-sheet" aria-labelledby="nearby-title">

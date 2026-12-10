@@ -119,7 +119,7 @@ const Live = (() => {
     const slots = performances(activity, date);
     const next = slots.find(slot => slot.start >= now)?.start;
     const ended = slots.length && slots.every(slot => (Number.isFinite(slot.end) ? slot.end : slot.start) < now);
-    const badge = (label, short, reason) => ({ ...data, label, short, reason, old, next });
+    const badge = (label, short, reason, listLabel = "") => ({ ...data, label, short, reason, listLabel, old, next });
     if (data.status === "DOWN") return badge("Tạm dừng", "Tạm dừng", "Có thể mở lại trong ngày.");
     if (data.status === "REFURBISHMENT") return badge("Đóng để bảo trì", "Bảo trì", "");
     if (ended && data.minutes == null) return badge("Đã hết suất hôm nay", "Hết suất", "");
@@ -127,8 +127,8 @@ const Live = (() => {
       const hours = parkHours(date);
       const opens = Date.parse(hours?.openingTime);
       const closes = Date.parse(hours?.closingTime);
-      if (now >= closes) return badge("Đã hết giờ hoạt động", "Hết giờ", "Công viên đóng cửa lúc " + jstTime(closes) + " giờ Nhật.");
-      if (now < opens) return badge("Chưa tới giờ mở cổng", "Chưa mở", "Công viên mở lúc " + jstTime(opens) + " giờ Nhật.");
+      if (now >= closes) return badge("Đã hết giờ hoạt động", "Hết giờ", "Công viên đóng cửa lúc " + jstTime(closes) + " giờ Nhật.", "Hết giờ " + jstTime(closes));
+      if (now < opens) return badge("Chưa tới giờ mở cổng", "Chưa mở", "Công viên mở lúc " + jstTime(opens) + " giờ Nhật.", "Mở " + jstTime(opens));
       if (next != null) return badge("Chưa tới giờ diễn", "Chưa mở", "");
       if (Number.isFinite(opens) && Number.isFinite(closes)) {
         return badge("Đóng trong giờ công viên mở", "Đóng", "Kiểm tra giờ mở lại trong app USJ.");
