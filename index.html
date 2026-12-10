@@ -79,6 +79,18 @@
 
     <div class="dashboard">
       <div class="workspace">
+        <section id="live-proposal" class="panel replan-banner" aria-labelledby="live-proposal-title" hidden>
+          <h2 id="live-proposal-title">Đề xuất chỉnh lịch</h2>
+          <p id="live-proposal-text" role="status"></p>
+          <div class="replan-links">
+            <button id="apply-live-proposal" class="button route-button" type="button">Áp dụng</button>
+            <button id="keep-live-schedule" class="button" type="button">Giữ nguyên</button>
+          </div>
+        </section>
+        <div id="live-schedule-update" class="panel live-schedule-notice" hidden>
+          <p id="live-schedule-notice" role="status"></p>
+          <button id="undo-live-schedule" class="button" type="button">Hoàn tác</button>
+        </div>
         <section id="replan-banner" class="panel replan-banner" aria-labelledby="replan-label" hidden>
           <h2 id="replan-label"></h2>
           <p id="replan-summary" class="data-source"></p>
@@ -136,6 +148,37 @@
             <div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div>
             <button id="replan" class="button route-button" type="button">Cứu hộ lịch</button>
           </div>
+          <section class="timeline-tools" aria-label="Giờ tới cổng và các mốc trong ngày">
+            <form id="gate-form" class="gate-control">
+              <label for="gate-arrival">Tới cổng lúc (giờ Nhật)</label>
+              <div class="time-stepper">
+                <button type="button" class="button" data-gate-step="-5" aria-label="Tới cổng sớm hơn 5 phút">−5′</button>
+                <input id="gate-arrival" type="text" inputmode="numeric" maxlength="5" required aria-describedby="gate-hotel">
+                <button type="button" class="button" data-gate-step="5" aria-label="Tới cổng muộn hơn 5 phút">+5′</button>
+              </div>
+              <div class="time-shortcuts">
+                <button id="gate-default" type="button" class="button">Giờ dự kiến 08:00–08:15</button>
+                <button type="submit" class="button">Lưu giờ tới cổng</button>
+              </div>
+              <p id="gate-hotel" class="data-source"></p>
+              <details>
+                <summary>Giờ mở cổng thực tế</summary>
+                <label for="gate-open">Giờ bắt đầu cho khách vào (nếu đã biết)</label>
+                <input id="gate-open" type="time" aria-describedby="gate-hotel">
+              </details>
+            </form>
+            <div class="day-heading">
+              <h3>Các mốc trong ngày</h3>
+              <p id="day-upcoming" class="data-source" aria-live="off"></p>
+            </div>
+            <div id="day-scroll" class="day-scroll" tabindex="0" role="region" aria-label="Các mốc 08:00–22:00, cuộn ngang">
+              <div id="day-track" class="day-track">
+                <div id="day-hours" class="day-hours" aria-hidden="true"></div>
+                <div id="day-blocks" class="day-blocks"></div>
+                <span id="day-now" class="day-now" aria-hidden="true">Bây giờ</span>
+              </div>
+            </div>
+          </section>
           <ol id="timeline-list" class="timeline-list"></ol>
           <section class="alternatives" aria-labelledby="alternatives-title">
             <h2 id="alternatives-title">Trò ngoài Express</h2>
@@ -191,6 +234,7 @@
           </div>
           <div id="next-stop" class="next-stop"></div>
           <button id="quick-complete" type="button" class="button quick-complete" hidden>Xong bây giờ</button>
+          <button id="next-gap" type="button" class="button" hidden>Lấp khoảng trống</button>
           <p id="distance" class="distance" hidden></p>
         </section>
 
@@ -244,7 +288,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.4</span>
+        <span id="app-version">v3.5</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -264,10 +308,6 @@
     <p id="detail-forecast" class="data-source" hidden></p>
     <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
     <p id="detail-express" class="detail-express" hidden></p>
-    <div id="detail-gate" class="gate-control" hidden>
-      <label for="gate-arrival">Tới cổng lúc (giờ Nhật)</label>
-      <div class="time-field"><input id="gate-arrival" type="time"><button id="gate-default" type="button" class="button">Mặc định</button></div>
-    </div>
     <div class="sheet-actions stop-actions">
       <button id="complete-stop" type="button" class="button route-button">Đã xong lúc…</button>
       <button id="skip-stop" type="button" class="button">Bỏ qua điểm này</button>
@@ -337,6 +377,7 @@
       <input id="replan-time" type="text" inputmode="numeric" placeholder="14:30" maxlength="5" required>
       <label for="replan-origin">Đang ở / Vừa xong điểm nào?</label>
       <select id="replan-origin" required></select>
+      <label class="complete-passed"><input id="simulation-toggle" type="checkbox">Dùng giờ này làm đồng hồ giả lập</label>
       <fieldset class="rest-options">
         <legend>Nghỉ thêm</legend>
         <div class="rest-buttons">
@@ -348,6 +389,15 @@
       <p id="replan-preview" class="forecast-preview" role="status"></p>
       <button type="submit" class="button route-button planner-submit">Áp dụng lịch mới</button>
     </form>
+  </dialog>
+
+  <dialog id="gap-dialog" class="sheet nearby-sheet" aria-labelledby="gap-title">
+    <div class="nearby-scroll">
+      <div class="sheet-header"><h2 id="gap-title">Lấp khoảng trống</h2><button id="gap-close" class="button close-button" type="button" aria-label="Đóng gợi ý" autofocus>×</button></div>
+      <p id="gap-context" class="data-source"></p>
+      <p id="gap-empty" hidden></p>
+      <ul id="gap-options" class="nearby-list"></ul>
+    </div>
   </dialog>
 
   <dialog id="share-dialog" class="sheet" aria-labelledby="share-title">

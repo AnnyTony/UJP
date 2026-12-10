@@ -70,13 +70,26 @@ const Live = (() => {
     return [parts.year, parts.month, parts.day].join("-");
   }
 
-  function showtimes(activity, date) {
+  function performances(activity, date) {
     const schedule = entity(activity)?.showtimes;
     if (!Array.isArray(schedule)) return [];
-    const starts = schedule.filter(item => item && (!item.type || item.type === "PERFORMANCE_TIME"))
-      .map(item => Date.parse(item.startTime))
-      .filter(start => Number.isFinite(start) && jstDate(start) === date);
-    return [...new Set(starts)].sort((a, b) => a - b);
+    const slots = schedule.filter(item => item && (!item.type || item.type === "PERFORMANCE_TIME"))
+      .map(item => ({ start: Date.parse(item.startTime), end: Date.parse(item.endTime) }))
+      .filter(slot => Number.isFinite(slot.start) && jstDate(slot.start) === date);
+    return [...new Map(slots.map(slot => [slot.start, slot])).values()].sort((a, b) => a.start - b.start);
+  }
+
+  function showtimes(activity, date) {
+    return performances(activity, date).map(slot => slot.start);
+  }
+
+  function opening(date) {
+    const park = cache.response;
+    const hours = park?.operatingHours ?? park?.schedule;
+    if (!Array.isArray(hours)) return "";
+    const entry = hours.find(item => item?.date === date && (!item.type || item.type === "OPERATING"));
+    const opens = Date.parse(entry?.openingTime);
+    return Number.isFinite(opens) && jstDate(opens) === date ? jstTime(opens) : "";
   }
 
   function isFresh(now = Date.now()) {
@@ -177,5 +190,6 @@ const Live = (() => {
     poll();
   }
 
-  return { start, wait, showtimes, jstTime, jstDate, isFresh, summary };
+  return { start, wait, performances, showtimes, opening, jstTime, jstDate, isFresh, summary,
+    fetchedAt: () => cache.fetchedAt ?? 0 };
 })();

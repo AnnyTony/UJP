@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.4 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.5 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,17 +10,20 @@ PWA tiếng Việt v3.4 cho 2 người lớn và 1 trẻ em tại Universal Stud
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trên iPhone/Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**. Mở lại app khi có mạng và xem **v3.4** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trên iPhone/Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**. Mở lại app khi có mạng và xem **v3.5** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B đi Hollywood xem show trong nhà trước Minion, sau đó ghé JAWS nếu mở và xem show Giáng sinh. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
-4. Chạm ghim hoặc thẻ rồi chọn **Đã xong lúc…**. Nhập giờ 24 tiếng, ví dụ **1100** hoặc **11:00**, hoặc dùng nút chỉnh 5 phút. Có thể bỏ chọn **Đánh dấu đã qua các điểm trước đó** nếu muốn giữ chúng chưa đánh dấu. Ô chờ Express là tùy chọn. **Bỏ qua điểm này** rút điểm khỏi tuyến. Mở lại thẻ trong lịch trình để khôi phục.
+4. Bấm **Đã xong** ở khung **Điểm tiếp theo** để lưu đúng giờ hiện trên nút. Trước ngày đi, nút dùng giờ dự kiến kết thúc hoặc giờ đã bật giả lập trong **Cứu hộ lịch**. Nếu muốn nhập giờ riêng, chạm ghim hoặc thẻ rồi chọn **Đã xong lúc…**. Ô chờ Express là tùy chọn.
 5. Giờ chờ là số của hàng thường. App lấy dữ liệu ở tab đang mở, cách nhau ít nhất 5 phút, và gắn nhãn giờ lấy cho dữ liệu đã lưu. Khi mất mạng, app dùng ảnh nền USJ đóng gói sẵn. Ô bản đồ OSM trực tuyến theo cache HTTP của nhà cung cấp. [ThemeParks.wiki](https://themeparks.wiki/) · [Chính sách ô bản đồ OSM](https://operations.osmfoundation.org/policies/tiles/)
 6. Bấm **WC gần nhất** trên bản đồ để vẽ đường từ vị trí GPS hoặc điểm dừng gần nhất trong lịch. Mục **Ăn uống & WC gần đây** hiện thêm lựa chọn và thời gian đi bộ. WC và quán trong Nintendo chỉ được gợi ý khi điểm xuất phát nằm trong khu hoặc lịch đang ở chặng đó. Danh sách và đường đi dùng được ngoại tuyến. Giờ mở từng quán và tình trạng WC tùy công viên trong ngày.
 7. Tiến độ, ghi chú, checklist và giờ tự nhập được lưu riêng theo trình duyệt. Dùng **Đặt lại ngày mới** và xác nhận để đặt lại chúng. Khi đổi tài nguyên, tăng `VERSION` trong `sw.js` và cập nhật số hiển thị ở chân trang.
 
 ## Tính lại lịch
 
-- Dùng **Cứu hộ lịch** khi đổi kế hoạch giữa ngày. Kiểm tra giờ Nhật và điểm đang đứng hoặc vừa xong mà app đề xuất, rồi xem trước lịch với 0, 15 hoặc 30 phút nghỉ. **Hủy tính lại giờ** trả về thứ tự và giờ gốc, đồng thời giữ tiến độ đã đánh dấu.
+- Đổi **Tới cổng lúc** trong tab **Lịch trình** để tính lại cả ngày và giờ rời khách sạn. Thanh **08:00–22:00** cuộn ngang và mở thẻ khi chạm một mốc. Dùng **Cứu hộ lịch** khi đổi kế hoạch giữa ngày hoặc bật đồng hồ giả lập.
+- Giờ dự kiến được tính từ vé, giờ mở cổng, chờ, thời lượng và lối đi bộ. Lịch dự kiến lần đầu được lưu để so giờ và tính lại khi đổi giờ tới cổng hoặc phương án. **Đặt lại ngày mới** xóa lịch dự kiến đã lưu và các điểm chèn thêm.
+- Giờ chờ thay đổi đáng kể có thể cập nhật giờ dự kiến khi giữ được tuyến. Trò tạm dừng hoặc đề xuất đổi tuyến hiện **Áp dụng** và **Giữ nguyên**. Điểm đang tới được ưu tiên giữ ở đầu tuyến.
+- **Lấp khoảng trống** xét cả lượt đi và quay lại. Với show, app dành năm phút tới trước suất và năm phút trước mốc tiếp theo. Suất dẫn từ ngày khác hiện là tham khảo. Chọn **Chèn vào lịch** để lưu một lựa chọn, hoặc **Gỡ khỏi lịch** để bỏ.
 - Bản đồ và lịch dùng chung đồ thị lối đi bộ. Ước tính theo tốc độ 65 m/phút, thêm 30% thời gian khi chỉ số công viên báo Đông hoặc Rất đông. Lịch tính riêng thời gian soi túi, thời lượng ở điểm dừng và chờ Express.
 - Lịch giữ thứ tự gốc khi vẫn kịp cùng số mốc cố định. Với diễu hành, giờ giữ chỗ sớm hơn giờ bắt đầu 15 phút. Nếu còn thiếu tối đa 15 phút trước mốc kế tiếp, app có thể rút ngắn lượt Harry Potter, Minion Park hoặc Hollywood trong giới hạn của điểm đó. Thẻ lịch ghi giờ kết thúc ước tính, khung vé và lý do đổi thứ tự.
 - Nếu dự kiến lỡ giờ giữ chỗ và còn lượt Harry Potter, chọn **Bỏ Ollivanders** để tính lại với 30 phút tham quan được cắt bớt. Có thể hoàn tác lựa chọn trong phần **Trò ngoài Express**. Lượt Harry Potter dự trù 65 phút tham quan và ăn trưa, cộng khoảng 15 phút chờ Express theo dữ liệu. Minion Park dự trù 55 phút cho hai trò và phần giới thiệu, cộng chờ Express.
@@ -35,4 +38,4 @@ Nền ngoại tuyến `map/usj.webp` được kết xuất ngày 10/12/2026 từ
 
 Lối đi trong `walkways.js` và các tọa độ trong `stops.js` được đối chiếu với OpenStreetMap và bản đồ USJ. Jungle Beat Shakes là quầy số 34 trong hướng dẫn tháng 6, gần điểm chụp ảnh Donkey Kong. Vị trí ghim được căn theo sơ đồ và ảnh nền. [Bản đồ USJ](https://www.usj.co.jp/web/ja/jp/service-guide/parkmap) · [Sơ đồ WC](https://www.usj.co.jp/web/ja/jp/service-guide/barrier-free/barrierfree-restrooms) · [Sơ đồ quầy ăn Nintendo](https://www.usj.co.jp/contentdata/usj/ja/jp/files/documents/usj-pdf-group-event-schedule-20260603-event-guide.pdf#page=2)
 
-Tuyến từ Donkey Kong đến Hogwarts đi qua cổng Nintendo cạnh WaterWorld và lối công cộng ở Amity. Bản đồ không xác nhận lối tắt qua bờ bắc hồ. Tuyến từ Hogwarts ra Gramercy đi từ lối Hogsmeade vào New York. [OpenStreetMap khu Nintendo và Harry Potter](https://www.openstreetmap.org/#map=19/34.66705/135.43115) · [Hướng dẫn đi bộ](https://happyell.co.jp/world/supernintendoworld-root/)
+Tuyến từ Donkey Kong đến Hogwarts đi qua cổng Nintendo cạnh WaterWorld và lối chính ở Amity. Điểm JAWS có nhánh riêng. Theo đồ thị, cổng ống Nintendo đến làng Hogsmeade khoảng 694 m. Từ Mine Cart Madness tới Forbidden Journey khoảng 910 m, gồm cả quãng đi trong hai khu. Bản đồ khách tham quan thể hiện hồ và dải cây giữa hai cửa khu. [Bản đồ USJ](https://www.usj.co.jp/web/ja/jp/service-guide/parkmap) · [OpenStreetMap khu Nintendo và Harry Potter](https://www.openstreetmap.org/#map=19/34.66705/135.43115) · [Hướng dẫn đi qua Amity](https://happyell.co.jp/world/supernintendoworld-root/#how-to-get-from-the-wizarding-world-of-harry-potter-to-super-nintendo-world)

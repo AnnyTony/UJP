@@ -5,10 +5,20 @@ const SRI = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
 const LEAFLET_CDN = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const STORAGE_KEY = "ujp-usj:" + new URL(".", location.href).pathname + ":" + TRIP_DATE;
-const PROGRESS_KEY = STORAGE_KEY + ":3.4";
+const PROGRESS_KEY = STORAGE_KEY + ":3.5";
 const CALIBRATE = new URLSearchParams(location.search).get("calibrate") === "1";
 const BY_ID = new Map(STOPS.map(stop => [stop.id, stop]));
-const STOP_KEYS = new Set([...STOPS.map(stop => String(stop.id)), CHRISTMAS_VISIT.key, HARRY_EVENING_VISIT.key, NINTENDO_EVENING_VISIT.key]);
+const EXTRA_PLACES = new Map([
+  ...Object.entries(OUTDOOR_SHOWS).map(([id, place]) => [id, { ...place, scheduled: true }]),
+  ...Object.entries(LIGHT_RIDES),
+  ...AMENITIES.map(place => [place.id, { ...place, dwell: place.kind === "wc" ? 7 : 15 }])
+].map(([id, place]) => {
+  const [lat, lng] = WALKWAY_NODES[place.walkNode];
+  const key = "extra:" + id;
+  return [key, { lat, lng, name: ATTRACTIONS[id]?.name ?? place.name, ...place, key, activity: ATTRACTIONS[id] ? id : "" }];
+}));
+const STOP_KEYS = new Set([...STOPS.map(stop => String(stop.id)), CHRISTMAS_VISIT.key, HARRY_EVENING_VISIT.key,
+  NINTENDO_EVENING_VISIT.key, ...EXTRA_PLACES.keys()]);
 const REST_CHOICES = [0, 15, 30];
 const PIN_EXTRAS = new Set(["hippogriff", "minionsWinter", "parade", "christmas"]);
 const WAIT_CHART_MAX = 10;
@@ -22,7 +32,7 @@ const LABELS = {
 };
 const PLAN_TEXT = {
   A: "Giữ chỗ diễu hành sau bữa trưa. Minion → Hollywood → Gramercy → JAWS buổi tối.",
-  B: "Show trong nhà ở Hollywood 13:50–14:50 → Minion 15:00 → JAWS nếu mở → show Giáng sinh."
+  B: "Show trong nhà ở Hollywood → vé Minion → JAWS nếu mở → show Giáng sinh."
 };
 const PLANNED_EVENTS = { parade: "14:00", christmas: "17:30" };
 const VIEWS = ["map", "timeline", "prepare"];
@@ -41,7 +51,14 @@ let expressStop = null;
 let currentView;
 let installPrompt = null;
 let offlineReady = false;
-let displayedSchedule = "";
+let baselineDraft;
+let liveSnapshot;
+let liveProposal;
+let liveNotice = "";
+let liveUndo;
+let changedVisits = new Set();
+let timelineBlocks = [];
+let gapTarget = "";
 let preview = null;
 let previewRest = 0;
 let rescueOriginPicked = false;
@@ -75,7 +92,8 @@ let gpsError = "";
 function blankState() {
   return {
     plan: "A", done: [], passed: {}, skipped: [], finished: {}, notes: {}, prepared: [], skipOllivanders: false,
-    evening: "", parade: "", christmas: "", gate: "", adjustment: null
+    evening: "", parade: "", christmas: "", gate: "", gateOpen: "", simulatedTime: "",
+    adjustment: null, baselineSchedule: null, insertedStops: [], deferredRides: []
   };
 }
 
@@ -105,33 +123,53 @@ function readProgress(stored) {
     STOP_KEYS.has(key) && done.includes(source) && key !== source && !done.includes(key) && !skipped.includes(key)));
   return {
     plan, done, passed, skipped, finished, skipOllivanders: stored.skipOllivanders === true,
-    evening: validTime(stored.evening), gate: validTime(stored.gate),
+    evening: validTime(stored.evening), gate: validTime(stored.gate), gateOpen: validTime(stored.gateOpen),
+    insertedStops: readInserted(stored.insertedStops),
+    deferredRides: Array.isArray(stored.deferredRides) ? stored.deferredRides.filter(key => Object.hasOwn(ATTRACTIONS, key)) : [],
     parade: validTime(stored.parade), christmas: validTime(stored.christmas),
-    adjustment: readAdjustment(stored.adjustment, plan)
+    adjustment: readAdjustment(stored.adjustment, plan),
+    baselineSchedule: readAdjustment(stored.baselineSchedule, plan)
   };
+}
+
+function readInserted(value) {
+  if (!Array.isArray(value)) return [];
+  const result = new Map();
+  for (const item of value) {
+    const place = EXTRA_PLACES.get(item?.key);
+    if (!place || !STOP_KEYS.has(item.before) || EXTRA_PLACES.has(item.before)
+        || !Number.isInteger(item.dwell) || item.dwell < 1 || item.dwell > 90
+        || !Number.isInteger(item.wait) || item.wait < 0 || item.wait > 1440
+        || (place.scheduled && (!Number.isInteger(item.slot) || item.slot < 0 || item.slot >= 1440))) continue;
+    result.set(item.key, { key: item.key, before: item.before, slot: place.scheduled ? item.slot : null,
+      wait: item.wait, dwell: item.dwell });
+  }
+  return [...result.values()].slice(0, 12);
 }
 
 function readAdjustment(value, plan) {
   if (value?.plan !== plan || !Number.isInteger(value.start) || value.start < 0 || value.start >= 1440
       || !REST_CHOICES.includes(value.rest) || !Array.isArray(value.rows) || value.rows.length > STOP_KEYS.size) return null;
-  const fields = ["arrival", "start", "end", "originalStart", "walk", "express", "dwell", "gateQueue", "gap", "late", "deadline", "earliest", "trim"];
+  const fields = ["arrival", "start", "end", "originalStart", "walk", "express", "standby", "dwell", "gateQueue",
+    "gap", "late", "deadline", "meetBy", "earliest", "trim", "showStart", "anchorStart"];
   const rows = [];
   const used = new Set();
   for (const row of value.rows) {
-    if (!STOP_KEYS.has(row?.key) || used.has(row.key) || typeof row.original !== "string" || row.original.length > 35
+    if (!STOP_KEYS.has(row?.key) || used.has(row.key)
         || !Number.isInteger(row.arrival) || !Number.isInteger(row.originalStart)
         || (!row.excluded && (!Number.isInteger(row.start) || !Number.isInteger(row.end)))
         || fields.some(key => row[key] != null && (!Number.isInteger(row[key]) || row[key] < 0 || row[key] > 3000))) return null;
     used.add(row.key);
     const timing = Object.fromEntries(fields.filter(key => row[key] != null).map(key => [key, row[key]]));
-    rows.push({ ...timing, key: row.key, original: row.original, excluded: row.excluded === true,
+    rows.push({ ...timing, key: row.key, excluded: row.excluded === true,
+      showKey: Object.hasOwn(OUTDOOR_SHOWS, row.showKey) ? row.showKey : "",
       anchor: row.anchor === true, reason: ["late", "closing", "wonderland"].includes(row.reason) ? row.reason : "",
       previousKey: STOP_KEYS.has(row.previousKey) ? row.previousKey : "",
       moved: row.moved === true, movedFor: STOP_KEYS.has(row.movedFor) ? row.movedFor : "" });
   }
   return {
     plan, start: value.start, rest: value.rest, rows, fromGPS: value.fromGPS === true,
-    model: value.model === 4 ? 4 : 1, rescue: value.rescue === true,
+    model: value.model === 5 ? 5 : 1, rescue: value.rescue === true,
     past: Array.isArray(value.past) ? [...new Set(value.past.filter(key => STOP_KEYS.has(key)))] : [],
     fromKey: STOP_KEYS.has(value.fromKey) ? value.fromKey : "",
     walk: Number.isInteger(value.walk) && value.walk >= 0 && value.walk <= 1500 ? value.walk : 0
@@ -141,11 +179,12 @@ function readAdjustment(value, plan) {
 function loadState() {
   try {
     const stored = JSON.parse(localStorage.getItem(PROGRESS_KEY)
-      ?? localStorage.getItem(STORAGE_KEY + ":3.3") ?? localStorage.getItem(STORAGE_KEY + ":3.2")
+      ?? localStorage.getItem(STORAGE_KEY + ":3.4") ?? localStorage.getItem(STORAGE_KEY + ":3.3") ?? localStorage.getItem(STORAGE_KEY + ":3.2")
       ?? localStorage.getItem(STORAGE_KEY + ":3.1")
       ?? localStorage.getItem(STORAGE_KEY)) ?? {};
     return {
       ...readProgress(stored),
+      simulatedTime: validTime(stored.simulatedTime),
       notes: stored.notes && typeof stored.notes === "object" ? stored.notes : {},
       prepared: Array.isArray(stored.prepared) ? stored.prepared.filter(key => typeof key === "string") : []
     };
@@ -169,46 +208,121 @@ function eventTime(key) {
   return { time: PLANNED_EVENTS[key], source: "Dự kiến" };
 }
 
-function timeRange(start, minutes) {
-  return start + "–" + Live.jstTime(atJapanTime(start) + minutes * 60000);
+function gateMinute() {
+  return state.gate ? Schedule.minutes(state.gate) : PARK_TIMES.defaultArrival;
 }
 
-function originalRoute() {
+function openingMinute() {
+  return Schedule.minutes(state.gateOpen || Live.opening(TRIP_DATE)) || PARK_TIMES.publishedOpen;
+}
+
+function showSlots() {
+  const today = Live.jstDate();
+  return Object.fromEntries(Object.entries(OUTDOOR_SHOWS).map(([key, def]) => {
+    const todayOrTrip = Live.performances(ATTRACTIONS[key], TRIP_DATE);
+    const performances = todayOrTrip.length || today === TRIP_DATE
+      ? todayOrTrip : Live.performances(ATTRACTIONS[key], today);
+    const place = EXTRA_PLACES.get("extra:" + key);
+    return [key, performances.map(({ start, end }) => ({
+      key, place, start: Schedule.minutes(Live.jstTime(start)), reference: !todayOrTrip.length && today !== TRIP_DATE,
+      dwell: Number.isFinite(end) && end > start ? Math.ceil((end - start) / 60000) : def.dwell
+    }))];
+  }));
+}
+
+function planningRoute(baseline = false) {
+  const inserted = new Set(baseline ? [] : state.insertedStops.map(item => EXTRA_PLACES.get(item.key).activity));
   const scheduled = PLAN_ROUTES[state.plan].map(entry => {
     const base = BY_ID.get(entry?.locationId ?? entry);
     const stop = typeof entry === "number" ? base : { ...base, ...entry };
     const visit = { ...stop, ...stop.planOverrides?.[state.plan], key: stop.key ?? String(stop.id) };
-    if (visit.id === 9) visit.time = timeRange(eventTime("parade").time, 40);
-    if (visit.id === 11) visit.time = timeRange(eventTime("christmas").time, 30);
-    if (visit.id === 5 && state.skipOllivanders) {
+    if (state.plan === "B") visit.softShows = [];
+    if (visit.event) visit.eventStart = Schedule.minutes(eventTime(visit.event).time);
+    if (!baseline && visit.id === 5 && state.skipOllivanders) {
       visit.name = "Harry Potter (Forbidden Journey & Ăn trưa)";
       visit.dwellMinutes -= OLLIVANDERS_MINUTES;
       visit.minDwell -= OLLIVANDERS_MINUTES;
       visit.tips = visit.tipsWithoutOllivanders;
     }
+    if (!baseline) {
+      visit.activities = visit.activities?.filter(key => !inserted.has(key)) ?? [];
+      visit.deferred = visit.activities?.filter(key => state.deferredRides.includes(key)) ?? [];
+      if (visit.deferred.length) {
+        if (visit.id !== 2 && visit.id !== 10) {
+          visit.dwellMinutes = Math.max(visit.id === 5 ? 20 : 10, visit.dwellMinutes - 15 * visit.deferred.length);
+        }
+        visit.waitsFor = visit.waitsFor?.filter(key => !visit.deferred.includes(key));
+      }
+    }
     return visit;
   });
-  const eveningStart = scheduled.findIndex(visit => visit.id === (state.plan === "A" ? 11 : 7));
-  const evening = scheduled.splice(eveningStart);
   if (state.evening) {
-    evening.push({ ...BY_ID.get(3), ...NINTENDO_EVENING_VISIT, time: state.evening });
+    const start = Schedule.minutes(state.evening);
+    const index = scheduled.findIndex(visit => visit.id > 5
+      && (visit.eventStart ?? Schedule.minutes(visit.timedStart)) > start);
+    scheduled.splice(index < 0 ? scheduled.length : index, 0,
+      { ...BY_ID.get(3), ...NINTENDO_EVENING_VISIT, eventStart: start });
   }
-  evening.sort((a, b) => a.time.slice(0, 5).localeCompare(b.time.slice(0, 5)));
-  return [...scheduled, ...evening].map((visit, index) => ({ ...visit, number: index + 1 }));
+  if (baseline) return scheduled;
+  return scheduled.flatMap(visit => [
+    ...state.insertedStops.filter(item => item.before === visit.key).map(item => {
+      const place = EXTRA_PLACES.get(item.key);
+      const liveWait = place.activity ? Live.wait(ATTRACTIONS[place.activity]).minutes : null;
+      return { ...place, id: item.key, shortName: place.name, type: place.scheduled ? "event" : "non-express",
+        extra: true, showExtra: place.scheduled, eventStart: item.slot, dwellMinutes: item.dwell,
+        extraWait: place.scheduled ? 0 : liveWait ?? item.wait, activities: place.activity ? [place.activity] : [],
+        landmarks: place.area ?? "Xem ghim trên bản đồ công viên.", tips: place.note };
+    }), visit
+  ]);
+}
+
+function solve(route, request, options = {}) {
+  return Schedule.optimize(route, request, {
+    waits: Object.fromEntries(Object.entries(ATTRACTIONS).map(([key, attraction]) => [key, Live.wait(attraction).minutes])),
+    finished: state.finished, crowded: crowdedWalk(), gateArrival: gateMinute(), gateOpen: openingMinute(),
+    shows: showSlots(), ...options
+  });
+}
+
+function makeBaseline() {
+  const route = planningRoute(true);
+  const start = gateMinute();
+  const result = solve(route, { start, rest: 0, origin: route[0] });
+  for (const row of result.rows) row.originalStart = row.start ?? row.anchorStart ?? row.arrival;
+  return { plan: state.plan, model: 5, start, rest: 0, fromKey: "1", past: [], rows: result.rows, walk: result.walk };
+}
+
+function baselineSchedule() {
+  return state.baselineSchedule ?? (baselineDraft ??= makeBaseline());
+}
+
+function originalRoute() {
+  const baseline = baselineSchedule();
+  return planningRoute().map((visit, index) => {
+    const row = baseline.rows.find(item => item.key === visit.key);
+    const start = row?.start ?? visit.eventStart ?? (visit.timedStart ? Schedule.minutes(visit.timedStart) : row?.arrival)
+      ?? baseline.start;
+    const end = row?.end ?? Math.min(PARK_TIMES.last, start + visit.dwellMinutes);
+    return { ...visit, time: scheduleRange(start, end), forecastStart: start, number: index + 1 };
+  });
+}
+
+function scheduleRange(start, end) {
+  return Schedule.clock(start) + "–" + Schedule.clock(Math.max(start, end));
 }
 
 function routeVisits() {
   const original = originalRoute();
-  if (!state.adjustment) return original;
+  const schedule = state.adjustment ?? baselineSchedule();
   const byKey = new Map(original.map(visit => [visit.key, visit]));
-  const active = state.adjustment.rows.flatMap(row => {
+  const active = schedule.rows.flatMap(row => {
     const visit = byKey.get(row.key);
     if (!visit || isDone(visit) || isSkipped(visit)) return [];
-    const time = row.excluded ? row.original : Schedule.clock(row.start) + "–" + Schedule.clock(row.end);
+    const time = row.excluded ? visit.time : scheduleRange(row.start, row.end);
     return [{ ...visit, time, forecast: row }];
   });
   const activeKeys = new Set(active.map(visit => visit.key));
-  const past = new Set(state.adjustment.past ?? []);
+  const past = new Set(schedule.past ?? []);
   const history = original.filter(visit => isDone(visit) || (past.has(visit.key) && !isSkipped(visit)))
     .map(visit => isDone(visit) ? visit : { ...visit, forecast: { reason: "past", excluded: true } });
   const ordered = [
@@ -229,7 +343,7 @@ function renderTimes() {
     setText(key + "-source", value.source);
     $("clear-" + key).disabled = !state[key];
   }
-  displayedSchedule = eventTime("parade").time + "/" + eventTime("christmas").time;
+  renderGate();
 }
 
 function setText(id, value) {
@@ -439,7 +553,7 @@ function renderAlternatives() {
     { name: "Buổi sáng ở Wonderland", at: 2, activities: BY_ID.get(2).activities },
     { name: "Sau Forbidden Journey", at: 5, activities: ["ollivanders"] },
     { name: "Show trong nhà ở Hollywood", at: 10, activities: [...INDOOR_SHOWS, "cinema"] },
-    { name: "Khi có khoảng trống", activities: ["minionsWinter", "rock", "discover"] }
+    { name: "Show ngoài trời khi có khoảng trống", activities: Object.keys(OUTDOOR_SHOWS) }
   ];
   $("alternatives-list").replaceChildren(...groups.map(group => {
     const section = element("section", "activity-group");
@@ -489,17 +603,74 @@ function renderLive() {
   renderDetailLive();
 }
 
-function onLiveUpdate() {
-  const schedule = eventTime("parade").time + "/" + eventTime("christmas").time;
-  if (displayedSchedule !== schedule) renderRoute();
-  else {
-    renderTimes();
-    renderLive();
-    renderAdjustment();
-    updateWalkingEstimate();
-    renderNearby();
-    renderGuidance();
+function liveInputs() {
+  const keys = new Set(visits.filter(visit => !isDone(visit) && !isSkipped(visit))
+    .flatMap(visit => visit.activities ?? []).concat(CROWD_SAMPLE));
+  return {
+    fetched: Live.fetchedAt(), rides: Object.fromEntries([...keys].map(key => [key, Live.wait(ATTRACTIONS[key])])),
+    anchors: [eventTime("parade").time, eventTime("christmas").time, openingMinute()].join("|"),
+    shows: JSON.stringify(Object.values(showSlots()).map(slots => slots.map(slot => [slot.start, slot.dwell])))
+  };
+}
+
+function activeKeys(rows) {
+  return rows.filter(row => !row.excluded).map(row => row.key).join("|");
+}
+
+function liveReforecast(previous, current) {
+  const activity = Object.entries(current.rides);
+  const down = activity.filter(([key, ride]) => ride.status === "DOWN" && previous.rides[key]?.status !== "DOWN"
+    && !state.deferredRides.includes(key) && visits.some(visit => !isDone(visit) && !isSkipped(visit) && visit.activities?.includes(key)))
+    .map(([key]) => key);
+  const changedWait = activity.find(([key, ride]) => ride.minutes != null
+    && Math.abs(ride.minutes - (previous.rides[key]?.minutes ?? 15)) > 30);
+  if (liveProposal?.down.length && !liveProposal.down.some(key => current.rides[key]?.status === "DOWN")) liveProposal = null;
+  if (!down.length && !changedWait && current.anchors === previous.anchors && current.shows === previous.shows) return false;
+  const prior = state.adjustment ?? baselineSchedule();
+  const order = visits.filter(visit => !isDone(visit) && !isSkipped(visit) && visit.forecast?.reason !== "past").map(visit => visit.key);
+  const fromKey = prior.fromKey;
+  const start = !state.simulatedTime && Live.jstDate() === TRIP_DATE && nextStop?.id !== 1
+    ? Math.max(prior.start, clockMinute()) : prior.start;
+  const options = { order, lockKey: nextStop?.key, originOverride: Live.jstDate() === TRIP_DATE ? gpsOrigin() : null };
+  const proposed = calculate(start, prior.rest, fromKey, prior.rescue, options);
+  const kept = calculate(start, prior.rest, fromKey, prior.rescue, { ...options, keepOrder: true });
+  const currentlyActive = visits.filter(visit => order.includes(visit.key) && !visit.forecast?.excluded).map(visit => visit.key).join("|");
+  if (down.length || activeKeys(proposed.rows) !== currentlyActive || activeKeys(kept.rows) !== currentlyActive) {
+    const reason = down.length ? down.map(key => ATTRACTIONS[key].name).join(", ") + " tạm dừng."
+      : changedWait ? ATTRACTIONS[changedWait[0]].name + " thay đổi giờ chờ."
+        : "Có thay đổi giờ mở cổng hoặc giờ diễn.";
+    liveProposal = { down, reason, proposed, options };
+    return false;
   }
+  if (liveProposal) return false;
+  publishLiveUpdate(prior, kept, current.fetched);
+  return true;
+}
+
+function publishLiveUpdate(previous, result, fetchedAt) {
+  changedVisits = new Set(result.rows.filter(row => {
+    const old = previous.rows.find(item => item.key === row.key);
+    return old && (old.start !== row.start || old.end !== row.end || old.excluded !== row.excluded);
+  }).map(row => row.key));
+  liveNotice = "Đã cập nhật theo dữ liệu mới lúc " + Live.jstTime(fetchedAt || Date.now()) + " giờ Nhật.";
+  applyAdjustment(result, true);
+}
+
+function onLiveUpdate() {
+  const current = liveInputs();
+  const previous = liveSnapshot ?? current;
+  if (Live.isFresh() && previous.fetched !== current.fetched) {
+    liveSnapshot = current;
+    if (liveReforecast(previous, current)) return;
+  }
+  renderTimes();
+  renderLive();
+  renderAdjustment();
+  renderLiveProposal();
+  updateWalkingEstimate();
+  renderNearby();
+  renderGuidance();
+  if ($("gap-dialog").open) renderGap();
 }
 
 function renderPreparation() {
@@ -523,44 +694,56 @@ function gpsOrigin() {
   return walkNode ? { ...location, walkNode } : null;
 }
 
-function calculate(start, rest = 0, fromKey = "", rescue = false) {
+function calculate(start, rest = 0, fromKey = "", rescue = false, { order, keepOrder, lockKey, originOverride } = {}) {
   const route = originalRoute();
   const anchor = (fromKey && route.find(visit => visit.key === fromKey)) || latestCompletion(route, start);
-  const gps = fromKey ? null : gpsOrigin();
+  const gps = originOverride ?? (fromKey ? null : gpsOrigin());
   const origin = gps ?? anchor ?? route[0];
-  const harry = route.find(visit => visit.id === 5 && !isDone(visit) && !isSkipped(visit));
-  const atHarry = gps && harry && start >= Schedule.minutes(harry.time) && Walkways.distance(gps, harry) <= 90;
   const reference = state.adjustment?.plan === state.plan && visits.length ? visits : route;
-  const cutoff = atHarry ? harry : anchor && (rescue || isDone(anchor)) ? anchor : null;
+  const cutoff = anchor && (rescue || isDone(anchor)) ? anchor : null;
   const anchorIndex = cutoff ? reference.findIndex(visit => visit.key === cutoff.key) : -1;
   const past = anchorIndex < 0 ? [] : reference.slice(0, anchorIndex)
     .filter(visit => !isDone(visit) && !isSkipped(visit)).map(visit => visit.key);
   const upcoming = route.filter(visit => !isDone(visit) && !isSkipped(visit) && !past.includes(visit.key));
-  const waits = Object.fromEntries(Object.values(Schedule.EXPRESS_SOURCE)
-    .map(key => [key, Live.wait(ATTRACTIONS[key]).minutes]));
-  const crowded = crowdedWalk();
-  const currentStop = rescue && anchor && !isDone(anchor) && start >= Schedule.minutes(anchor.time) ? anchor : null;
-  const result = Schedule.optimize(upcoming,
-    { start, rest, origin, inProgress: currentStop?.key ?? (atHarry ? harry.key : "") },
-    { waits, finished: state.finished, crowded, gateArrival: Schedule.minutes(state.gate) || null });
-  return { plan: state.plan, model: 4, start, rest, fromKey: gps ? "" : origin.key, fromGPS: Boolean(gps), rescue,
+  if (order) {
+    const orderIndex = new Map(order.map((key, index) => [key, index]));
+    upcoming.sort((a, b) => (orderIndex.get(a.key) ?? 1000) - (orderIndex.get(b.key) ?? 1000));
+  }
+  const currentStop = rescue && anchor && !isDone(anchor) && start >= anchor.forecastStart ? anchor : null;
+  const result = solve(upcoming, { start, rest, origin, inProgress: currentStop?.key ?? "" },
+    { keepOrder: keepOrder || upcoming.some(visit => visit.extra), lockKey });
+  return { plan: state.plan, model: 5, start, rest, fromKey: anchor?.key ?? (gps ? "" : origin.key), fromGPS: Boolean(gps), rescue,
     rows: result.rows, walk: result.walk, past };
 }
 
-function applyAdjustment(result) {
+function applyAdjustment(result, live = false) {
+  liveProposal = null;
+  if (!live) {
+    liveUndo = null;
+    liveNotice = "";
+    changedVisits.clear();
+  }
+  state.baselineSchedule ??= baselineSchedule();
   state.adjustment = result;
   saveState();
   renderRoute();
 }
 
 function updateAdjustedRoute() {
+  liveProposal = null;
+  liveNotice = "";
+  changedVisits.clear();
   const current = state.adjustment;
   if (current) {
     const found = originalRoute().find(visit => visit.key === current.fromKey);
     const rescue = current.rescue && found && !isSkipped(found);
     const fromKey = found && (rescue || isDone(found) || found.id === 1) ? found.key : "";
     applyAdjustment(calculate(current.start, current.rest, fromKey, Boolean(rescue)));
+  } else if (state.done.length || state.skipped.length || state.insertedStops.length || state.skipOllivanders) {
+    const previous = latestCompletion(visits, 1439);
+    applyAdjustment(calculate(Schedule.minutes(state.finished[previous?.key]?.time) || gateMinute(), 0, previous?.key));
   } else {
+    baselineDraft = null;
     saveState();
     renderRoute();
   }
@@ -585,7 +768,7 @@ function projectedText(visit) {
   }
   if (row.reason === "closing") return "Không đủ thời gian trước giờ đóng cửa dự kiến 22:00.";
   const delta = row.start - row.originalStart;
-  const change = delta ? (delta > 0 ? "Muộn hơn" : "Sớm hơn") + " giờ gốc " + Math.abs(delta) + " phút" : "Đúng giờ gốc";
+  const change = delta ? (delta > 0 ? "Muộn hơn" : "Sớm hơn") + " dự kiến lúc " + Schedule.clock(row.originalStart) : "Theo giờ dự kiến";
   const parts = [row.trim ? "Đã rút ngắn " + row.trim + " phút để kịp mốc kế tiếp" : change];
   if (row.gap >= 20) parts.push("Tới " + Schedule.clock(row.arrival) + " · Dư " + row.gap
     + " phút (đến " + Schedule.clock(row.start) + ")");
@@ -629,7 +812,7 @@ function stopTip(visit) {
   const christmas = visits.find(item => item.key === CHRISTMAS_VISIT.key);
   const paradeTime = visitStart(parade) ?? eventTime("parade").time;
   const christmasTime = visitStart(christmas) ?? eventTime("christmas").time;
-  const gateArrival = state.gate || (visit.forecast ? visitStart(visit) : "08:00–08:15");
+  const gateArrival = Schedule.clock(gateMinute());
   const info = {
     start: visitStart(visit), departure: forecastEnd(visit) || visitStart(visit),
     gateArrival, hotelLeave: Schedule.clock(Schedule.minutes(gateArrival) - 30),
@@ -658,19 +841,19 @@ function christmasBackup(row) {
   const arrival = row.earliest ?? row.arrival;
   const later = Live.showtimes(ATTRACTIONS.christmas, TRIP_DATE)
     .map(epoch => Schedule.minutes(Live.jstTime(epoch)))
-    .find(time => time > row.originalStart && time >= arrival);
+    .find(time => time > row.anchorStart && time >= arrival);
   if (later != null) return { time: Schedule.clock(later), tentative: false };
   const publishedEvening = 19 * 60 + 30;
   const noTripTimes = Live.showtimes(ATTRACTIONS.christmas, TRIP_DATE).length === 0;
-  return noTripTimes && publishedEvening > row.originalStart && publishedEvening >= arrival
+  return noTripTimes && publishedEvening > row.anchorStart && publishedEvening >= arrival
     ? { time: "19:30", tentative: true } : null;
 }
 
 function renderAdjustment() {
-  const result = state.adjustment;
-  $("replan-banner").hidden = !result;
-  if (!result) return;
-  setText("replan-label", "Đã tính lại lúc " + Schedule.clock(result.start) + " từ " + originName(result));
+  const result = state.adjustment ?? baselineSchedule();
+  $("restore-baseline").hidden = !state.adjustment;
+  setText("replan-label", state.adjustment ? "Đã tính lại lúc " + Schedule.clock(result.start) + " từ " + originName(result)
+    : "Giờ dự kiến");
   setText("replan-summary", "Giờ sau đây là ước tính · Đi bộ " + result.walk + " phút"
     + (result.rest ? " · Nghỉ thêm " + result.rest + " phút" : ""));
   const parade = result.rows.find(row => row.key === "9" && row.reason === "late");
@@ -707,6 +890,7 @@ function renderAdjustment() {
   const alternative = $("christmas-alternative");
   optionalText("christmas-alternative", backup ? "Dùng suất " + backup.time : "");
   alternative.dataset.time = backup?.time ?? "";
+  $("replan-banner").hidden = !state.adjustment && !text.length;
 }
 
 function rescueCandidates() {
@@ -757,6 +941,7 @@ function card(visit, compact) {
   button.classList.toggle("is-done", done);
   button.classList.toggle("is-skipped", isSkipped(visit));
   button.classList.toggle("is-projected-late", Boolean(visit.forecast?.excluded));
+  button.classList.toggle("is-live-changed", changedVisits.has(visit.key));
   if (visit.key === nextStop?.key) button.setAttribute("aria-current", "step");
 
   const number = element("span", "stop-number", visit.number);
@@ -774,6 +959,12 @@ function card(visit, compact) {
   const end = window && forecastEnd(visit);
   if (end) copy.append(element("span", "stop-meta ticket-estimate", "Dự kiến xong " + end));
   if (visit.forecast) copy.append(element("span", "stop-meta forecast-meta", projectedText(visit)));
+  if (visit.forecast?.showKey) {
+    copy.append(element("span", "stop-meta showtimes", "Có thể xem " + ATTRACTIONS[visit.forecast.showKey].name
+      + " lúc " + Schedule.clock(visit.forecast.showStart) + (Live.jstDate() !== TRIP_DATE ? " · Tham khảo trước ngày đi" : "")));
+  }
+  if (visit.deferred?.length) copy.append(element("span", "stop-meta forecast-meta", "Đã dời "
+    + visit.deferred.map(key => ATTRACTIONS[key].name).join(", ") + " theo lựa chọn của bạn."));
   const reason = projectionReason(visit);
   if (reason) copy.append(element("span", "stop-meta forecast-meta", reason));
   if (!compact && (Schedule.EXPRESS_RIDES[visit.id] || (visit.type === "non-express" && visit.activities?.length))) {
@@ -796,7 +987,10 @@ function renderRoute() {
   const timeline = $("timeline-list");
   timeline.replaceChildren(...visits.map(visit => {
     const item = document.createElement("li");
+    item.id = "visit-" + visit.key.replaceAll(":", "-");
     item.append(card(visit, false));
+    if (gapContext(visit)) item.append(routeAction("Lấp khoảng trống", () => openGap(visit.key)));
+    if (visit.extra) item.append(routeAction("× Gỡ khỏi lịch", () => removeInserted(visit.key)));
     return item;
   }));
   const noNext = completed === activeCount ? "Đã hoàn thành lịch trình." : "Không còn điểm tiếp theo. Mở Lịch trình để xem lại.";
@@ -819,7 +1013,12 @@ function renderRoute() {
   $("bar-next").title = nextStop ? nextStop.name + " · " + nextStop.time : "Hết lịch";
   setText("bar-done", "Xong " + completed + "/" + activeCount);
   setText("bar-plan", "Phương án " + state.plan);
-  $("quick-complete").hidden = !nextStop || Live.jstDate() !== TRIP_DATE;
+  updateQuickComplete();
+  const gap = visits.find(visit => !isDone(visit) && gapContext(visit));
+  $("next-gap").hidden = !gap;
+  $("next-gap").dataset.visit = gap?.key ?? "";
+  renderTimelineStrip();
+  renderLiveProposal();
   updateWalkingEstimate();
   renderNearby();
   refreshMap();
@@ -834,6 +1033,211 @@ function renderRoute() {
   renderPreparation();
   renderLive();
   tick();
+}
+
+function routeAction(label, handler) {
+  const button = element("button", "button timeline-action", label);
+  button.type = "button";
+  button.addEventListener("click", handler);
+  return button;
+}
+
+function clockMinute() {
+  return Schedule.minutes(state.simulatedTime || Live.jstTime(Date.now()));
+}
+
+function updateQuickComplete() {
+  const button = $("quick-complete");
+  button.hidden = !nextStop;
+  if (!nextStop) return;
+  const time = state.simulatedTime || (Live.jstDate() < TRIP_DATE ? forecastEnd(nextStop) || visitStart(nextStop)
+    : Live.jstTime(Date.now()));
+  button.dataset.time = time;
+  setText("quick-complete", "✓ Đã xong (" + time + ")");
+}
+
+function renderLiveProposal() {
+  setText("live-schedule-notice", liveNotice);
+  $("live-schedule-update").hidden = !liveNotice;
+  $("undo-live-schedule").hidden = !liveUndo;
+  const banner = $("live-proposal");
+  banner.hidden = !liveProposal;
+  if (!liveProposal) return;
+  const { reason, down } = liveProposal;
+  const next = nextStop ? " Điểm đang tới là " + nextStop.shortName + "." : "";
+  const original = originalRoute();
+  const proposed = liveProposal.proposed.rows.filter(row => !row.excluded).slice(0, 4)
+    .map(row => original.find(visit => visit.key === row.key)?.shortName).filter(Boolean);
+  setText("live-proposal-text", reason + (down.length ? " Đề xuất dời phần chơi đang tạm dừng và tính lại giờ."
+    : " Đề xuất chỉnh lịch" + (proposed.length ? " · " + proposed.join(" → ") : "") + ".") + next);
+}
+
+function confirmLiveProposal() {
+  if (!liveProposal) return;
+  const { down, proposed, options } = liveProposal;
+  const previous = state.adjustment ?? baselineSchedule();
+  liveUndo = { adjustment: state.adjustment, deferred: state.deferredRides };
+  state.deferredRides = [...new Set([...state.deferredRides, ...down])];
+  const result = down.length
+    ? calculate(proposed.start, proposed.rest, proposed.fromKey, proposed.rescue, options) : proposed;
+  publishLiveUpdate(previous, result, Live.fetchedAt());
+}
+
+function dayOffset(minute) {
+  return Math.min(100, Math.max(0, (minute - PARK_TIMES.first) / (PARK_TIMES.last - PARK_TIMES.first) * 100));
+}
+
+function renderTimelineStrip() {
+  const hours = $("day-hours");
+  if (!hours.children.length) {
+    const range = (PARK_TIMES.last - PARK_TIMES.first) / 60 + 1;
+    hours.replaceChildren(...Array.from({ length: range }, (_, i) => {
+      const time = PARK_TIMES.first + 60 * i;
+      const label = element("span", "", Schedule.clock(time));
+      label.style.left = dayOffset(time) + "%";
+      return label;
+    }));
+  }
+  timelineBlocks = visits.flatMap(visit => {
+    const row = visit.forecast;
+    const start = row?.anchorStart ?? visit.eventStart ?? Schedule.minutes(visit.timedStart);
+    if (isSkipped(visit) || !Number.isFinite(start) || start < PARK_TIMES.first || start >= PARK_TIMES.last) return [];
+    const end = visit.timedEnd ? Schedule.minutes(visit.timedEnd)
+      : start + Math.max(15, visit.dwellMinutes);
+    return [{ visit, start, end, lane: visit.timedEnd ? 0 : 1 }];
+  }).sort((a, b) => a.start - b.start);
+  const busyLanes = [PARK_TIMES.first, PARK_TIMES.first, PARK_TIMES.first, PARK_TIMES.first];
+  const buttons = timelineBlocks.map(({ visit, start, end, lane }) => {
+    const button = routeAction("", () => {
+      const target = $("visit-" + visit.key.replaceAll(":", "-"));
+      scrollBelowTabs(target);
+      target.querySelector("[data-visit]").focus({ preventScroll: true });
+    });
+    const width = dayOffset(end) - dayOffset(start);
+    const minWidth = visit.extra ? 148 : 86;
+    const useLane = busyLanes[lane] > start ? lane + 2 : lane;
+    busyLanes[useLane] = Math.max(end, start + Math.ceil(minWidth / 1.8));
+    button.classList.add("day-block", visit.type);
+    button.style.setProperty("--lane", String(useLane));
+    button.style.left = "min(" + dayOffset(start) + "%, calc(100% - " + minWidth + "px))";
+    button.style.width = "max(" + minWidth + "px, " + width + "%)";
+    button.title = visit.shortName;
+    button.append(element("strong", "", visit.shortName), element("span", "", scheduleRange(start, end)));
+    button.classList.toggle("is-done", isDone(visit));
+    return button;
+  });
+  $("day-blocks").replaceChildren(...buttons);
+  $("day-track").style.setProperty("--lanes", busyLanes.slice(2).some(value => value > PARK_TIMES.first) ? "4" : "2");
+  updateTimelineClock();
+}
+
+function updateTimelineClock() {
+  const now = clockMinute();
+  const marker = $("day-now");
+  const offset = dayOffset(now);
+  marker.style.left = "calc(" + offset + "% + " + (12 - 0.24 * offset) + "px)";
+  marker.dataset.edge = String(offset > 93);
+  setText("day-now", (state.simulatedTime ? "Giả lập " : "Bây giờ ") + Schedule.clock(now));
+  const next = timelineBlocks.find(block => block.start >= now && !isDone(block.visit));
+  setText("day-upcoming", next ? next.visit.shortName + (next.start === now ? " · Đến giờ" : " · Sắp mở trong "
+    + (next.start - now) + " phút") : "Đã qua các mốc trong ngày");
+}
+
+function centerTimeline() {
+  const scroll = $("day-scroll");
+  const left = dayOffset(clockMinute()) / 100 * $("day-track").clientWidth - scroll.clientWidth / 2;
+  scroll.scrollTo({ left, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+function gapContext(anchor) {
+  const row = anchor?.forecast;
+  if (!row?.anchor || row.excluded || row.gap < 20 || isDone(anchor) || isSkipped(anchor)
+      || state.insertedStops.some(item => item.before === anchor.key) || state.insertedStops.length >= 12) return null;
+  const before = visits.find(visit => visit.key === row.previousKey);
+  const schedule = state.adjustment ?? baselineSchedule();
+  const departure = Schedule.minutes(state.finished[before?.key]?.time) || before?.forecast?.end || schedule.start;
+  const liveClock = state.simulatedTime || Live.jstDate() === TRIP_DATE;
+  const now = Math.max(departure, liveClock ? clockMinute() : departure);
+  const gps = before && (isDone(before) || anchor === nextStop) ? gpsOrigin() : null;
+  const origin = gps ? { ...gps, restrictedArea: Walkways.inNintendo(gps) ? "nintendo" : "" } : before ?? anchor;
+  const deadline = anchor.timedEnd ? row.start : row.meetBy ?? row.start;
+  return { anchor, before, origin, now, deadline, row, crowded: crowdedWalk() };
+}
+
+function gapCandidates(context) {
+  const { origin, before } = context;
+  const enclosed = origin.restrictedArea ?? before?.restrictedArea;
+  const doneRides = new Set(visits.filter(visit => isDone(visit)).flatMap(visit => visit.activities ?? []));
+  const slots = showSlots();
+  const taken = new Set(state.insertedStops.map(item => item.key));
+  return [...EXTRA_PLACES.values()].flatMap(place => {
+    if (taken.has(place.key) || (place.restrictedArea ?? "") !== (enclosed ?? "") || doneRides.has(place.activity)
+        || (place.activity === "ollivanders" && state.skipOllivanders)) return [];
+    const live = place.activity ? Live.wait(ATTRACTIONS[place.activity]) : { minutes: 0 };
+    if (live.status === "DOWN" || live.status === "REFURBISHMENT" || (!place.scheduled && live.status === "CLOSED" && Live.jstDate() === TRIP_DATE && Live.isFresh())) return [];
+    return [{ ...place, wait: live.minutes ?? place.defaultWait ?? 0, estimate: live.minutes == null || !Live.isFresh(),
+      slots: place.scheduled ? slots[place.activity] : undefined }];
+  });
+}
+
+function renderGap() {
+  const context = gapContext(visits.find(visit => visit.key === gapTarget));
+  if (!context) {
+    optionalText("gap-empty", "Khoảng trống này đã đổi. Mở lịch để chọn khoảng khác.");
+    $("gap-options").replaceChildren();
+    setText("gap-context", "");
+    return;
+  }
+  const { anchor, now, deadline } = context;
+  setText("gap-context", Schedule.clock(now) + "–" + Schedule.clock(deadline) + " giờ Nhật · " + anchor.shortName);
+  const options = Schedule.gapOptions({ ...context, candidates: gapCandidates(context) });
+  optionalText("gap-empty", options.length ? "" : "Không có trò nào kịp. Nghỉ chân hoặc chụp ảnh ở " + (context.before?.shortName ?? anchor.shortName) + ".");
+  $("gap-options").replaceChildren(...options.map(option => {
+    const { place, outbound, wait, dwell, back, returns, starts } = option;
+    const li = element("li", "gap-option");
+    const time = place.scheduled ? "Suất " + Schedule.clock(starts)
+      + (Live.jstDate() !== TRIP_DATE ? " (tham khảo)" : "") + " · " : "";
+    li.append(element("strong", "", place.name), element("p", "data-source", time + "Đi " + outbound + "′ · Chờ "
+      + wait + "′ · " + (place.kind ? "Dừng" : "Chơi/xem") + " " + dwell + "′ · Quay lại " + back
+      + "′ · Tổng " + (returns - now) + "′ · Tới " + Schedule.clock(returns) + " trước " + anchor.shortName));
+    li.append(routeAction("Chèn vào lịch", () => insertGapOption(option)));
+    return li;
+  }));
+}
+
+function openGap(key) {
+  gapTarget = key;
+  renderGap();
+  $("gap-dialog").showModal();
+}
+
+function insertGapOption(selected) {
+  const context = gapContext(visits.find(visit => visit.key === gapTarget));
+  const option = context && Schedule.gapOptions({ ...context, candidates: gapCandidates(context) })
+    .find(item => item.place.key === selected.place.key && (!item.place.scheduled || item.starts === selected.starts));
+  if (!option) return renderGap();
+  const { place, wait, dwell, starts } = option;
+  state.insertedStops.push({ key: place.key, before: gapTarget, wait, dwell, slot: place.scheduled ? starts : null });
+  const order = visits.flatMap(visit => visit.key === gapTarget ? [place.key, visit.key] : [visit.key]);
+  const current = state.adjustment ?? baselineSchedule();
+  const immediate = isDone(context.before ?? context.anchor) || context.anchor === nextStop;
+  const before = immediate && context.before && isDone(context.before) ? context.before.key : current.fromKey;
+  applyAdjustment(calculate(immediate && isDone(context.before ?? context.anchor) ? context.now : current.start,
+    immediate ? 0 : current.rest, before, current.rescue && before === current.fromKey, {
+      order, originOverride: immediate && !context.origin.key ? context.origin : null
+    }));
+  $("gap-dialog").close();
+  toast("Đã chèn " + place.name + " vào lịch.");
+}
+
+function removeInserted(key) {
+  state.insertedStops = state.insertedStops.filter(item => item.key !== key);
+  state.done = state.done.filter(item => item !== key);
+  state.skipped = state.skipped.filter(item => item !== key);
+  delete state.finished[key];
+  delete state.passed[key];
+  for (const [item, source] of Object.entries(state.passed)) if (source === key) delete state.passed[item];
+  updateAdjustedRoute();
 }
 
 function openDetail(visit, trigger) {
@@ -856,10 +1260,6 @@ function openDetail(visit, trigger) {
 }
 
 function renderStopActions() {
-  const gate = detail.id === 1;
-  $("detail-gate").hidden = !gate || isDone(detail) || isSkipped(detail);
-  $("gate-arrival").value = state.gate || "08:00";
-  $("gate-default").disabled = !state.gate;
   setText("detail-tips", stopTip(detail));
   const finished = state.finished[detail.key];
   const skipped = state.skipped.includes(detail.key);
@@ -962,6 +1362,7 @@ function showView(view, fromTab = false) {
     $("tab-" + name).setAttribute("aria-pressed", view === name);
   }
   if (view === "map") requestAnimationFrame(refreshMapSize);
+  if (view === "timeline") requestAnimationFrame(centerTimeline);
   if (fromTab && matchMedia("(max-width: 780px)").matches) {
     scrollBelowTabs(document.querySelector(".workspace"));
   }
@@ -1045,6 +1446,8 @@ function tick() {
   setText("bar-clock", "Giờ Nhật " + jst.slice(0, 5));
   updateExpress(now.getTime());
   updateParade(now.getTime());
+  updateQuickComplete();
+  updateTimelineClock();
 }
 
 function loadScript(url, { integrity, timeout } = {}) {
@@ -1172,7 +1575,7 @@ function refreshMap() {
       });
       if (pin) pin.marker.setIcon(icon);
       else {
-        const marker = leaflet.marker(position, { draggable: CALIBRATE, icon }).addTo(map);
+        const marker = leaflet.marker(position, { draggable: CALIBRATE && !visit.extra, icon }).addTo(map);
         marker.on("click", () => openPin(visit.key));
         marker.on("dragend", () => {
           const stop = BY_ID.get(locationId);
@@ -1526,12 +1929,42 @@ function updateConnection() {
 function assignTime(key, value) {
   state[key] = validTime(value);
   $(key + "-time").value = key === "evening" ? state.evening : eventTime(key).time;
-  updateAdjustedRoute();
+  if (state.adjustment) updateAdjustedRoute();
+  else applyAdjustment(calculate(gateMinute(), 0, "1"));
 }
 
 function assignGate(value) {
-  state.gate = validTime(value);
-  applyAdjustment(calculate(Schedule.minutes(state.gate || "08:00"), 0, "1"));
+  const time = validTime(value);
+  if (state.gate === time) return renderGate();
+  state.gate = time;
+  rebuildBaseline();
+}
+
+function renderGate() {
+  const input = $("gate-arrival");
+  if (input !== document.activeElement) input.value = Schedule.clock(gateMinute());
+  if ($("gate-open") !== document.activeElement) $("gate-open").value = state.gateOpen;
+  setText("gate-hotel", "Rời khách sạn khoảng " + Schedule.clock(gateMinute() - 30)
+    + " · Mở cổng " + Schedule.clock(openingMinute()) + " giờ Nhật");
+}
+
+function rebuildBaseline() {
+  baselineDraft = null;
+  state.baselineSchedule = makeBaseline();
+  liveProposal = null;
+  liveNotice = "";
+  liveUndo = null;
+  changedVisits = new Set();
+  const latest = latestCompletion(originalRoute(), 1439);
+  state.adjustment = null;
+  if (latest || state.insertedStops.length || state.skipped.length || state.skipOllivanders) {
+    const start = Schedule.minutes(state.finished[latest?.key]?.time) || gateMinute();
+    applyAdjustment(calculate(start, 0, latest?.key ?? "1"));
+  } else {
+    saveState();
+    renderRoute();
+  }
+  liveSnapshot = liveInputs();
 }
 
 function completeAction() {
@@ -1546,7 +1979,7 @@ function completeAction() {
     return;
   }
   const activity = ATTRACTIONS[Schedule.EXPRESS_SOURCE[detail.id]];
-  $("complete-time").value = Live.jstTime(Date.now());
+  $("complete-time").value = state.simulatedTime || Live.jstTime(Date.now());
   $("complete-time").setCustomValidity("");
   $("complete-passed").checked = true;
   $("complete-wait").value = "";
@@ -1594,9 +2027,9 @@ function toggleSkip() {
   const restore = isSkipped(detail);
   state.skipped = state.skipped.filter(key => key !== detail.key);
   if (!restore) state.skipped.push(detail.key);
-  const time = Live.jstDate() === TRIP_DATE ? Live.jstTime(Date.now()) : state.gate || "08:00";
+  const time = Live.jstDate() === TRIP_DATE || state.simulatedTime ? clockMinute() : gateMinute();
   if (state.adjustment) updateAdjustedRoute();
-  else applyAdjustment(calculate(Schedule.minutes(time)));
+  else applyAdjustment(calculate(time));
   $("stop-dialog").close();
   toast(restore ? "Đã khôi phục điểm dừng." : "Đã bỏ qua. Có thể khôi phục từ Lịch trình.");
 }
@@ -1662,6 +2095,12 @@ async function shareSchedule() {
 function applyImported() {
   if (!pendingImport) return;
   state = { ...state, ...pendingImport };
+  baselineDraft = null;
+  state.baselineSchedule ??= baselineSchedule();
+  liveProposal = null;
+  liveNotice = "";
+  liveUndo = null;
+  changedVisits.clear();
   pendingImport = null;
   refreshLegacyAdjustment();
   saveState();
@@ -1671,9 +2110,9 @@ function applyImported() {
 
 function refreshLegacyAdjustment() {
   const previous = state.adjustment;
-  if (!previous || previous.model === 4 || !previous.fromKey) return false;
+  if (!previous || previous.model === 5 || !previous.fromKey) return false;
   visits = previous.rows.length ? routeVisits() : originalRoute();
-  state.adjustment = calculate(previous.start, previous.rest, previous.fromKey);
+  state.adjustment = calculate(previous.start, previous.rest, previous.fromKey, previous.rescue);
   return true;
 }
 
@@ -1702,11 +2141,17 @@ function resetDay() {
   gpsStatus = "off";
   gpsError = "";
   guidance = null;
+  baselineDraft = null;
+  liveProposal = null;
+  liveNotice = "";
+  liveUndo = null;
+  changedVisits.clear();
   state = blankState();
   saveState();
   $("reset-dialog").close();
   renderGps();
   renderRoute();
+  liveSnapshot = liveInputs();
   toast("Đã đặt lại lịch trình.");
 }
 
@@ -1749,7 +2194,7 @@ function bindEvents() {
   document.querySelectorAll("[data-plan]").forEach(button => button.addEventListener("click", () => {
     if (state.plan === button.dataset.plan) return;
     state.plan = button.dataset.plan;
-    updateAdjustedRoute();
+    rebuildBaseline();
   }));
   for (const key of ["evening", ...Object.keys(PLANNED_EVENTS)]) {
     $(key + "-time").addEventListener("change", event => assignTime(key, event.target.value));
@@ -1779,7 +2224,22 @@ function bindEvents() {
   bindDetailDismissal();
   $("complete-stop").addEventListener("click", completeAction);
   $("quick-complete").addEventListener("click", () => {
-    if (nextStop) recordCompletion(nextStop, Live.jstTime(Date.now()));
+    if (nextStop) recordCompletion(nextStop, $("quick-complete").dataset.time);
+  });
+  $("next-gap").addEventListener("click", event => openGap(event.currentTarget.dataset.visit));
+  $("gap-close").addEventListener("click", () => $("gap-dialog").close());
+  $("gap-dialog").addEventListener("click", event => {
+    if (event.target === $("gap-dialog")) $("gap-dialog").close();
+  });
+  $("apply-live-proposal").addEventListener("click", confirmLiveProposal);
+  $("keep-live-schedule").addEventListener("click", () => {
+    liveProposal = null;
+    renderLiveProposal();
+  });
+  $("undo-live-schedule").addEventListener("click", () => {
+    if (!liveUndo) return;
+    state.deferredRides = liveUndo.deferred;
+    applyAdjustment(liveUndo.adjustment);
   });
   $("complete-form").addEventListener("submit", saveCompletion);
   $("complete-time").addEventListener("input", event => event.currentTarget.setCustomValidity(""));
@@ -1787,7 +2247,7 @@ function bindEvents() {
     const time = enteredTime(event.currentTarget);
     if (time) fillCompleteTime(time);
   });
-  $("complete-now").addEventListener("click", () => fillCompleteTime(Live.jstTime(Date.now())));
+  $("complete-now").addEventListener("click", () => fillCompleteTime(Schedule.clock(clockMinute())));
   $("complete-estimate").addEventListener("click", () => {
     if (detail) fillCompleteTime(forecastEnd(detail) || visitStart(detail));
   });
@@ -1803,10 +2263,40 @@ function bindEvents() {
     $("complete-stop").focus();
   });
   $("skip-stop").addEventListener("click", toggleSkip);
-  $("gate-arrival").addEventListener("change", event => assignGate(event.target.value));
-  $("gate-default").addEventListener("click", () => assignGate(""));
+  const gateInput = $("gate-arrival");
+  function saveGateInput() {
+    const time = enteredTime(gateInput);
+    if (time) assignGate(time);
+    else {
+      gateInput.setCustomValidity("Nhập giờ 24 tiếng, ví dụ 08:15 hoặc 0815.");
+      gateInput.reportValidity();
+    }
+  }
+  $("gate-form").addEventListener("submit", event => {
+    event.preventDefault();
+    saveGateInput();
+  });
+  gateInput.addEventListener("input", () => gateInput.setCustomValidity(""));
+  gateInput.addEventListener("change", saveGateInput);
+  $("gate-open").addEventListener("change", event => {
+    state.gateOpen = validTime(event.target.value);
+    rebuildBaseline();
+  });
+  for (const button of document.querySelectorAll("[data-gate-step]")) {
+    button.addEventListener("click", () => {
+      const time = Schedule.clock(Math.max(0, Math.min(1439, gateMinute() + Number(button.dataset.gateStep))));
+      gateInput.value = time;
+      gateInput.setCustomValidity("");
+      assignGate(time);
+    });
+  }
+  $("gate-default").addEventListener("click", () => {
+    gateInput.setCustomValidity("");
+    assignGate("");
+  });
   $("replan").addEventListener("click", () => {
-    $("replan-time").value = Live.jstTime(Date.now());
+    $("replan-time").value = Schedule.clock(clockMinute());
+    $("simulation-toggle").checked = Boolean(state.simulatedTime);
     rescueOriginPicked = false;
     $("replan-origin").replaceChildren(...rescueCandidates().map(visit => {
       const option = element("option", "", "#" + visit.number + " " + visit.shortName);
@@ -1828,11 +2318,19 @@ function bindEvents() {
     event.preventDefault();
     renderPreview();
     if (!preview) return;
+    state.simulatedTime = $("simulation-toggle").checked ? enteredTime($("replan-time")) : "";
     applyAdjustment(preview);
     $("replan-dialog").close();
   });
   $("restore-baseline").addEventListener("click", () => {
     state.adjustment = null;
+    liveProposal = null;
+    liveNotice = "";
+    changedVisits.clear();
+    if (state.insertedStops.length || state.skipOllivanders || state.deferredRides.length) {
+      updateAdjustedRoute();
+      return;
+    }
     saveState();
     renderRoute();
   });
@@ -1916,8 +2414,11 @@ async function registerOffline() {
 
 bindEvents();
 showView("map");
-if (refreshLegacyAdjustment()) saveState();
+const createInitialBaseline = !state.baselineSchedule;
+state.baselineSchedule ??= baselineSchedule();
+if (refreshLegacyAdjustment() || createInitialBaseline) saveState();
 renderRoute();
+liveSnapshot = liveInputs();
 renderGps();
 updateConnection();
 setInterval(tick, 1000);

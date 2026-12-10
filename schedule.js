@@ -1,13 +1,9 @@
 "use strict";
 
 const Schedule = (() => {
-  const PARK_END = 22 * 60;
-  const GATE_OPEN_ESTIMATE = 8 * 60;
-  const NINTENDO_READY = 10 * 60 + 20;
-  const WONDERLAND_LATEST = 10 * 60 + 10;
+  const PARK_END = PARK_TIMES.last;
   const EXPRESS_RIDES = { 3: ["mario", "yoshi"], 4: ["mine"], 5: ["forbidden"], 7: ["jaws"], 8: ["blast", "mayhem"] };
   const EXPRESS_SOURCE = Object.fromEntries(Object.entries(EXPRESS_RIDES).map(([id, rides]) => [id, rides[0]]));
-  const DWELL = { 3: 45, 4: 15, 7: 15, 12: 20, 13: 45 };
   const MAX_TRIM_SHORTFALL = 15;
 
   function minutes(time) {
@@ -16,6 +12,7 @@ const Schedule = (() => {
   }
 
   function clock(minute) {
+    if (!Number.isFinite(minute)) return "";
     const time = ((Math.round(minute) % 1440) + 1440) % 1440;
     return String(Math.floor(time / 60)).padStart(2, "0") + ":" + String(time % 60).padStart(2, "0");
   }
@@ -36,18 +33,21 @@ const Schedule = (() => {
     return standby == null ? 15 : clamp(Math.round(standby * ratio), 10, 25);
   }
 
-  function timing(visit, waits, ratio) {
-    const planStart = minutes(visit.time);
-    const planEnd = minutes(visit.time.split("–")[1]);
-    const hasExpress = Boolean(EXPRESS_SOURCE[visit.id]);
-    const standby = waits[EXPRESS_SOURCE[visit.id]];
-    const dwell = visit.dwellMinutes ?? DWELL[visit.id] ?? (Number.isFinite(planEnd) ? Math.max(0, planEnd - planStart) : 0);
+  function timing(visit, waits, ratio, start) {
+    const open = Number.isFinite(visit.eventStart) ? visit.eventStart : minutes(visit.timedStart);
+    const planStart = visit.forecastStart ?? (Number.isFinite(open) ? open : start);
+    const expressKeys = (EXPRESS_RIDES[visit.id] ?? []).filter(key => !visit.deferred?.includes(key));
+    const standby = (visit.waitsFor ?? []).map(key => waits[key]).filter(Number.isFinite);
+    const dwell = Math.max(0, visit.dwellMinutes ?? 15);
+    const anchor = Number.isFinite(open);
+    const meetAhead = visit.event === "parade" || visit.event === "christmas" ? 15 : visit.showExtra ? 5 : 0;
+    const deadline = visit.timedEnd ? minutes(visit.timedEnd) - 1
+      : open - (visit.event === "christmas" ? 0 : meetAhead);
     return {
-      planStart, dwell, minDwell: Math.min(dwell, visit.minDwell ?? dwell),
-      express: hasExpress ? estimateExpress(standby, ratio) : 0,
-      appointment: visit.id === 9 || visit.id === 11 || visit.id === 13,
-      meetAhead: [9, 11].includes(visit.id) ? 15 : 0,
-      window: visit.timedStart ? [minutes(visit.timedStart), minutes(visit.timedEnd) - 1] : null
+      planStart, dwell, minDwell: Math.min(dwell, visit.minDwell ?? dwell), open, anchor, deadline,
+      meetBy: visit.timedEnd ? deadline : open - meetAhead,
+      express: expressKeys.length ? estimateExpress(waits[expressKeys[0]], ratio) : 0,
+      standby: visit.extraWait ?? (standby.length ? Math.min(...standby) : visit.defaultWait ?? 0)
     };
   }
 
@@ -66,45 +66,46 @@ const Schedule = (() => {
       const inProgress = visit.key === request.inProgress;
       const walk = inProgress ? 0 : Walkways.minutes(position, visit, config.crowded);
       const arrival = now + walk;
-      const row = { key: visit.key, id: visit.id, original: visit.time, originalStart: info.planStart,
-        walk, arrival, express: info.express, dwell: info.dwell, gateQueue: 0, gap: 0, previousKey };
+      const row = { key: visit.key, id: visit.id, originalStart: info.planStart,
+        walk, arrival, express: info.express, standby: info.standby, dwell: info.dwell, gateQueue: 0, gap: 0, previousKey };
       let start = arrival;
       let minDwell = info.minDwell;
       if (inProgress) {
         const elapsed = Math.max(0, request.start - info.planStart);
         row.express = Math.max(0, info.express - elapsed);
-        row.dwell = Math.max(0, info.dwell - Math.max(0, elapsed - info.express));
-        minDwell = Math.max(0, info.minDwell - Math.max(0, elapsed - info.express));
+        row.standby = Math.max(0, info.standby - elapsed);
+        row.dwell = Math.max(0, info.dwell - Math.max(0, elapsed - info.express - info.standby));
+        minDwell = Math.max(0, info.minDwell - Math.max(0, elapsed - info.express - info.standby));
       }
 
       if (visit.id === 1) {
-        start = Math.max(arrival, GATE_OPEN_ESTIMATE, config.gateArrival ?? 0);
-        row.gateQueue = clamp(25 - Math.max(0, start - (9 * 60 + 30)), 15, 25);
+        start = Math.max(arrival, config.gateArrival);
+        row.gateQueue = Math.max(clamp(25 - Math.max(0, start - (PARK_TIMES.publishedOpen + 30)), 15, 25),
+          (config.gateOpen ?? start) - start);
         row.dwell = 0;
       }
       if (visit.id === 2) {
-        const latest = Math.min(WONDERLAND_LATEST, NINTENDO_READY - Walkways.minutes(visit, config.nintendo, config.crowded));
-        if (arrival >= 10 * 60 + 5 || latest - arrival < 5) {
+        const latest = minutes(config.nintendo.timedStart) - 10 - Walkways.minutes(visit, config.nintendo, config.crowded);
+        if (latest - arrival < 5) {
           rows.push({ ...row, excluded: true, reason: "wonderland" });
           continue;
         }
-        row.dwell = Math.min(row.dwell, latest - arrival);
+        row.standby = Math.min(row.standby, Math.max(0, latest - arrival - 5));
+        row.dwell = Math.min(row.dwell, latest - arrival - row.standby);
       }
-      if (visit.id === 12) start = Math.max(arrival, info.planStart);
-
-      if (info.appointment || info.window) {
-        const [open, deadline] = info.window ?? [info.planStart, info.planStart - (visit.id === 9 ? info.meetAhead : 0)];
+      if (info.anchor) {
         row.anchor = true;
-        row.deadline = deadline;
-        row.meetBy = info.window ? deadline : open - info.meetAhead;
-        row.late = inProgress ? 0 : Math.max(0, arrival - deadline);
+        row.anchorStart = info.open;
+        row.deadline = info.deadline;
+        row.meetBy = info.meetBy;
+        row.late = inProgress ? 0 : Math.max(0, arrival - info.deadline);
         if (row.late) {
           rows.push({ ...row, excluded: true, reason: "late" });
           breaches++;
           totalLate += row.late;
           continue;
         }
-        start = Math.max(start, open);
+        start = Math.max(start, info.open);
       }
 
       row.trim = Math.min(cuts.get(row.key) ?? 0, Math.max(0, row.dwell - minDwell));
@@ -112,7 +113,17 @@ const Schedule = (() => {
       row.trimmable = Math.max(0, row.dwell - minDwell);
       row.gap = Math.max(0, start - arrival);
       row.start = start;
-      row.end = start + row.gateQueue + row.dwell + row.express;
+      row.end = start + row.gateQueue + row.dwell + row.express + row.standby;
+      const softShow = (visit.softShows ?? []).flatMap(key => config.shows[key] ?? [])
+        .filter(slot => {
+          const detour = Walkways.minutes(visit, slot.place, config.crowded);
+          return start + row.express + detour <= slot.start - 5
+            && slot.start + slot.dwell + detour <= row.end;
+        }).sort((a, b) => a.start - b.start)[0];
+      if (softShow) {
+        row.showKey = softShow.key;
+        row.showStart = softShow.start;
+      }
       if (row.end > PARK_END) {
         rows.push({ ...row, excluded: true, reason: "closing", late: row.end - PARK_END });
         breaches++;
@@ -120,7 +131,7 @@ const Schedule = (() => {
         continue;
       }
       totalWalk += walk;
-      totalWait += row.gap + row.gateQueue + row.express;
+      totalWait += row.gap + row.gateQueue + row.express + row.standby;
       now = row.end;
       position = visit;
       previousKey = visit.key;
@@ -171,7 +182,7 @@ const Schedule = (() => {
         if (!active[j].anchor) active[j].moved = true;
       }
     }
-    result.score.splice(1, 0, inversions);
+    result.score.splice(1, 0, inversions, -active.filter(row => row.showKey).length);
     return result;
   }
 
@@ -181,22 +192,24 @@ const Schedule = (() => {
     return difference >= 0 && candidate.score[difference] < best.score[difference];
   }
 
-  function optimize(visits, request, { waits, finished, crowded, gateArrival }) {
+  function optimize(visits, request, { waits, finished, crowded, gateArrival = request.start, gateOpen, shows = {}, keepOrder = false, lockKey = "" }) {
     const ratio = waitRatio(finished);
-    const timings = new Map(visits.map(visit => [visit.key, timing(visit, waits, ratio)]));
+    const timings = new Map(visits.map(visit => [visit.key, timing(visit, waits, ratio, request.start)]));
     const order = new Map(visits.map((visit, index) => [visit.key, index]));
-    const config = { timings, order, crowded, gateArrival, nintendo: visits.find(visit => visit.id === 3) ?? STOPS.find(stop => stop.id === 3) };
-    const morning = visits.filter(visit => visit.id <= 5);
-    const fixed = visits.filter(visit => visit.id > 5 && (timings.get(visit.key).window || timings.get(visit.key).appointment))
-      .sort((a, b) => timings.get(a.key).planStart - timings.get(b.key).planStart);
-    const flexible = visits.filter(visit => visit.id > 5 && !fixed.includes(visit));
+    const config = { timings, order, crowded, gateArrival, gateOpen, shows, nintendo: STOPS.find(stop => stop.id === 3) };
+    const locked = visits.find(visit => visit.key === lockKey);
+    const morning = visits.filter(visit => visit.id <= 5 && visit !== locked);
+    const prefix = locked ? [locked, ...morning] : morning;
+    const fixed = visits.filter(visit => visit.id > 5 && visit !== locked && timings.get(visit.key).anchor)
+      .sort((a, b) => timings.get(a.key).open - timings.get(b.key).open);
+    const flexible = visits.filter(visit => visit.id > 5 && visit !== locked && !fixed.includes(visit));
 
     // Chỉ đánh đổi thứ tự quen thuộc khi tuyến khác giữ được nhiều mốc hơn.
     const baseline = evaluate(visits, request, config);
     let best = baseline;
     function search(order, lockIndex, remaining) {
       if (lockIndex === fixed.length && remaining.length === 0) {
-        const candidate = evaluate([...morning, ...order], request, config);
+        const candidate = evaluate([...prefix, ...order], request, config);
         if (better(candidate, best)) best = candidate;
         return;
       }
@@ -205,18 +218,35 @@ const Schedule = (() => {
         search([...order, visit], lockIndex, remaining.filter(item => item !== visit));
       }
     }
-    search([], 0, flexible);
+    if (!keepOrder) search([], 0, flexible);
     const protectedAnchor = best.rows.find(row => row.anchor && !row.excluded
       && baseline.rows.some(original => original.key === row.key && original.excluded));
     for (const row of best.rows) {
       if (row.moved && protectedAnchor) row.movedFor = protectedAnchor.key;
       if (row.reason !== "late" || ![9, 11].includes(row.id)) continue;
-      const target = fixed.find(visit => visit.key === row.key);
-      const earlier = fixed.filter(visit => timings.get(visit.key).planStart < row.originalStart);
-      row.earliest = simulate([...morning, ...earlier, target], request, config).rows.at(-1).arrival;
+      const target = visits.find(visit => visit.key === row.key);
+      const earlier = fixed.filter(visit => timings.get(visit.key).open < timings.get(target.key).open);
+      const approach = prefix.filter(visit => visit !== target);
+      row.earliest = Math.min(row.arrival, simulate([...approach, ...earlier, target], request, config).rows.at(-1).arrival);
     }
     return best;
   }
 
-  return { optimize, minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
+  function gapOptions({ origin, anchor, now, deadline, crowded, candidates }) {
+    const due = deadline - 5;
+    return candidates.flatMap(place => {
+      const outbound = Walkways.minutes(origin, place, crowded);
+      const back = Walkways.minutes(place, anchor, crowded);
+      const arrival = now + outbound;
+      const slots = place.slots ?? [{ start: arrival + place.wait, dwell: place.dwell }];
+      const fits = slots.map(slot => ({
+        place, outbound, back, arrival, starts: slot.start, dwell: slot.dwell, wait: slot.start - arrival,
+        returns: slot.start + slot.dwell + back
+      })).filter(option => option.returns <= due && option.wait >= (place.slots ? 5 : 0));
+      return fits.length ? [fits.at(-1)] : [];
+    }).sort((a, b) => b.returns - a.returns || a.outbound + a.back - b.outbound - b.back || a.wait - b.wait)
+      .slice(0, 3);
+  }
+
+  return { optimize, gapOptions, minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
 })();

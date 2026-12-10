@@ -1,5 +1,6 @@
 // Tọa độ của mỗi địa điểm được dùng chung cho mọi lượt ghé, kể cả lượt tối.
 const TRIP_DATE = "2026-12-25";
+const PARK_TIMES = { first: 480, publishedOpen: 540, last: 1320, defaultArrival: 480 };
 const MAP_CENTER = [34.6659, 135.4325];
 const OFFLINE_MAP_BOUNDS = [[34.659479015, 135.421042573], [34.671520548, 135.441957427]];
 const INDOOR_SHOWS = ["sing", "george", "monsters"];
@@ -9,14 +10,15 @@ const TAX_FREE = "Từ 01/11/2026, tại cửa hàng đưa hộ chiếu để gh
 const STOPS = [
   {
     id: 1, name: "Cổng chính USJ & Quả địa cầu", shortName: "Cổng USJ",
-    time: "08:00–08:15", type: "non-express", lat: 34.667316, lng: 135.435178, walkNode: "gate",
+    type: "non-express", lat: 34.667316, lng: 135.435178, walkNode: "gate", dwellMinutes: 0,
     landmarks: "Qua khu soi túi → tới quả địa cầu → theo cổng vào và mái vòm Hollywood.",
     tips: "USJ công bố mở cửa 09:00 ngày 25/12 và có thể cho vào sớm. Khi vào cổng, tự lấy suất Nintendo tối cho cả nhà trong app USJ và xem lịch diễn.",
     tipTemplate: "Rời khách sạn ở Namba khoảng {hotelLeave}. Tới cổng {gateArrival} để xếp hàng soi túi."
   },
   {
     id: 2, name: "Universal Wonderland (Trò nhẹ cho bé)", shortName: "Wonderland",
-    time: "08:45–10:10", type: "non-express", lat: 34.666751, lng: 135.432576, walkNode: "snoopy",
+    type: "non-express", lat: 34.666751, lng: 135.432576, walkNode: "snoopy",
+    dwellMinutes: 70, minDwell: 20, waitsFor: ["snoopy", "cupcake"], defaultWait: 15, softShows: ["wonderlandSmile"],
     activities: ["snoopy", "bubble", "cupcake", "playland"],
     landmarks: "Từ trục Hollywood theo biển Wonderland → tìm cổng Snoopy & Hello Kitty.",
     tips: "Chọn 2–3 trò nhẹ nếu kịp. Ưu tiên Bubble Bubble và Imagination Playland để tránh gió lạnh.",
@@ -24,7 +26,7 @@ const STOPS = [
   },
   {
     id: 3, name: "SUPER NINTENDO WORLD (Mario Kart & Yoshi)", shortName: "Nintendo",
-    time: "10:30–11:30", type: "express-timed", timedStart: "10:30", timedEnd: "11:30",
+    type: "express-timed", timedStart: "10:30", timedEnd: "11:30", dwellMinutes: 45,
     lat: 34.667908, lng: 135.430204, walkNode: "nintendo", restrictedArea: "nintendo", activities: ["mario", "yoshi"],
     landmarks: "Từ Wonderland theo bảng SUPER NINTENDO WORLD → cổng hình ống cống xanh.",
     tips: "Chơi Mario Kart rồi Yoshi’s Adventure. Ở lại trong khu để đi tiếp sang Donkey Kong Country.",
@@ -32,7 +34,7 @@ const STOPS = [
   },
   {
     id: 4, name: "Donkey Kong Country (Mine Cart Madness)", shortName: "Donkey Kong",
-    time: "11:30–12:00", type: "express-timed", timedStart: "11:30", timedEnd: "12:00",
+    type: "express-timed", timedStart: "11:30", timedEnd: "12:00", dwellMinutes: 15,
     lat: 34.669277, lng: 135.430621, walkNode: "donkey", restrictedArea: "nintendo", activities: ["mine"],
     landmarks: "Từ khu Mario, gần cửa hàng 1UP Factory → qua đường hầm đá sang khu Donkey Kong.",
     tips: "Mine Cart Madness là tàu lượn gia đình có đoạn lao dốc và cua gắt. Ai dễ chóng mặt có thể chờ ở khu Donkey Kong. Dời mua quà Nintendo sang lượt tối hoặc rút bớt Ollivanders nếu muốn mua ngay.",
@@ -40,9 +42,9 @@ const STOPS = [
   },
   {
     id: 5, name: "Harry Potter (Forbidden Journey, Ollivanders & Ăn trưa)", shortName: "Harry Potter",
-    time: "12:20–13:40", type: "express-anytime", lat: 34.668194, lng: 135.431755, walkNode: "castle",
+    type: "express-anytime", lat: 34.668194, lng: 135.431755, walkNode: "castle",
     activities: ["forbidden", "ollivanders", "hippogriff"],
-    landmarks: "Ra khỏi Nintendo theo biển Amity Village và Harry Potter → qua rừng thông → tìm tàu lửa đỏ.",
+    landmarks: "Ra ống cống Nintendo và theo lối cạnh WaterWorld tới đường ven hồ Amity. Đi tiếp trên đường chính qua khu JAWS, rồi theo biển Harry Potter qua rừng thông tới tàu lửa đỏ.",
     // 65 phút tham quan và ăn trưa + khoảng 15 phút chờ Express độc lập.
     dwellMinutes: 65, minDwell: 50,
     tips: "Chơi Forbidden Journey trước khi ăn. Ghế mô phỏng chuyển động mạnh, ai dễ say có thể chờ. Ăn tại Three Broomsticks và ngồi nghỉ nếu kịp. Nếu trễ, ghé cửa hàng đũa thay suất Ollivanders. Bỏ Flight of the Hippogriff theo quyết định gia đình.",
@@ -54,14 +56,13 @@ const STOPS = [
   },
   {
     id: 7, name: "Amity Village — JAWS (Choice B)", shortName: "JAWS",
-    time: "18:10–18:40", type: "express-anytime", lat: 34.666217, lng: 135.431691, walkNode: "jaws",
+    type: "express-anytime", lat: 34.666217, lng: 135.431691, walkNode: "jaws", dwellMinutes: 15,
     activities: ["jaws"],
     landmarks: "Theo lối ven hồ tới Amity Village → tìm mô hình cá mập treo gần lối vào JAWS.",
     tips: "Dùng Choice B theo vé. Hiệu ứng lửa trên hồ dễ thấy hơn vào buổi tối.",
     tipTemplate: "Dự kiến ghé JAWS khoảng {start}.",
     planOverrides: {
       B: {
-        time: "16:20–16:50",
         tips: "Dùng Choice B khi JAWS mở. Mưa to có thể làm trò ngoài trời tạm dừng. Nếu chưa mở, có thể đợi trong nhà và ghé lại sau show Giáng sinh.",
         tipTemplate: "Dự kiến ghé JAWS khoảng {start}. {christmasAfterJaws}"
       }
@@ -69,7 +70,7 @@ const STOPS = [
   },
   {
     id: 8, name: "Minion Park (Villain-Con & Minion Mayhem)", shortName: "Minion Park",
-    time: "15:00–15:55", type: "express-timed", timedStart: "15:00", timedEnd: "15:30",
+    type: "express-timed", timedStart: "15:00", timedEnd: "15:30", softShows: ["minionsWinter"],
     // Hai trò và phần giới thiệu chiếm 55 phút, cộng chờ Express theo dữ liệu.
     dwellMinutes: 55, minDwell: 40,
     lat: 34.663839, lng: 135.432276, walkNode: "minion", activities: ["blast", "mayhem", "minionsWinter"],
@@ -79,7 +80,7 @@ const STOPS = [
   },
   {
     id: 9, name: "New York — NO LIMIT! Parade", shortName: "Diễu hành",
-    time: "14:00–14:40", type: "event", lat: 34.664488, lng: 135.434427, walkNode: "gramercy",
+    type: "event", lat: 34.664488, lng: 135.434427, walkNode: "gramercy", event: "parade", dwellMinutes: 40,
     activities: ["parade"],
     landmarks: "Từ Harry Potter theo biển New York / Hollywood → tìm dãy nhà gạch đỏ và Gramercy Park. Chọn phía gần Minion Park.",
     tips: "Kiểm tra lịch chính thức khoảng 15–18/12. Nếu diễu hành bị hủy hoặc trời mưa, tự bấm phương án B để xem show trong nhà.",
@@ -87,14 +88,14 @@ const STOPS = [
   },
   {
     id: 10, name: "Hollywood — Show trong nhà & Mua quà", shortName: "Hollywood",
-    time: "16:15–17:15", type: "non-express", lat: 34.666173, lng: 135.433102, walkNode: "hollywoodWest",
-    activities: INDOOR_SHOWS, dwellMinutes: 60, minDwell: 35,
+    type: "non-express", lat: 34.666173, lng: 135.433102, walkNode: "hollywoodWest",
+    activities: INDOOR_SHOWS, dwellMinutes: 50, minDwell: 35, waitsFor: INDOOR_SHOWS, defaultWait: 10,
+    softShows: ["rock", "discover", "wicked", "kuromi"],
     landmarks: "Theo trục Hollywood → tìm biển của show đã chọn. SING on Tour nằm ở rạp Illumination Theater.",
     tips: "Chọn một show có suất phù hợp trong app USJ và ngồi nghỉ. " + TAX_FREE,
     tipTemplate: "Dự kiến ở Hollywood từ {start} đến {departure}. Chọn suất kết thúc trước giờ rời khu.",
     planOverrides: {
       B: {
-        time: "13:50–14:50",
         tipTemplate: "Dự kiến ở Hollywood từ {start} đến {departure}. Chọn một suất trong nhà, rồi theo tuyến tới Minion Park."
       }
     }
@@ -103,7 +104,7 @@ const STOPS = [
 
 const CHRISTMAS_VISIT = {
   id: 11, key: "9:christmas", locationId: 9, name: "Gramercy Park — Light Up the Night", shortName: "Giáng sinh",
-  time: "17:30–18:00", type: "event", activities: ["christmas"],
+  type: "event", event: "christmas", dwellMinutes: 30, activities: ["christmas"],
   landmarks: "Theo trục New York có dãy nhà gạch đỏ → tìm sân khấu và cây thông ở Gramercy Park.",
   tips: "Xác nhận giờ ngày 25/12 trong app USJ và cập nhật mục Giờ thực tế nếu có thay đổi.",
   tipTemplate: "{christmasAdvice}"
@@ -111,7 +112,7 @@ const CHRISTMAS_VISIT = {
 
 const HARRY_EVENING_VISIT = {
   id: 12, key: "5:evening", locationId: 5, name: "Harry Potter — Ngắm lâu đài lên đèn", shortName: "Lâu đài tối",
-  time: "18:45 trở đi", type: "non-express", activities: [], dwellMinutes: 20, minDwell: 20,
+  type: "non-express", activities: [], dwellMinutes: 20, minDwell: 20, softShows: ["hogwartsNights"],
   landmarks: "Từ Amity Village theo biển Harry Potter → qua cổng làng Hogsmeade để nhìn về lâu đài.",
   tips: "Dạo khu Hogsmeade và ngắm lâu đài. Nếu đã lấy suất Nintendo tối, canh giờ tới cổng khu Nintendo theo vé.",
   tipTemplate: "Dự kiến ghé Hogsmeade lúc {start}."
@@ -119,7 +120,7 @@ const HARRY_EVENING_VISIT = {
 
 const NINTENDO_EVENING_VISIT = {
   id: 13, key: "3:evening", locationId: 3, name: "SUPER NINTENDO WORLD — Lượt tối", shortName: "Nintendo tối",
-  type: "event", activities: [], timedStart: "", timedEnd: "",
+  type: "event", activities: [], timedStart: "", timedEnd: "", dwellMinutes: 45,
   landmarks: "Theo biển SUPER NINTENDO WORLD đến cổng hình ống cống xanh để kiểm tra vé vào khu.",
   tips: "Mở vé Area Timed Entry đã tự lấy trong app USJ. Đây là dịp mua quà ở 1UP Factory nếu đã dời mua sắm từ buổi trưa.",
   tipTemplate: "Giờ vào Nintendo đã lưu là {start}."
@@ -154,12 +155,45 @@ const ATTRACTIONS = {
   rock: { name: "Power of Rock: Holidays are Rockin’", id: "878c9467-2edc-472d-8145-d0540dc7c31f" },
   minionsWinter: { name: "Minions Cool Winter Greeting", id: "3e03fae0-898c-446e-89b2-1100ed7bf135" },
   discover: { name: "Discover U!!! Time", id: "f7c75601-becc-4552-bbbd-95bc67fca3d5" },
+  wonderlandSmile: { name: "Wonderland: Let’s Smile Together!", id: "6fb62a41-554c-46fd-b9c5-4bb7338b6b1a" },
+  triwizard: { name: "Triwizard Spirit Rally", id: "f7e5a273-cbcd-40cd-aeed-cd8314762b24" },
+  magicalLesson: { name: "Hippogriff Magical Lesson", id: "90307384-9721-458a-8887-ad07cc2f1a71" },
+  dinosaurMeet: { name: "Jurassic Park Dinosaur Meet & Greet", id: "ac705a51-88f6-4974-93ed-90925adc1af3" },
+  wicked: { name: "Wicked: The Witches of Oz", id: "7b6d803a-fc2f-4714-ae6e-74f85a7459f7" },
+  kuromi: { name: "Kuromi Live: Discover Me, Discover U!!!", id: "ebaf2bd3-2f69-43c0-9d94-77b701d9aded" },
+  joy: { name: "Joy of Lights", id: "c30f5b02-bace-4e64-a893-9e793a8024a9" },
+  hogwartsNights: { name: "Hogwarts Magical Nights – Winter Magic", id: "ec3eb3f9-f27c-4569-8552-41dadd0797b8" },
   bubble: { name: "Elmo’s Bubble Bubble", fallbackName: "Elmo’s Bubble Bubble", hint: "Trò nhẹ trong nhà, tránh gió lạnh." },
   playland: { name: "Elmo’s Imagination Playland", fallbackName: "Elmo’s Imagination Playland", hint: "Khu vui chơi trong nhà." },
   cinema: { name: "Cinema 4-D Theater", hint: "Chỉ ghé nếu app USJ xác nhận suất đang chiếu Sailor Moon. Bỏ qua suất Chainsaw Man với bé." }
 };
 
 const CROWD_SAMPLE = ["mario", "mine", "yoshi", "dream", "dinosaur"];
+
+// Điểm tiếp cận theo khu diễn. Thời lượng dùng để dự trù khi API chỉ có giờ bắt đầu.
+const OUTDOOR_SHOWS = {
+  wonderlandSmile: { walkNode: "wonderland", dwell: 15 },
+  triwizard: { walkNode: "hogsmeade", dwell: 15 },
+  magicalLesson: { walkNode: "hogsmeade", dwell: 15 },
+  dinosaurMeet: { walkNode: "jurassic", dwell: 15 },
+  wicked: { walkNode: "hollywoodEast", dwell: 15 },
+  kuromi: { walkNode: "waterfront", dwell: 20 },
+  joy: { walkNode: "gramercy", dwell: 10 },
+  hogwartsNights: { walkNode: "castle", dwell: 15 },
+  rock: { walkNode: "hollywoodWest", dwell: 20 },
+  discover: { walkNode: "beverly", dwell: 15 },
+  minionsWinter: { walkNode: "minion", dwell: 15 }
+};
+
+const LIGHT_RIDES = {
+  snoopy: { walkNode: "snoopy", dwell: 10, defaultWait: 25 },
+  bubble: { walkNode: "wonderland", dwell: 10, defaultWait: 25, indoor: true },
+  cupcake: { walkNode: "wonderland", dwell: 10, defaultWait: 15 },
+  playland: { walkNode: "wonderland", dwell: 15, defaultWait: 10, indoor: true },
+  ollivanders: { walkNode: "wandsWC", dwell: 15, defaultWait: 15, indoor: true },
+  sing: { walkNode: "hollywoodWest", dwell: 30, defaultWait: 20, indoor: true },
+  george: { walkNode: "hollywoodEast", dwell: 25, defaultWait: 20, indoor: true }
+};
 
 // Đối chiếu nút POI OSM với sơ đồ vị trí chính thức của USJ. Riêng Jungle Beat
 // dùng quầy số 34 cạnh nhà Donkey Kong trên sơ đồ USJ, khớp với nền bản đồ địa lý.
