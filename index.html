@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./stops.js"></script>
   <script defer src="./live.js"></script>
+  <script defer src="./schedule.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -63,6 +64,7 @@
         </div>
         <span id="connection" class="connection" role="status" hidden></span>
       </nav>
+      <button id="pwa-update" type="button" class="button update-banner" hidden>Đã tải bản mới · Bấm để tải lại</button>
       <section id="parade-alert" class="panel parade-alert" aria-labelledby="parade-title" hidden>
         <div>
           <h2 id="parade-title">Canh giờ diễu hành</h2>
@@ -74,6 +76,15 @@
 
     <div class="dashboard">
       <div class="workspace">
+        <section id="replan-banner" class="panel replan-banner" aria-labelledby="replan-label" hidden>
+          <h2 id="replan-label"></h2>
+          <p id="replan-summary" class="data-source"></p>
+          <p id="replan-alert" class="forecast-warning" hidden></p>
+          <div class="replan-links">
+            <button id="christmas-alternative" class="button" type="button" hidden></button>
+            <button id="restore-baseline" class="button" type="button">Quay về lịch gốc</button>
+          </div>
+        </section>
         <section id="map-view" class="panel map-panel" aria-labelledby="map-title">
           <div class="panel-heading map-heading">
             <div><h2 id="map-title">Bản đồ công viên</h2><p id="map-summary"></p></div>
@@ -105,7 +116,10 @@
         </section>
 
         <section id="timeline-view" class="panel timeline-panel" aria-labelledby="timeline-title" hidden>
-          <div class="panel-heading"><div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div></div>
+          <div class="panel-heading">
+            <div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div>
+            <button id="replan" class="button route-button" type="button">Tính lại lịch</button>
+          </div>
           <ol id="timeline-list" class="timeline-list"></ol>
           <section class="alternatives" aria-labelledby="alternatives-title">
             <h2 id="alternatives-title">Trò ngoài Express</h2>
@@ -160,6 +174,7 @@
             <span id="progress-fill"></span>
           </div>
           <div id="next-stop" class="next-stop"></div>
+          <button id="quick-complete" type="button" class="button quick-complete" hidden>Xong bây giờ</button>
           <p id="distance" class="distance" hidden></p>
         </section>
 
@@ -208,8 +223,9 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.0</span>
+        <span id="app-version">v3.1</span>
       </div>
+      <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="reset" type="button" class="button">Đặt lại ngày mới</button>
     </footer>
@@ -224,6 +240,28 @@
     <h2 id="detail-name"></h2>
     <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
     <p id="detail-express" class="detail-express" hidden></p>
+    <p id="detail-forecast" class="data-source" hidden></p>
+    <div id="detail-gate" class="gate-control" hidden>
+      <label for="gate-arrival">Tới cổng lúc (JST)</label>
+      <div class="time-field"><input id="gate-arrival" type="time"><button id="gate-default" type="button" class="button">Mặc định</button></div>
+    </div>
+    <div class="sheet-actions stop-actions">
+      <button id="complete-stop" type="button" class="button route-button">Đã xong lúc…</button>
+      <button id="skip-stop" type="button" class="button">Bỏ qua điểm này</button>
+    </div>
+    <form id="complete-form" class="planner-form" hidden>
+      <label for="complete-time">Giờ hoàn thành thực tế (JST)</label>
+      <input id="complete-time" type="time" required>
+      <div id="express-wait-field" hidden>
+        <label for="complete-wait">Chờ Express thực tế (phút, tùy chọn)</label>
+        <input id="complete-wait" type="number" inputmode="numeric" min="0" max="240" step="1" placeholder="Ví dụ 10">
+        <p id="express-wait-source" class="data-source"></p>
+      </div>
+      <div class="sheet-actions">
+        <button id="save-completion" type="submit" class="button route-button">Lưu và tính lại</button>
+        <button id="cancel-completion" type="button" class="button">Hủy</button>
+      </div>
+    </form>
     <div class="detail-directions">
       <h3><svg class="icon" aria-hidden="true"><use href="#i-walk"></use></svg> Đi theo mốc</h3>
       <p id="detail-landmarks"></p>
@@ -232,16 +270,47 @@
     <p id="detail-tips"></p>
     <section id="detail-live" class="detail-live" aria-labelledby="detail-live-title" hidden>
       <h3 id="detail-live-title">Giờ chờ &amp; suất diễn</h3>
+      <p id="detail-crowd" class="crowd-detail" hidden></p>
       <p id="detail-live-summary" class="data-source"></p>
       <ul id="detail-activities" class="activity-list"></ul>
     </section>
     <label class="note-label" for="detail-note">Ghi chú của gia đình</label>
     <textarea id="detail-note" rows="2" maxlength="2000" placeholder="Thêm ghi chú…" spellcheck="true"></textarea>
     <div class="sheet-actions">
-      <label id="done-label" class="done-control"><input id="detail-done" type="checkbox"> Đã xong</label>
       <a id="detail-map-link" class="button route-button" target="_blank" rel="noopener">Mở vị trí trên Google Maps</a>
     </div>
     <p class="data-source maps-help">Dùng bản đồ và mốc đi bộ của UJP khi đi trong công viên.</p>
+  </dialog>
+
+  <dialog id="replan-dialog" class="sheet" aria-labelledby="replan-title">
+    <div class="sheet-header"><h2 id="replan-title">Tính lại lịch</h2><form method="dialog"><button class="button close-button" aria-label="Đóng tính lại lịch">×</button></form></div>
+    <form id="replan-form" class="planner-form">
+      <label for="replan-time">Giờ bắt đầu tính (JST)</label>
+      <input id="replan-time" type="time" required>
+      <p id="replan-origin" class="data-source"></p>
+      <fieldset class="rest-options">
+        <legend>Nghỉ thêm</legend>
+        <div class="rest-buttons">
+          <button class="button" type="button" data-rest="0" aria-pressed="true">+0 phút</button>
+          <button class="button" type="button" data-rest="15" aria-pressed="false">+15 phút</button>
+          <button class="button" type="button" data-rest="30" aria-pressed="false">+30 phút</button>
+        </div>
+      </fieldset>
+      <p id="replan-preview" class="forecast-preview" role="status"></p>
+      <button type="submit" class="button route-button planner-submit">Áp dụng lịch mới</button>
+    </form>
+  </dialog>
+
+  <dialog id="share-dialog" class="sheet" aria-labelledby="share-title">
+    <div class="sheet-header"><h2 id="share-title">Link chia sẻ lịch</h2><form method="dialog"><button class="button close-button" aria-label="Đóng link chia sẻ">×</button></form></div>
+    <p>Chép link này vào iMessage hoặc Zalo để mở lịch trên máy thứ hai.</p>
+    <textarea id="share-url" rows="3" readonly aria-label="Link chia sẻ lịch"></textarea>
+  </dialog>
+
+  <dialog id="import-dialog" class="sheet" aria-labelledby="import-title">
+    <h2 id="import-title">Mở lịch từ máy kia?</h2>
+    <p>Áp dụng phương án, giờ và tiến độ từ link. Ghi chú và checklist của máy này vẫn được lưu.</p>
+    <div class="sheet-actions"><button id="apply-import" type="button" class="button route-button">Áp dụng lịch từ link</button><form method="dialog"><button class="button" type="submit">Giữ lịch hiện tại</button></form></div>
   </dialog>
 
   <dialog id="reset-dialog" class="sheet reset-sheet" aria-labelledby="reset-title">
