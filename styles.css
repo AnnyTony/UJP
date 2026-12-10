@@ -255,7 +255,12 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .timeline-button.is-skipped { background: #ede9e6; color: #60555c; }
 .timeline-button.is-skipped strong { text-decoration: line-through; }
 .timeline-button.is-projected-late .forecast-meta { color: #8b291c; }
-.quick-complete { width: 100%; margin-top: 7px; color: var(--wine); }
+.quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.quick-actions > .button { min-width: 0; padding-inline: 5px; font-size: .84rem; font-variant-numeric: tabular-nums; }
+.quick-clock-controls { margin-top: 5px; }
+.quick-clock-controls p { margin: 0; }
+.time-link { min-height: 44px; border: 0; padding: 0 4px; background: transparent; color: var(--wine); font-size: .83rem; font-weight: 700; text-decoration: underline; }
+.arrival-state { color: #20583c; font-weight: 700; }
 .alternatives, .prepare-content { padding: 0 17px 17px; }
 .alternatives { border-top: 1px solid var(--line); padding-top: 15px; }
 .alternatives > .data-source { margin-top: 4px; }
@@ -322,6 +327,8 @@ body:has(dialog[open]) { overflow: hidden; }
 textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padding: 7px 9px; border: 1px solid #bdb0b6; border-radius: 8px; background: #fff; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: space-between; margin-top: 13px; }
 .stop-actions { justify-content: flex-start; margin-top: 3px; margin-bottom: 11px; }
+.detail-quick-actions { margin-bottom: 7px; }
+#gate-open-now, #replan-now { margin-top: 5px; }
 .planner-form, .gate-control { padding: 9px; background: #f5eee8; border-radius: 9px; margin-bottom: 10px; }
 .planner-form label, .gate-control label { display: block; font-size: .9rem; font-weight: 690; margin-block: 3px; }
 .time-stepper { display: grid; grid-template-columns: 54px minmax(0, 1fr) 54px; gap: 5px; }
@@ -371,9 +378,9 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
   .dashboard { display: flex; flex-direction: column; gap: 9px; }
   .dashboard > *, .sidebar > * { width: 100%; }
   .sidebar { display: contents; }
+  .progress-panel { order: -4; }
   .plan-panel { order: -3; position: relative; }
   .express-panel { order: -2; }
-  .progress-panel { order: 1; }
   .live-panel { order: 2; }
   .panel { border-radius: 14px; }
   .plan-panel, .express-panel, .progress-panel, .parade-alert, .live-panel { padding: 10px 11px; }

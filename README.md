@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.5 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.5.1 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,17 +10,17 @@ PWA tiếng Việt v3.5 cho 2 người lớn và 1 trẻ em tại Universal Stud
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trên iPhone/Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**. Mở lại app khi có mạng và xem **v3.5** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trên iPhone/Safari, chọn **Chia sẻ → Thêm vào Màn hình chính**. Mở lại app khi có mạng và xem **v3.5.1** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B đi Hollywood xem show trong nhà trước Minion, sau đó ghé JAWS nếu mở và xem show Giáng sinh. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
-4. Bấm **Đã xong** ở khung **Điểm tiếp theo** để lưu đúng giờ hiện trên nút. Trước ngày đi, nút dùng giờ dự kiến kết thúc hoặc giờ đã bật giả lập trong **Cứu hộ lịch**. Nếu muốn nhập giờ riêng, chạm ghim hoặc thẻ rồi chọn **Đã xong lúc…**. Ô chờ Express là tùy chọn.
+4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
 5. Giờ chờ là số của hàng thường. App lấy dữ liệu ở tab đang mở, cách nhau ít nhất 5 phút, và gắn nhãn giờ lấy cho dữ liệu đã lưu. Khi mất mạng, app dùng ảnh nền USJ đóng gói sẵn. Ô bản đồ OSM trực tuyến theo cache HTTP của nhà cung cấp. [ThemeParks.wiki](https://themeparks.wiki/) · [Chính sách ô bản đồ OSM](https://operations.osmfoundation.org/policies/tiles/)
 6. Bấm **WC gần nhất** trên bản đồ để vẽ đường từ vị trí GPS hoặc điểm dừng gần nhất trong lịch. Mục **Ăn uống & WC gần đây** hiện thêm lựa chọn và thời gian đi bộ. WC và quán trong Nintendo chỉ được gợi ý khi điểm xuất phát nằm trong khu hoặc lịch đang ở chặng đó. Danh sách và đường đi dùng được ngoại tuyến. Giờ mở từng quán và tình trạng WC tùy công viên trong ngày.
 7. Tiến độ, ghi chú, checklist và giờ tự nhập được lưu riêng theo trình duyệt. Dùng **Đặt lại ngày mới** và xác nhận để đặt lại chúng. Khi đổi tài nguyên, tăng `VERSION` trong `sw.js` và cập nhật số hiển thị ở chân trang.
 
 ## Tính lại lịch
 
-- Đổi **Tới cổng lúc** trong tab **Lịch trình** để tính lại cả ngày và giờ rời khách sạn. Thanh **08:00–22:00** cuộn ngang và mở thẻ khi chạm một mốc. Dùng **Cứu hộ lịch** khi đổi kế hoạch giữa ngày hoặc bật đồng hồ giả lập.
+- Trong tab **Lịch trình**, bấm **Đã tới cổng** để ghi giờ Nhật hiện tại, hoặc sửa ô **Tới cổng lúc**, rồi app tính lại cả ngày. Thanh **08:00–22:00** cuộn ngang và mở thẻ khi chạm một mốc. Dùng **Cứu hộ lịch** khi đổi kế hoạch giữa ngày hoặc bật đồng hồ giả lập.
 - Giờ dự kiến được tính từ vé, giờ mở cổng, chờ, thời lượng và lối đi bộ. Lịch dự kiến lần đầu được lưu để so giờ và tính lại khi đổi giờ tới cổng hoặc phương án. **Đặt lại ngày mới** xóa lịch dự kiến đã lưu và các điểm chèn thêm.
 - Giờ chờ thay đổi đáng kể có thể cập nhật giờ dự kiến khi giữ được tuyến. Trò tạm dừng hoặc đề xuất đổi tuyến hiện **Áp dụng** và **Giữ nguyên**. Điểm đang tới được ưu tiên giữ ở đầu tuyến.
 - **Lấp khoảng trống** xét cả lượt đi và quay lại. Với show, app dành năm phút tới trước suất và năm phút trước mốc tiếp theo. Suất dẫn từ ngày khác hiện là tham khảo. Chọn **Chèn vào lịch** để lưu một lựa chọn, hoặc **Gỡ khỏi lịch** để bỏ.

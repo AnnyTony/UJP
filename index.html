@@ -158,6 +158,7 @@
               </div>
               <div class="time-shortcuts">
                 <button id="gate-default" type="button" class="button">Giờ dự kiến 08:00–08:15</button>
+                <button id="gate-now" type="button" class="button route-button">Đã tới cổng</button>
                 <button type="submit" class="button">Lưu giờ tới cổng</button>
               </div>
               <p id="gate-hotel" class="data-source"></p>
@@ -165,6 +166,7 @@
                 <summary>Giờ mở cổng thực tế</summary>
                 <label for="gate-open">Giờ bắt đầu cho khách vào (nếu đã biết)</label>
                 <input id="gate-open" type="time" aria-describedby="gate-hotel">
+                <button id="gate-open-now" type="button" class="button">Ghi giờ mở cổng</button>
               </details>
             </form>
             <div class="day-heading">
@@ -233,7 +235,14 @@
             <span id="progress-fill"></span>
           </div>
           <div id="next-stop" class="next-stop"></div>
-          <button id="quick-complete" type="button" class="button quick-complete" hidden>Xong bây giờ</button>
+          <div id="next-actions" class="quick-actions" hidden>
+            <button id="quick-arrive" type="button" class="button">Đã tới</button>
+            <button id="quick-complete" type="button" class="button route-button">Đã xong</button>
+          </div>
+          <div id="quick-clock-controls" class="quick-clock-controls" hidden>
+            <p id="quick-clock-note" class="data-source"></p>
+            <button id="quick-clock-toggle" type="button" class="time-link">Dùng giờ Nhật hiện tại</button>
+          </div>
           <button id="next-gap" type="button" class="button" hidden>Lấp khoảng trống</button>
           <p id="distance" class="distance" hidden></p>
         </section>
@@ -288,7 +297,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.5</span>
+        <span id="app-version">v3.5.1</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -308,12 +317,20 @@
     <p id="detail-forecast" class="data-source" hidden></p>
     <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
     <p id="detail-express" class="detail-express" hidden></p>
+    <p id="detail-arrived" class="arrival-state" hidden></p>
+    <div class="quick-actions detail-quick-actions" id="detail-quick-actions">
+      <button id="detail-quick-arrive" type="button" class="button">Đã tới</button>
+      <button id="detail-quick-complete" type="button" class="button route-button">Đã xong</button>
+    </div>
+    <p id="detail-clock-note" class="data-source" hidden></p>
     <div class="sheet-actions stop-actions">
-      <button id="complete-stop" type="button" class="button route-button">Đã xong lúc…</button>
+      <button id="complete-stop" type="button" class="button">Đã xong lúc…</button>
+      <button id="edit-arrival" type="button" class="button" hidden>Sửa giờ tới…</button>
+      <button id="undo-completion" type="button" class="button" hidden>Hoàn tác đã xong</button>
       <button id="skip-stop" type="button" class="button">Bỏ qua điểm này</button>
     </div>
     <form id="complete-form" class="planner-form" hidden>
-      <label for="complete-time">Giờ hoàn thành (giờ Nhật)</label>
+      <label id="record-time-label" for="complete-time">Giờ hoàn thành (giờ Nhật)</label>
       <div class="time-stepper">
         <button type="button" class="button" data-time-step="-5" aria-label="Lùi 5 phút">−5′</button>
         <input id="complete-time" type="text" inputmode="numeric" placeholder="11:00" maxlength="5" required aria-describedby="complete-time-help">
@@ -321,7 +338,7 @@
       </div>
       <p id="complete-time-help" class="data-source">Dùng giờ 24 tiếng. Nhập 1100 hoặc 11:00.</p>
       <div class="time-shortcuts">
-        <button id="complete-now" type="button" class="button">Giờ hiện tại</button>
+        <button id="complete-now" type="button" class="button">Giờ Nhật hiện tại</button>
         <button id="complete-estimate" type="button" class="button">Giờ dự kiến</button>
       </div>
       <div id="express-wait-field" hidden>
@@ -332,6 +349,7 @@
       <label class="complete-passed"><input id="complete-passed" type="checkbox" checked>Đánh dấu đã qua các điểm trước đó</label>
       <div class="sheet-actions">
         <button id="save-completion" type="submit" class="button route-button">Lưu và tính lại</button>
+        <button id="clear-arrival" type="button" class="button" hidden>Bỏ mốc đã tới</button>
         <button id="cancel-completion" type="button" class="button">Hủy</button>
       </div>
     </form>
@@ -375,6 +393,7 @@
     <form id="replan-form" class="planner-form">
       <label for="replan-time">Tính từ giờ nào? (giờ Nhật)</label>
       <input id="replan-time" type="text" inputmode="numeric" placeholder="14:30" maxlength="5" required>
+      <button id="replan-now" type="button" class="button">Giờ Nhật hiện tại</button>
       <label for="replan-origin">Đang ở / Vừa xong điểm nào?</label>
       <select id="replan-origin" required></select>
       <label class="complete-passed"><input id="simulation-toggle" type="checkbox">Dùng giờ này làm đồng hồ giả lập</label>
