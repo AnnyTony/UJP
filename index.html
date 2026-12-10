@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./stops.js"></script>
+  <script defer src="./live.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -47,17 +48,29 @@
   </header>
 
   <main class="layout">
-    <nav class="view-nav" aria-label="Chế độ xem">
-      <div class="tabs">
-        <button id="tab-map" type="button" aria-controls="map-view" aria-pressed="true">
-          <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg> Bản đồ
-        </button>
-        <button id="tab-timeline" type="button" aria-controls="timeline-view" aria-pressed="false">
-          <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> Lịch trình
-        </button>
-      </div>
-      <span id="connection" class="connection" role="status" hidden></span>
-    </nav>
+    <div id="view-tools" class="view-tools">
+      <nav class="view-nav" aria-label="Chế độ xem">
+        <div class="tabs">
+          <button id="tab-map" type="button" aria-controls="map-view" aria-pressed="true">
+            <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg> Bản đồ
+          </button>
+          <button id="tab-timeline" type="button" aria-controls="timeline-view" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> Lịch trình
+          </button>
+          <button id="tab-prepare" type="button" aria-controls="prepare-view" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Chuẩn bị
+          </button>
+        </div>
+        <span id="connection" class="connection" role="status" hidden></span>
+      </nav>
+      <section id="parade-alert" class="panel parade-alert" aria-labelledby="parade-title" hidden>
+        <div>
+          <h2 id="parade-title">Canh giờ diễu hành</h2>
+          <p id="parade-message" role="status"></p>
+        </div>
+        <span id="parade-countdown" class="countdown"></span>
+      </section>
+    </div>
 
     <div class="dashboard">
       <div class="workspace">
@@ -94,6 +107,49 @@
         <section id="timeline-view" class="panel timeline-panel" aria-labelledby="timeline-title" hidden>
           <div class="panel-heading"><div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div></div>
           <ol id="timeline-list" class="timeline-list"></ol>
+          <section class="alternatives" aria-labelledby="alternatives-title">
+            <h2 id="alternatives-title">Trò ngoài Express</h2>
+            <p id="alternatives-source" class="data-source"></p>
+            <div id="alternatives-list"></div>
+            <details class="reference-list">
+              <summary>Cảm giác mạnh — bỏ qua</summary>
+              <ul id="skipped-rides" class="activity-list"></ul>
+            </details>
+            <details class="reference-list">
+              <summary>Lịch đóng cửa WaterWorld</summary>
+              <ul id="closed-rides" class="activity-list"></ul>
+            </details>
+          </section>
+        </section>
+
+        <section id="prepare-view" class="panel prepare-panel" aria-labelledby="prepare-title" hidden>
+          <div class="panel-heading"><div><h2 id="prepare-title">Chuẩn bị trước khi đi</h2><p id="prepare-count"></p></div></div>
+          <div class="prepare-content">
+            <fieldset class="checklist">
+              <legend>Vé và điện thoại</legend>
+              <label><input type="checkbox" data-prepare="tickets">Lưu ảnh QR Studio Pass và Express Pass trên cả hai điện thoại</label>
+              <label><input type="checkbox" data-prepare="print">In một bản vé có QR để dự phòng</label>
+              <label><input type="checkbox" data-prepare="battery">Sạc pin dự phòng và mang cáp</label>
+              <label><input type="checkbox" data-prepare="vjw">Chuẩn bị mã QR Visit Japan Web</label>
+              <label><input type="checkbox" data-prepare="offline">Mở UJP bằng Wi-Fi và chờ thấy Đã lưu ngoại tuyến</label>
+            </fieldset>
+            <fieldset class="checklist">
+              <legend>Trong công viên</legend>
+              <label><input type="checkbox" data-prepare="meeting">Thống nhất điểm hẹn tại quả địa cầu ở cổng chính</label>
+              <label><input type="checkbox" data-prepare="rain">Xem phương án B và chuẩn bị áo mưa</label>
+              <label><input type="checkbox" data-prepare="schedule">Kiểm tra lịch USJ 15–18/12 và nhập lại giờ diễn</label>
+            </fieldset>
+            <div class="prepare-note">
+              <h3>Nếu lạc nhau</h3>
+              <p>Nhắc bé tìm nhân viên USJ tại chỗ, nhớ tên khách sạn và số điện thoại ba mẹ. Người lớn hẹn nhau ở quả địa cầu cổng chính.</p>
+              <div class="emergency-links"><a class="button" href="tel:110">110 · Cảnh sát</a><a class="button" href="tel:119">119 · Cấp cứu / cứu hỏa</a></div>
+            </div>
+            <div class="prepare-note">
+              <h3>Chốt lịch 15–18/12</h3>
+              <p>Xem lại giờ mở cửa, diễu hành, Light Up the Night, các show trong nhà và lịch đóng cửa. Dành 20–30 phút nghỉ sau bữa trưa nếu kịp, có thể bỏ Ollivanders để giữ giờ. Nếu mưa hoặc hủy diễu hành, tự chọn phương án B.</p>
+              <div class="emergency-links"><a class="button" href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a><a class="button" href="https://www.usj.co.jp/web/en/us/park-guide/schedule/attraction-closure" target="_blank" rel="noopener">Lịch đóng cửa</a></div>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -118,27 +174,42 @@
           <p id="active-express" class="active-express" hidden></p>
         </section>
 
+        <section class="panel live-panel" aria-labelledby="live-title">
+          <h2 id="live-title">Giờ chờ trong công viên</h2>
+          <p id="live-summary" class="data-source" role="status"></p>
+          <p id="crowd-estimate" hidden></p>
+          <p>Giờ chờ là của hàng thường. Vé Express đi làn riêng.</p>
+        </section>
+
         <section class="panel plan-panel" aria-labelledby="plan-title">
           <h2 id="plan-title">Chọn phương án</h2>
           <div class="plan-options" aria-label="Phương án lịch trình" role="group">
             <button type="button" data-plan="A" aria-pressed="true">A · Có diễu hành</button>
-            <button type="button" data-plan="B" aria-pressed="false">B · WaterWorld</button>
+            <button type="button" data-plan="B" aria-pressed="false">B · Trời mưa / Hủy diễu hành</button>
           </div>
           <p id="plan-description"></p>
+          <p class="ticket-note">Đã chốt 10/12 theo vé: Choice A = Minion Mayhem, Choice B = JAWS.</p>
           <details class="quick-times" id="quick-times">
             <summary><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Giờ thực tế</summary>
             <label for="evening-time">Giờ vào Nintendo buổi tối</label>
             <div class="time-field"><input id="evening-time" type="time" aria-describedby="time-help"><button id="clear-evening" type="button" class="button clear-time" aria-label="Xóa giờ Nintendo tối">Xóa</button></div>
-            <label for="parade-time">Giờ diễu hành thực tế</label>
-            <div class="time-field"><input id="parade-time" type="time" aria-describedby="time-help"><button id="clear-parade" type="button" class="button clear-time" aria-label="Xóa giờ diễu hành">Xóa</button></div>
-            <p id="time-help">Nhập giờ Nhật theo vé Nintendo và lịch trong ứng dụng USJ. App tự lưu giờ bạn nhập.</p>
+            <label for="parade-time">Giờ diễu hành thực tế <span id="parade-source" class="data-source"></span></label>
+            <div class="time-field"><input id="parade-time" type="time" aria-describedby="time-help"><button id="clear-parade" type="button" class="button clear-time" aria-label="Khôi phục giờ diễu hành mặc định">Mặc định</button></div>
+            <label for="christmas-time">Giờ show Giáng sinh <span id="christmas-source" class="data-source"></span></label>
+            <div class="time-field"><input id="christmas-time" type="time" aria-describedby="time-help"><button id="clear-christmas" type="button" class="button clear-time" aria-label="Khôi phục giờ Giáng sinh mặc định">Mặc định</button></div>
+            <p id="time-help">Dùng giờ Nhật. Giờ nhập tay được ưu tiên. Web chỉ xem giờ chờ và lịch diễn. Tự lấy vé vào Nintendo tối trong ứng dụng USJ.</p>
           </details>
         </section>
       </aside>
     </div>
 
     <footer class="page-footer">
-      <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Giờ mở cửa &amp; suất diễn USJ</a>
+      <p class="install-help">Cài trên iPhone bằng Safari → Chia sẻ → Thêm vào Màn hình chính.</p>
+      <div class="footer-links">
+        <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
+        <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
+        <span id="app-version">v3.0</span>
+      </div>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="reset" type="button" class="button">Đặt lại ngày mới</button>
     </footer>
@@ -153,24 +224,29 @@
     <h2 id="detail-name"></h2>
     <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
     <p id="detail-express" class="detail-express" hidden></p>
-    <p id="detail-option" class="detail-express" hidden></p>
     <div class="detail-directions">
       <h3><svg class="icon" aria-hidden="true"><use href="#i-walk"></use></svg> Đi theo mốc</h3>
       <p id="detail-landmarks"></p>
     </div>
     <h3>Lưu ý tại điểm dừng</h3>
     <p id="detail-tips"></p>
+    <section id="detail-live" class="detail-live" aria-labelledby="detail-live-title" hidden>
+      <h3 id="detail-live-title">Giờ chờ &amp; suất diễn</h3>
+      <p id="detail-live-summary" class="data-source"></p>
+      <ul id="detail-activities" class="activity-list"></ul>
+    </section>
     <label class="note-label" for="detail-note">Ghi chú của gia đình</label>
     <textarea id="detail-note" rows="2" maxlength="2000" placeholder="Thêm ghi chú…" spellcheck="true"></textarea>
     <div class="sheet-actions">
       <label id="done-label" class="done-control"><input id="detail-done" type="checkbox"> Đã xong</label>
-      <a id="detail-map-link" class="button route-button" target="_blank" rel="noopener">Chỉ đường Google Maps</a>
+      <a id="detail-map-link" class="button route-button" target="_blank" rel="noopener">Mở vị trí trên Google Maps</a>
     </div>
+    <p class="data-source maps-help">Dùng bản đồ và mốc đi bộ của UJP khi đi trong công viên.</p>
   </dialog>
 
   <dialog id="reset-dialog" class="sheet reset-sheet" aria-labelledby="reset-title">
     <h2 id="reset-title">Đặt lại ngày mới?</h2>
-    <p>Tiến độ, ghi chú và giờ tự nhập trên thiết bị này sẽ bị xóa. Lịch quay về phương án A.</p>
+    <p>Tiến độ, ghi chú, checklist và giờ tự nhập trên thiết bị này sẽ bị xóa. Lịch quay về phương án A.</p>
     <div class="sheet-actions">
       <button id="cancel-reset" type="button" class="button" autofocus>Giữ lịch hiện tại</button>
       <button id="confirm-reset" type="button" class="button route-button">Đặt lại</button>
