@@ -1,6 +1,6 @@
 // Tọa độ của mỗi địa điểm được dùng chung cho mọi lượt ghé, kể cả lượt tối.
 const TRIP_DATE = "2026-12-25";
-const MAP_CENTER = [34.6655, 135.4315];
+const MAP_CENTER = [34.6659, 135.4325];
 const OFFLINE_MAP_BOUNDS = [[34.659479015, 135.421042573], [34.671520548, 135.441957427]];
 const INDOOR_SHOWS = ["sing", "george", "monsters"];
 const TAX_FREE = "Từ 01/11/2026, tại cửa hàng đưa hộ chiếu để ghi nhận giao dịch đủ điều kiện, trả giá đã gồm thuế và giữ hóa đơn. Ngày về 31/12 tại Kansai, xác nhận hàng với hải quan trước khi gửi hành lý. Cửa hàng hoặc đơn vị hoàn thuế xử lý khoản hoàn sau xác nhận.";
@@ -8,14 +8,14 @@ const TAX_FREE = "Từ 01/11/2026, tại cửa hàng đưa hộ chiếu để gh
 const STOPS = [
   {
     id: 1, name: "Cổng chính USJ & Quả địa cầu", shortName: "Cổng USJ",
-    time: "08:00–08:15", type: "non-express", lat: 34.6654, lng: 135.4343,
+    time: "08:00–08:15", type: "non-express", lat: 34.667316, lng: 135.435178, walkNode: "gate",
     landmarks: "Qua khu soi túi → tới quả địa cầu → theo cổng vào và mái vòm Hollywood.",
     tips: "USJ công bố mở cửa 09:00 ngày 25/12 và có thể cho vào sớm. Khi vào cổng, tự lấy suất Nintendo tối cho cả nhà trong app USJ và xem lịch diễn.",
     tipTemplate: "Rời khách sạn ở Namba khoảng {hotelLeave}. Tới cổng {gateArrival} để xếp hàng soi túi."
   },
   {
     id: 2, name: "Universal Wonderland (Trò nhẹ cho bé)", shortName: "Wonderland",
-    time: "08:45–10:10", type: "non-express", lat: 34.6673, lng: 135.4326,
+    time: "08:45–10:10", type: "non-express", lat: 34.666751, lng: 135.432576, walkNode: "snoopy",
     activities: ["snoopy", "bubble", "cupcake", "playland"],
     landmarks: "Từ trục Hollywood theo biển Wonderland → tìm cổng Snoopy & Hello Kitty.",
     tips: "Chọn 2–3 trò nhẹ nếu kịp. Ưu tiên Bubble Bubble và Imagination Playland để tránh gió lạnh.",
@@ -24,7 +24,7 @@ const STOPS = [
   {
     id: 3, name: "SUPER NINTENDO WORLD (Mario Kart & Yoshi)", shortName: "Nintendo",
     time: "10:30–11:30", type: "express-timed", timedStart: "10:30", timedEnd: "11:30",
-    lat: 34.6686, lng: 135.4301, activities: ["mario", "yoshi"],
+    lat: 34.667908, lng: 135.430204, walkNode: "nintendo", restrictedArea: "nintendo", activities: ["mario", "yoshi"],
     landmarks: "Từ Wonderland theo bảng SUPER NINTENDO WORLD → cổng hình ống cống xanh.",
     tips: "Chơi Mario Kart rồi Yoshi’s Adventure. Ở lại trong khu để đi tiếp sang Donkey Kong Country.",
     tipTemplate: "Dự kiến vào khoảng {start} và xong khoảng {departure}."
@@ -32,14 +32,14 @@ const STOPS = [
   {
     id: 4, name: "Donkey Kong Country (Mine Cart Madness)", shortName: "Donkey Kong",
     time: "11:30–12:00", type: "express-timed", timedStart: "11:30", timedEnd: "12:00",
-    lat: 34.6693, lng: 135.4323, activities: ["mine"],
+    lat: 34.669277, lng: 135.430621, walkNode: "donkey", restrictedArea: "nintendo", activities: ["mine"],
     landmarks: "Từ khu Mario, gần cửa hàng 1UP Factory → qua đường hầm đá sang khu Donkey Kong.",
     tips: "Mine Cart Madness là tàu lượn gia đình có đoạn lao dốc và cua gắt. Ai dễ chóng mặt có thể chờ ở khu Donkey Kong. Dời mua quà Nintendo sang lượt tối hoặc rút bớt Ollivanders nếu muốn mua ngay.",
     tipTemplate: "Dự kiến xong lúc {departure}. Dùng khung vé ở đầu bảng để canh giờ vào."
   },
   {
     id: 5, name: "Harry Potter (Forbidden Journey, Ollivanders & Ăn trưa)", shortName: "Harry Potter",
-    time: "12:20–13:40", type: "express-anytime", lat: 34.6675, lng: 135.4292,
+    time: "12:20–13:40", type: "express-anytime", lat: 34.668194, lng: 135.431755, walkNode: "castle",
     activities: ["forbidden", "ollivanders", "hippogriff"],
     landmarks: "Ra khỏi Nintendo theo biển Amity Village và Harry Potter → qua rừng thông → tìm tàu lửa đỏ.",
     dwellMinutes: 75, minDwell: 50,
@@ -51,7 +51,7 @@ const STOPS = [
   },
   {
     id: 7, name: "Amity Village — JAWS (Choice B)", shortName: "JAWS",
-    time: "18:10–18:40", type: "express-anytime", lat: 34.6662, lng: 135.4317,
+    time: "18:10–18:40", type: "express-anytime", lat: 34.666217, lng: 135.431691, walkNode: "jaws",
     activities: ["jaws"],
     landmarks: "Theo lối ven hồ tới Amity Village → tìm mô hình cá mập treo gần lối vào JAWS.",
     tips: "Dùng Choice B theo vé. Hiệu ứng lửa trên hồ dễ thấy hơn vào buổi tối.",
@@ -66,15 +66,16 @@ const STOPS = [
   },
   {
     id: 8, name: "Minion Park (Villain-Con & Minion Mayhem)", shortName: "Minion Park",
-    time: "15:00–16:10", type: "express-timed", timedStart: "15:00", timedEnd: "15:30",
-    lat: 34.6638, lng: 135.4306, activities: ["blast", "mayhem", "minionsWinter"],
+    time: "15:00–15:55", type: "express-timed", timedStart: "15:00", timedEnd: "15:30",
+    dwellMinutes: 55, minDwell: 40,
+    lat: 34.663839, lng: 135.432276, walkNode: "minion", activities: ["blast", "mayhem", "minionsWinter"],
     landmarks: "Theo biển Minion Park → tìm cổng Minion màu vàng rực.",
     tips: "Chơi Villain-Con Minion Blast rồi dùng Choice A cho Despicable Me: Minion Mayhem. Trò mô phỏng có ghế lắc, dễ gây say.",
     tipTemplate: "Dự kiến vào khoảng {start} và rời Minion Park lúc {departure}."
   },
   {
     id: 9, name: "New York — NO LIMIT! Parade", shortName: "Diễu hành",
-    time: "14:00–14:40", type: "event", lat: 34.6643, lng: 135.4320,
+    time: "14:00–14:40", type: "event", lat: 34.664488, lng: 135.434427, walkNode: "gramercy",
     activities: ["parade"],
     landmarks: "Từ Harry Potter theo biển New York / Hollywood → tìm dãy nhà gạch đỏ và Gramercy Park. Chọn phía gần Minion Park.",
     tips: "Kiểm tra lịch chính thức khoảng 15–18/12. Nếu diễu hành bị hủy hoặc trời mưa, tự bấm phương án B để xem show trong nhà.",
@@ -82,7 +83,7 @@ const STOPS = [
   },
   {
     id: 10, name: "Hollywood — Show trong nhà & Mua quà", shortName: "Hollywood",
-    time: "16:15–17:15", type: "non-express", lat: 34.6651, lng: 135.4328,
+    time: "16:15–17:15", type: "non-express", lat: 34.666173, lng: 135.433102, walkNode: "hollywoodWest",
     activities: INDOOR_SHOWS, dwellMinutes: 60, minDwell: 35,
     landmarks: "Theo trục Hollywood → tìm biển của show đã chọn. SING on Tour nằm ở rạp Illumination Theater.",
     tips: "Chọn một show có suất phù hợp trong app USJ và ngồi nghỉ. " + TAX_FREE,
@@ -155,3 +156,26 @@ const ATTRACTIONS = {
 };
 
 const CROWD_SAMPLE = ["mario", "mine", "yoshi", "dream", "dinosaur"];
+
+// Đối chiếu nút POI OSM với sơ đồ vị trí chính thức của USJ. Riêng Jungle Beat
+// dùng quầy số 34 cạnh nhà Donkey Kong trên sơ đồ USJ, khớp với nền bản đồ địa lý.
+const AMENITIES = [
+  { id: "wc-gate", kind: "wc", name: "WC cổng chính", area: "Cổng USJ", lat: 34.666963, lng: 135.434684, walkNode: "lockers", note: "Gần tủ giữ đồ phía Studio Gifts West." },
+  { id: "wc-wonderland", kind: "wc", name: "WC Snoopy Studios", area: "Wonderland", lat: 34.666914, lng: 135.432651, walkNode: "snoopy", note: "Trong khu Snoopy Studios." },
+  { id: "wc-nintendo", kind: "wc", name: "WC cạnh Kinopio’s Café", area: "Nintendo", lat: 34.667757, lng: 135.430285, walkNode: "nintendo", note: "Gần cổng lâu đài Peach.", restrictedArea: "nintendo" },
+  { id: "wc-harry", kind: "wc", name: "WC cạnh Ollivanders", area: "Harry Potter", lat: 34.667956, lng: 135.431423, walkNode: "wandsWC", note: "Trong làng Hogsmeade, gần tiệm đũa." },
+  { id: "wc-amity", kind: "wc", name: "WC cạnh Amity Landing", area: "Amity Village", lat: 34.665732, lng: 135.430731, walkNode: "jurassicNorth", note: "Cạnh Amity Landing Restaurant, phía cổng Jurassic." },
+  { id: "wc-minion", kind: "wc", name: "WC Minion Park", area: "Minion Park", lat: 34.663588, lng: 135.432705, walkNode: "minionWC", note: "Cạnh điểm chụp ảnh EAST SIDE Delicioso Me!" },
+  { id: "wc-hollywood", kind: "wc", name: "WC cạnh Mel’s Drive-In", area: "Hollywood", lat: 34.665697, lng: 135.434067, walkNode: "melWC", note: "Sau dãy mặt tiền Hollywood, cạnh Mel’s." },
+  { id: "wc-newyork", kind: "wc", name: "WC sau Louie’s Pizza", area: "New York", lat: 34.663976, lng: 135.433327, walkNode: "pizzaWC", note: "Đi vào phía trong dãy cửa hàng Louie’s." },
+  { id: "three-broomsticks", kind: "food", name: "Three Broomsticks", area: "Harry Potter", lat: 34.667788, lng: 135.431176, walkNode: "hogsmeade", indoor: true, food: "meal", type: "Món nóng", note: "Có Butterbeer. Hỏi quầy về loại nóng trong ngày." },
+  { id: "kinopio", kind: "food", name: "Kinopio’s Café", area: "Nintendo", lat: 34.667881, lng: 135.430200, walkNode: "nintendo", indoor: true, food: "meal", type: "Món nóng", note: "Ngày đông có thể cần lấy vé giờ vào quán.", restrictedArea: "nintendo" },
+  { id: "mels", kind: "food", name: "Mel’s Drive-In", area: "Hollywood", lat: 34.665785, lng: 135.433429, walkNode: "mel", indoor: true, food: "meal", type: "Burger", note: "Quán kiểu Mỹ, có chỗ ngồi trong nhà." },
+  { id: "amity-landing", kind: "food", name: "Amity Landing Restaurant", area: "Amity Village", lat: 34.665723, lng: 135.431342, walkNode: "amityLanding", indoor: true, food: "meal", type: "Đồ ăn nhanh", note: "Gần JAWS, có chỗ ngồi trong nhà." },
+  { id: "happiness", kind: "food", name: "Happiness Cafe", area: "San Francisco · cạnh Minion Park", lat: 34.664095, lng: 135.432099, walkNode: "sanFrancisco", indoor: true, food: "meal", type: "Món nóng", note: "Cạnh Minion Park, có món cho trẻ em." },
+  { id: "park-side", kind: "food", name: "Park Side Grille", area: "New York", lat: 34.665847, lng: 135.432764, walkNode: "garden", indoor: true, food: "meal", type: "Món nướng", note: "Quán phục vụ tại bàn, có thể phải chờ." },
+  { id: "louies", kind: "food", name: "Louie’s N.Y. Pizza Parlor", area: "New York", lat: 34.664152, lng: 135.432978, walkNode: "pizza", indoor: true, food: "meal", type: "Pizza", note: "Gần đường sang Minion Park." },
+  { id: "beverly", kind: "food", name: "Beverly Hills Boulangerie", area: "Hollywood", lat: 34.666217, lng: 135.434759, walkNode: "beverly", indoor: true, food: "snack", type: "Café & bánh", note: "Có bánh, sandwich và đồ uống." },
+  { id: "yoshi-snack", kind: "food", name: "Yoshi’s Snack Island", area: "Nintendo", lat: 34.668167, lng: 135.430441, walkNode: "donkeyEntrance", indoor: false, food: "snack", type: "Ăn nhẹ", note: "Đồ ăn mang đi, gần lối sang Donkey Kong.", restrictedArea: "nintendo" },
+  { id: "jungle", kind: "food", name: "Jungle Beat Shakes", area: "Donkey Kong Country", lat: 34.668747, lng: 135.430506, walkNode: "jungle", indoor: false, food: "snack", type: "Kem & đồ ăn nhẹ", note: "Quầy số 34 trên sơ đồ USJ, cạnh khu chụp ảnh Donkey Kong.", restrictedArea: "nintendo" }
+];

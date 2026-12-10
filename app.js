@@ -5,12 +5,13 @@ const SRI = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
 const LEAFLET_CDN = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const STORAGE_KEY = "ujp-usj:" + new URL(".", location.href).pathname + ":" + TRIP_DATE;
-const PROGRESS_KEY = STORAGE_KEY + ":3.2";
+const PROGRESS_KEY = STORAGE_KEY + ":3.3";
 const CALIBRATE = new URLSearchParams(location.search).get("calibrate") === "1";
 const BY_ID = new Map(STOPS.map(stop => [stop.id, stop]));
 const STOP_KEYS = new Set([...STOPS.map(stop => String(stop.id)), CHRISTMAS_VISIT.key, HARRY_EVENING_VISIT.key, NINTENDO_EVENING_VISIT.key]);
 const REST_CHOICES = [0, 15, 30];
 const PIN_EXTRAS = new Set(["hippogriff", "minionsWinter", "parade", "christmas"]);
+const WAIT_CHART_MAX = 10;
 const EXPRESS_DOWN_HELP = "Trò tạm ngưng thường mở lại trong ngày. Nếu trùng khung vé Express, hỏi nhân viên USJ về việc đi bù khi mở lại hoặc đổi trò. App kiểm tra lại mỗi 5 phút.";
 const LABELS = {
   "express-timed": "Express hẹn giờ",
@@ -43,6 +44,7 @@ let displayedSchedule = "";
 let preview = null;
 let previewRest = 0;
 let pendingImport = null;
+let waitFilter = "route";
 
 let map = null;
 let leaflet = null;
@@ -53,6 +55,13 @@ let accuracyCircle = null;
 let tileHasError = false;
 let offlineMapLoaded = false;
 const pins = new Map();
+let mapFilter = "itinerary";
+let amenityLayer = null;
+let guidanceLine = null;
+let guidanceMarker = null;
+let guidance = null;
+let amenityLayerKey = "";
+let nearbySnapshot = "";
 
 let watchId = null;
 let gpsSession = 0;
@@ -110,7 +119,7 @@ function readAdjustment(value, plan) {
       moved: row.moved === true, movedFor: STOP_KEYS.has(row.movedFor) ? row.movedFor : "" });
   }
   return {
-    plan, start: value.start, rest: value.rest, rows, fromGPS: value.fromGPS === true, model: value.model === 2 ? 2 : 1,
+    plan, start: value.start, rest: value.rest, rows, fromGPS: value.fromGPS === true, model: value.model === 3 ? 3 : 1,
     past: Array.isArray(value.past) ? [...new Set(value.past.filter(key => STOP_KEYS.has(key)))] : [],
     fromKey: STOP_KEYS.has(value.fromKey) ? value.fromKey : "",
     walk: Number.isInteger(value.walk) && value.walk >= 0 && value.walk <= 1500 ? value.walk : 0
@@ -120,7 +129,8 @@ function readAdjustment(value, plan) {
 function loadState() {
   try {
     const stored = JSON.parse(localStorage.getItem(PROGRESS_KEY)
-      ?? localStorage.getItem(STORAGE_KEY + ":3.1") ?? localStorage.getItem(STORAGE_KEY)) ?? {};
+      ?? localStorage.getItem(STORAGE_KEY + ":3.2") ?? localStorage.getItem(STORAGE_KEY + ":3.1")
+      ?? localStorage.getItem(STORAGE_KEY)) ?? {};
     return {
       ...readProgress(stored),
       notes: stored.notes && typeof stored.notes === "object" ? stored.notes : {},
@@ -303,16 +313,22 @@ function expressBadge(visit, key, ratio, old) {
 }
 
 function renderWaitChart() {
-  const rows = Object.values(ATTRACTIONS).map(activity => ({ activity, ...Live.wait(activity) }))
-    .filter(row => row.minutes != null || row.status)
+  const routeRides = new Set(visits.filter(visit => !isSkipped(visit) && !visit.forecast?.excluded)
+    .flatMap(visit => visit.activities).filter(key => !PIN_EXTRAS.has(key)));
+  const rows = Object.entries(ATTRACTIONS)
+    .filter(([key]) => waitFilter === "busy" || routeRides.has(key))
+    .map(([, activity]) => ({ activity, ...Live.wait(activity) }))
+    .filter(row => waitFilter === "route" ? row.status : row.minutes !== null || row.status === "DOWN")
     .sort((a, b) => (b.minutes ?? -1) - (a.minutes ?? -1) || a.activity.name.localeCompare(b.activity.name, "vi"));
+  const shown = waitFilter === "busy" ? rows.slice(0, WAIT_CHART_MAX) : rows;
   const chart = $("wait-chart");
-  chart.hidden = !rows.length;
-  chart.replaceChildren(...rows.map(row => {
+  chart.hidden = !shown.length;
+  chart.replaceChildren(...shown.map(row => {
     const item = element("li", "wait-row");
     const header = element("div", "wait-row-label");
     header.append(element("strong", "", row.activity.name), element("span", "wait-row-minutes", row.minutes != null ? row.minutes + " phút" : "—"));
     item.append(header);
+    const summary = element("div", "wait-row-summary");
     if (row.minutes != null) {
       const track = element("div", "wait-track");
       track.setAttribute("aria-hidden", "true");
@@ -320,11 +336,13 @@ function renderWaitChart() {
       fill.dataset.tone = crowdLevel(row.minutes).tone;
       fill.style.width = Math.min(row.minutes / 180 * 100, 100) + "%";
       track.append(fill);
-      item.append(track);
+      summary.append(track);
     }
-    const status = element("div", "wait-row-status", row.label);
-    if (row.minutes != null) status.append(" · ", crowdTag(row.minutes));
-    item.append(status);
+    const level = row.minutes == null ? null : crowdLevel(row.minutes);
+    const status = element("span", "wait-row-status", level ? row.label + " · " + level.label : row.label);
+    status.dataset.tone = level?.tone ?? "down";
+    summary.append(status);
+    item.append(summary);
     return item;
   }));
 }
@@ -442,6 +460,9 @@ function onLiveUpdate() {
     renderTimes();
     renderLive();
     renderAdjustment();
+    updateWalkingEstimate();
+    renderNearby();
+    renderGuidance();
   }
 }
 
@@ -462,7 +483,8 @@ function latestCompletion(route, start) {
 function gpsOrigin() {
   if (!gpsPosition || gpsPosition.accuracy > 100) return null;
   const location = { lat: gpsPosition.latitude, lng: gpsPosition.longitude };
-  return Schedule.distance(location, { lat: MAP_CENTER[0], lng: MAP_CENTER[1] }) <= 1500 ? location : null;
+  const walkNode = Walkways.nearest(location, 115);
+  return walkNode ? { ...location, walkNode } : null;
 }
 
 function calculate(start, rest = 0, fromKey = "") {
@@ -471,7 +493,7 @@ function calculate(start, rest = 0, fromKey = "") {
   const gps = fromKey ? null : gpsOrigin();
   const origin = gps ?? anchor ?? route[0];
   const harry = route.find(visit => visit.id === 5 && !isDone(visit) && !isSkipped(visit));
-  const atHarry = gps && harry && start >= Schedule.minutes(harry.time) && Schedule.distance(gps, harry) <= 90;
+  const atHarry = gps && harry && start >= Schedule.minutes(harry.time) && Walkways.distance(gps, harry) <= 90;
   const reference = state.adjustment?.plan === state.plan && visits.length ? visits : route;
   const cutoff = atHarry ? harry : anchor && isDone(anchor) ? anchor : null;
   const anchorIndex = cutoff ? reference.findIndex(visit => visit.key === cutoff.key) : -1;
@@ -480,11 +502,11 @@ function calculate(start, rest = 0, fromKey = "") {
   const upcoming = route.filter(visit => !isDone(visit) && !isSkipped(visit) && !past.includes(visit.key));
   const waits = Object.fromEntries(Object.values(Schedule.EXPRESS_SOURCE)
     .map(key => [key, Live.wait(ATTRACTIONS[key]).minutes]));
-  const crowded = ["high", "peak"].includes(crowdEstimate()?.tone);
+  const crowded = crowdedWalk();
   const result = Schedule.optimize(upcoming,
     { start, rest, origin, inProgress: atHarry ? harry.key : "" },
     { waits, finished: state.finished, crowded, gateArrival: Schedule.minutes(state.gate) || null });
-  return { plan: state.plan, model: 2, start, rest, fromKey: gps ? "" : origin.key, fromGPS: Boolean(gps),
+  return { plan: state.plan, model: 3, start, rest, fromKey: gps ? "" : origin.key, fromGPS: Boolean(gps),
     rows: result.rows, walk: result.walk, past };
 }
 
@@ -519,7 +541,8 @@ function projectedText(visit) {
     return "Dự kiến tới " + Schedule.clock(row.arrival) + ". Bỏ Wonderland và ra cổng Nintendo lúc 10:20.";
   }
   if (row.reason === "late") {
-    return "Dự kiến tới " + Schedule.clock(row.arrival) + " · trễ " + row.late + " phút so với mốc";
+    return "Dự kiến tới " + Schedule.clock(row.arrival) + " · trễ " + row.late
+      + " phút so với " + (visit.id === 9 ? "giờ giữ chỗ " + Schedule.clock(row.deadline) : "mốc");
   }
   if (row.reason === "closing") return "Không đủ thời gian trước giờ đóng cửa dự kiến 22:00.";
   const delta = row.start - row.originalStart;
@@ -533,7 +556,8 @@ function projectionReason(visit) {
   const row = visit.forecast;
   if (!row || row.excluded) return "";
   const messages = [];
-  if (row.trim) messages.push("Rút ngắn " + row.trim + " phút để kịp mốc tiếp theo.");
+  if (row.trim) messages.push("Đã rút ngắn " + row.trim + " phút (so với giờ rời dự kiến "
+    + Schedule.clock(row.end + row.trim) + ") để kịp mốc tiếp theo.");
   if (row.moved) {
     const anchor = visits.find(item => item.key === row.movedFor);
     messages.push(anchor ? "Đổi thứ tự để giữ mốc " + anchor.shortName + " " + (anchor.timedStart ?? anchor.time.slice(0, 5)) + "."
@@ -585,7 +609,8 @@ function showTip(visit, time, label) {
   const hold = Schedule.minutes(time) - 15;
   const arrival = visit.forecast?.earliest ?? visit.forecast?.arrival;
   if (visit.forecast?.reason === "late" || arrival > hold) {
-    return "Dự kiến tới Gramercy lúc " + Schedule.clock(arrival) + " cho " + label + " " + time + ".";
+    return "Dự kiến tới Gramercy lúc " + Schedule.clock(arrival) + ", sau giờ giữ chỗ "
+      + Schedule.clock(hold) + " cho " + label + " " + time + ".";
   }
   return "Tới Gramercy trước " + Schedule.clock(hold) + " để giữ chỗ cho " + label + " " + time + ".";
 }
@@ -617,8 +642,9 @@ function renderAdjustment() {
   const text = [];
   if (parade) {
     const arrival = parade.earliest ?? parade.arrival;
-    const late = arrival - parade.originalStart;
-    text.push(late > 0 ? "Đi thẳng tới diễu hành dự kiến lúc " + Schedule.clock(arrival) + " (trễ " + late + " phút)."
+    const late = arrival - parade.deadline;
+    text.push(late > 0 ? "Đi thẳng tới diễu hành dự kiến lúc " + Schedule.clock(arrival) + " (trễ "
+      + late + " phút so với giờ giữ chỗ " + Schedule.clock(parade.deadline) + ")."
       : "Có thể đi thẳng tới diễu hành lúc " + Schedule.clock(arrival) + " nếu rút bớt điểm linh hoạt.");
     if (late > 0 && late < 30 && !state.done.includes("5")) text.push("Bỏ Ollivanders để tiết kiệm khoảng 30 phút hoặc mua đồ ăn nhanh để kịp giữ chỗ.");
     else if (result.rows.some(row => row.anchor && !row.excluded && row.id === 8)) text.push("Ưu tiên mốc Express tiếp theo.");
@@ -726,11 +752,13 @@ function renderRoute() {
   setText("bar-plan", "PA " + state.plan);
   $("quick-complete").hidden = !nextStop || Live.jstDate() !== TRIP_DATE;
   updateWalkingEstimate();
+  renderNearby();
   refreshMap();
   if (detail) {
     detail = visits.find(visit => visit.key === detail.key) ?? detail;
     setText("detail-number", String(detail.number));
     renderStopActions();
+    renderDetailNearby();
   }
   renderAdjustment();
   renderPreparation();
@@ -749,6 +777,7 @@ function openDetail(visit, trigger) {
   setText("detail-landmarks", visit.landmarks);
   $("complete-form").hidden = true;
   renderStopActions();
+  renderDetailNearby();
   $("detail-note").value = state.notes[visit.key] ?? "";
   $("detail-map-link").href = "https://www.google.com/maps/search/?api=1&query=" + visit.lat + "," + visit.lng;
   renderDetailLive();
@@ -862,13 +891,19 @@ function showView(view, fromTab = false) {
     $(name + "-view").hidden = view !== name;
     $("tab-" + name).setAttribute("aria-pressed", view === name);
   }
-  if (view === "map" && map) requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+  if (view === "map" && map) requestAnimationFrame(() => {
+    map.invalidateSize({ pan: false });
+    boundOfflineMap();
+  });
   if (fromTab && matchMedia("(max-width: 780px)").matches) {
-    const workspace = document.querySelector(".workspace");
-    workspace.style.scrollMarginTop = "calc(" + Math.ceil($("view-tools").offsetHeight + 4)
-      + "px + env(safe-area-inset-top, 0px))";
-    workspace.scrollIntoView({ block: "start" });
+    scrollBelowTabs(document.querySelector(".workspace"));
   }
+}
+
+function scrollBelowTabs(target) {
+  target.style.scrollMarginTop = "calc(" + Math.ceil($("view-tools").offsetHeight + 4)
+    + "px + env(safe-area-inset-top, 0px))";
+  target.scrollIntoView({ block: "start" });
 }
 
 function atJapanTime(hhmm) {
@@ -978,7 +1013,11 @@ async function initializeMap() {
     if (!window.L) await loadScript("./vendor/leaflet.js");
     const L = leaflet = window.L;
     $("map-loading").remove();
-    map = L.map("map", { maxZoom: 19, minZoom: 14, zoomControl: false }).setView(MAP_CENTER, 16);
+    map = L.map("map", {
+      maxZoom: 19, minZoom: 15, maxBounds: OFFLINE_MAP_BOUNDS, maxBoundsViscosity: 0.9, zoomControl: false
+    }).setView(MAP_CENTER, 16);
+    map.on("resize", boundOfflineMap);
+    boundOfflineMap();
     map.attributionControl.setPrefix(false);
     L.control.zoom({ position: "topright", zoomInTitle: "Phóng to", zoomOutTitle: "Thu nhỏ" }).addTo(map);
     const osmCredit = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>';
@@ -999,6 +1038,8 @@ async function initializeMap() {
       .on("load", updateTileNotice);
     if (navigator.onLine) tileLayer.addTo(map);
     route = L.polyline([], { color: "#771b34", weight: 4, opacity: .84, dashArray: "6 10", interactive: false }).addTo(map);
+    amenityLayer = L.layerGroup().addTo(map);
+    guidanceLine = L.polyline([], { color: "#1173ba", weight: 5, opacity: .94, dashArray: "8 8", interactive: false }).addTo(map);
     $("copy-stops").hidden = !CALIBRATE;
     refreshMap();
     updateTileNotice();
@@ -1019,19 +1060,21 @@ function refreshMap() {
   if (!route) return;
   const visible = visits.filter(visit => !isSkipped(visit) && !visit.forecast?.excluded);
   const upcoming = state.adjustment ? visible.filter(visit => !isDone(visit)) : visible;
-  const points = upcoming.map(visit => [visit.lat, visit.lng]);
-  if (state.adjustment && points.length) {
+  if (state.adjustment && upcoming.length) {
     const from = state.adjustment.fromGPS ? gpsOrigin() : visits.find(visit => visit.key === state.adjustment.fromKey);
-    if (from) points.unshift([from.lat, from.lng]);
+    if (from) upcoming.unshift(from);
   }
-  route.setLatLngs(points);
-  const activeKeys = new Set(visible.map(visit => visit.key));
+  route.setLatLngs(upcoming.slice(1).map((visit, index) => Walkways.path(upcoming[index], visit).points));
+  const itinerary = mapFilter === "itinerary" ? visible : [];
+  setText("map-summary", mapFilter === "itinerary" ? "Tuyến " + state.plan + " · " + visible.length + " ghim"
+    : mapFilter === "wc" ? "WC trong công viên" : "Quán ăn trong công viên");
+  const activeKeys = new Set(itinerary.map(visit => visit.key));
   for (const [key, { marker }] of pins) {
     if (activeKeys.has(key)) continue;
     marker.remove();
     pins.delete(key);
   }
-  for (const visit of visible) {
+  for (const visit of itinerary) {
     const locationId = visit.locationId ?? visit.id;
     const samePlace = visible.filter(item => (item.locationId ?? item.id) === locationId);
     const offset = (samePlace.indexOf(visit) - (samePlace.length - 1) / 2) * 44;
@@ -1053,6 +1096,7 @@ function refreshMap() {
           const point = marker.getLatLng();
           stop.lat = Number(point.lat.toFixed(6));
           stop.lng = Number(point.lng.toFixed(6));
+          delete stop.walkNode;
           renderRoute();
         });
         pin = { marker };
@@ -1073,6 +1117,15 @@ function refreshMap() {
     };
   }
   refreshPinWaits();
+  refreshAmenities();
+  renderGuidance();
+}
+
+function boundOfflineMap() {
+  if (!map.getSize().x) return;
+  // Giữ toàn bộ khung nhìn trong ảnh nền cả khi desktop hiển thị bản đồ rộng.
+  map.setMinZoom(Math.max(15, map.getBoundsZoom(OFFLINE_MAP_BOUNDS, true)));
+  map.panInsideBounds(OFFLINE_MAP_BOUNDS, { animate: false });
 }
 
 function updateTileNotice() {
@@ -1097,14 +1150,179 @@ async function copyStops() {
 }
 
 function updateWalkingEstimate() {
-  if (!gpsPosition || !nextStop) {
+  const origin = gpsOrigin();
+  if (!origin || !nextStop) {
     optionalText("distance", "");
     return;
   }
-  const meters = Schedule.distance({ lat: gpsPosition.latitude, lng: gpsPosition.longitude }, nextStop);
+  const meters = Walkways.path(origin, nextStop).meters;
   const distance = DISTANCE_FORMAT.format(Math.round(meters));
-  const minutes = meters < 65 ? "dưới 1 phút" : "khoảng " + Math.ceil(meters / 65) + " phút";
-  optionalText("distance", distance + " m đường chim bay · " + minutes + " đi bộ ước tính");
+  const minutes = Walkways.minutes(origin, nextStop, crowdedWalk());
+  optionalText("distance", distance + " m theo lối đi · " + walkingLabel(minutes) + " đi bộ");
+}
+
+function crowdedWalk() {
+  return ["high", "peak"].includes(crowdEstimate()?.tone);
+}
+
+function walkingLabel(minutes) {
+  return minutes ? minutes + " phút" : "Dưới 1 phút";
+}
+
+function nearbyOrigin() {
+  const gps = gpsOrigin();
+  if (gps) return { ...gps, name: "vị trí GPS", restrictedArea: Walkways.inNintendo(gps) ? "nintendo" : "" };
+  const completed = latestCompletion(visits, 1439);
+  const tripIsToday = Live.jstDate() === TRIP_DATE;
+  const now = Schedule.minutes(Live.jstTime(Date.now()));
+  const nextStart = Schedule.minutes(visitStart(nextStop));
+  const nextIsNow = tripIsToday && now >= nextStart && now <= nextStart + 60;
+  const stop = (nextIsNow ? nextStop : completed ?? nextStop) ?? BY_ID.get(1);
+  return { ...stop, name: stop.shortName };
+}
+
+function accessibleAmenity(place, origin) {
+  return !place.restrictedArea || place.restrictedArea === origin.restrictedArea;
+}
+
+function nearbyPlaces(kind, origin, { limit = 3, preferMeal = false } = {}) {
+  const crowded = crowdedWalk();
+  const time = Schedule.minutes(Live.jstTime(Date.now()));
+  const desiredFood = time < 11 * 60 ? "snack" : (time >= 690 && time < 840) || time >= 1020 ? "meal" : "";
+  return AMENITIES.filter(place => place.kind === kind && accessibleAmenity(place, origin)).map(place => {
+    const meters = Walkways.path(origin, place).meters;
+    const minutes = Walkways.minutes(origin, place, crowded);
+    const foodPenalty = preferMeal && desiredFood && place.food !== desiredFood ? 2 : 0;
+    const rainPenalty = preferMeal && state.plan === "B" && !place.indoor ? 3 : 0;
+    return { place, meters, minutes, score: minutes + foodPenalty + rainPenalty };
+  }).sort((a, b) => a.score - b.score || a.meters - b.meters).slice(0, limit);
+}
+
+function renderNearby() {
+  if (!$("nearby-dialog").open) return;
+  const origin = nearbyOrigin();
+  const kinds = ["wc", "food"];
+  const matches = kinds.map(kind => nearbyPlaces(kind, origin, { preferMeal: kind === "food" }));
+  const snapshot = JSON.stringify([origin.name, ...matches.map(items => items.map(item => [item.place.id, item.minutes]))]);
+  if (nearbySnapshot === snapshot) return;
+  nearbySnapshot = snapshot;
+  setText("nearby-origin", "Từ " + origin.name + " · Ước tính theo lối đi bộ");
+  matches.forEach((items, index) => {
+    $("nearby-" + kinds[index]).replaceChildren(...items.map(({ place, minutes }) => {
+      const row = element("li", "nearby-row");
+      const info = element("div", "nearby-info");
+      const meta = [place.area, walkingLabel(minutes) + " đi bộ"];
+      if (place.kind === "food") meta.push(place.type, place.indoor ? "Trong nhà ấm" : "Quầy ngoài trời");
+      info.append(element("strong", "", place.name), element("span", "data-source", meta.join(" · ")),
+        element("span", "nearby-note", place.note));
+      const button = element("button", "button", "Dẫn đường");
+      button.type = "button";
+      button.setAttribute("aria-label", "Dẫn đường tới " + place.name);
+      button.addEventListener("click", () => startGuidance(place));
+      row.append(info, button);
+      return row;
+    }));
+  });
+}
+
+function renderDetailNearby() {
+  const list = $("detail-nearby");
+  list.replaceChildren();
+  for (const [kind, label] of [["wc", "WC gần nhất"], ["food", "Quán ăn gần nhất"]]) {
+    const result = nearbyPlaces(kind, detail, { limit: 1 })[0];
+    if (!result) continue;
+    const { place, minutes } = result;
+    const button = element("button", "button detail-nearby-link");
+    button.type = "button";
+    button.append(element("small", "", label),
+      element("strong", "", place.name + " · " + walkingLabel(minutes)));
+    button.addEventListener("click", () => startGuidance(place, detail));
+    list.append(button);
+  }
+}
+
+function amenityIcon(place, selected = false) {
+  return leaflet.divIcon({
+    className: "amenity-marker " + place.kind + (selected ? " is-selected" : ""),
+    html: place.kind === "wc" ? '<span aria-hidden="true">WC</span>' : '<span aria-hidden="true">🍴</span>',
+    iconSize: [38, 38], iconAnchor: [19, 19]
+  });
+}
+
+function refreshAmenities() {
+  const origin = nearbyOrigin();
+  const layerKey = [mapFilter, origin.restrictedArea, guidance?.place.id].join(":");
+  if (amenityLayerKey === layerKey) return;
+  amenityLayerKey = layerKey;
+  amenityLayer.clearLayers();
+  if (mapFilter === "itinerary") return;
+  for (const place of AMENITIES) {
+    if (place.kind !== mapFilter || place.id === guidance?.place.id) continue;
+    const marker = leaflet.marker([place.lat, place.lng], {
+      icon: amenityIcon(place), opacity: accessibleAmenity(place, origin) ? 1 : 0.55
+    }).addTo(amenityLayer);
+    const locked = !accessibleAmenity(place, origin);
+    const label = place.name + (locked ? " · 🔒 Chỉ dùng khi đang ở trong khu Nintendo" : "");
+    marker.getElement().setAttribute("aria-label", label);
+    marker.bindTooltip(label);
+    marker.on("click", () => {
+      if (locked) toast("Chỉ dùng khi đang ở trong khu Nintendo.");
+      else startGuidance(place);
+    });
+    marker.getElement().addEventListener("keydown", event => {
+      if (event.key !== " ") return;
+      event.preventDefault();
+      marker.fire("click");
+    });
+  }
+}
+
+function startGuidance(place, origin = null) {
+  if (!accessibleAmenity(place, origin ?? nearbyOrigin())) return;
+  if ($("nearby-dialog").open) $("nearby-dialog").close();
+  if ($("stop-dialog").open) $("stop-dialog").close();
+  guidance = { place, origin };
+  showView("map");
+  renderGuidance();
+  requestAnimationFrame(() => {
+    renderGuidance(true);
+    if (matchMedia("(max-width: 780px)").matches) scrollBelowTabs($("map-view"));
+    $("map-directions").focus({ preventScroll: true });
+  });
+}
+
+function renderGuidance(reframe = false) {
+  if (!map || !guidanceLine) return;
+  const origin = guidance?.origin ?? nearbyOrigin();
+  if (guidance && !accessibleAmenity(guidance.place, origin)) guidance = null;
+  $("map-directions").hidden = !guidance;
+  route.setStyle({ opacity: guidance ? .19 : .84 });
+  if (!guidance) {
+    guidanceLine.setLatLngs([]);
+    guidanceMarker?.remove();
+    guidanceMarker = null;
+    return;
+  }
+  const { place } = guidance;
+  const { points } = Walkways.path(origin, place);
+  guidanceLine.setLatLngs(points);
+  if (!guidanceMarker || guidanceMarker.options.title !== place.name) {
+    guidanceMarker?.remove();
+    guidanceMarker = leaflet.marker([place.lat, place.lng], {
+      icon: amenityIcon(place, true), zIndexOffset: 450, title: place.name, keyboard: false
+    }).addTo(map);
+  }
+  setText("map-destination", place.name + " · " + walkingLabel(Walkways.minutes(origin, place, crowdedWalk())));
+  setText("map-walk-origin", "Từ " + origin.name + (origin.name === place.area ? "" : " · " + place.area));
+  $("map-google-directions").href = "https://www.google.com/maps/dir/?api=1&destination="
+    + encodeURIComponent(place.lat + "," + place.lng) + "&travelmode=walking";
+  if (reframe) {
+    map.fitBounds([...points, [place.lat, place.lng]], {
+      paddingTopLeft: [34, 56], paddingBottomRight: [46, 64],
+      maxZoom: navigator.onLine && !tileHasError ? 18 : 17, animate: false
+    });
+    refreshAmenities();
+  }
 }
 
 function updateUserLocation() {
@@ -1151,6 +1369,8 @@ function renderGps() {
   optionalText("gps-message", message);
   updateUserLocation();
   updateWalkingEstimate();
+  renderNearby();
+  refreshMap();
 }
 
 function clearGpsWatch() {
@@ -1321,7 +1541,7 @@ function applyImported() {
 
 function refreshLegacyAdjustment() {
   const previous = state.adjustment;
-  if (previous?.model !== 1 || !previous.fromKey) return false;
+  if (!previous || previous.model === 3 || !previous.fromKey) return false;
   visits = routeVisits();
   state.adjustment = calculate(previous.start, previous.rest, previous.fromKey);
   return true;
@@ -1351,6 +1571,7 @@ function resetDay() {
   clearGpsWatch();
   gpsStatus = "off";
   gpsError = "";
+  guidance = null;
   state = blankState();
   saveState();
   $("reset-dialog").close();
@@ -1361,6 +1582,45 @@ function resetDay() {
 
 function bindEvents() {
   for (const view of VIEWS) $("tab-" + view).addEventListener("click", () => showView(view, true));
+  for (const button of document.querySelectorAll("[data-wait-filter]")) {
+    button.addEventListener("click", () => {
+      waitFilter = button.dataset.waitFilter;
+      for (const option of document.querySelectorAll("[data-wait-filter]")) {
+        option.setAttribute("aria-pressed", option === button);
+      }
+      renderWaitChart();
+    });
+  }
+  for (const button of document.querySelectorAll("[data-map-filter]")) {
+    button.addEventListener("click", () => {
+      mapFilter = button.dataset.mapFilter;
+      for (const option of document.querySelectorAll("[data-map-filter]")) {
+        option.setAttribute("aria-pressed", option === button);
+      }
+      refreshMap();
+    });
+  }
+  $("open-nearby").addEventListener("click", () => {
+    $("nearby-dialog").showModal();
+    renderNearby();
+    $("nearby-dialog").querySelector(".nearby-scroll").scrollTop = 0;
+  });
+  for (const id of ["close-nearby", "close-nearby-dock"]) {
+    $(id).addEventListener("click", () => $("nearby-dialog").close());
+  }
+  $("nearby-dialog").addEventListener("click", event => {
+    if (event.target === $("nearby-dialog")) $("nearby-dialog").close();
+  });
+  $("closest-wc").addEventListener("click", () => {
+    const closest = nearbyPlaces("wc", nearbyOrigin(), { limit: 1 })[0];
+    if (closest) startGuidance(closest.place);
+  });
+  $("clear-directions").addEventListener("click", () => {
+    guidance = null;
+    renderGuidance();
+    refreshAmenities();
+    $("closest-wc").focus({ preventScroll: true });
+  });
   document.querySelectorAll("[data-plan]").forEach(button => button.addEventListener("click", () => {
     if (state.plan === button.dataset.plan) return;
     state.plan = button.dataset.plan;

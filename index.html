@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./stops.js"></script>
+  <script defer src="./walkways.js"></script>
   <script defer src="./live.js"></script>
   <script defer src="./schedule.js"></script>
   <script defer src="./app.js"></script>
@@ -65,6 +66,7 @@
         <span id="connection" class="connection" role="status" hidden></span>
       </nav>
       <button id="pwa-update" type="button" class="button update-banner" hidden>Đã tải bản mới · Bấm để tải lại</button>
+      <button id="open-nearby" type="button" class="button nearby-open"><svg class="icon" aria-hidden="true"><use href="#i-walk"></use></svg> Ăn uống &amp; WC gần đây</button>
       <section id="parade-alert" class="panel parade-alert" aria-labelledby="parade-title" hidden>
         <div>
           <h2 id="parade-title">Canh giờ diễu hành</h2>
@@ -82,7 +84,7 @@
           <p id="replan-alert" class="forecast-warning" hidden></p>
           <div class="replan-links">
             <button id="christmas-alternative" class="button" type="button" hidden></button>
-            <button id="restore-baseline" class="button" type="button">Quay về lịch gốc</button>
+            <button id="restore-baseline" class="button" type="button">Hủy tính lại giờ</button>
           </div>
         </section>
         <section id="map-view" class="panel map-panel" aria-labelledby="map-title">
@@ -98,10 +100,21 @@
             </div>
           </div>
           <p id="gps-message" class="map-gps-status" role="status" hidden></p>
+          <div id="map-directions" class="map-directions" tabindex="-1" hidden>
+            <div><strong id="map-destination"></strong><p id="map-walk-origin" class="data-source"></p></div>
+            <a id="map-google-directions" class="button" target="_blank" rel="noopener">Google Maps</a>
+            <button id="clear-directions" type="button" class="button close-button" aria-label="Đóng dẫn đường">×</button>
+          </div>
           <div class="map-frame">
             <div id="map" aria-label="Bản đồ các điểm dừng">
               <p id="map-loading" class="map-message" role="status">Đang mở bản đồ…</p>
             </div>
+            <div class="map-filters" role="group" aria-label="Lọc ghim trên bản đồ">
+              <button type="button" class="chip" data-map-filter="itinerary" aria-pressed="true">Lịch trình</button>
+              <button type="button" class="chip" data-map-filter="wc" aria-pressed="false">WC</button>
+              <button type="button" class="chip" data-map-filter="food" aria-pressed="false">Ăn uống</button>
+            </div>
+            <button id="closest-wc" type="button" class="button map-wc"><span aria-hidden="true">🚻</span> WC gần nhất</button>
             <span id="map-background-status" class="map-tile-notice" role="status" hidden></span>
             <button id="copy-stops" type="button" class="button calibration-button" hidden>Sao chép JSON của stops.js</button>
           </div>
@@ -194,6 +207,10 @@
           <p id="live-summary" class="data-source" role="status"></p>
           <p id="crowd-estimate" hidden></p>
           <p>Giờ chờ là của hàng thường. Vé Express đi làn riêng.</p>
+          <div class="wait-filters" role="group" aria-label="Lọc giờ chờ">
+            <button type="button" class="chip" data-wait-filter="route" aria-pressed="true">Trong tuyến hôm nay</button>
+            <button type="button" class="chip" data-wait-filter="busy" aria-pressed="false">Đông nhất</button>
+          </div>
           <ul id="wait-chart" class="wait-chart" aria-label="Giờ chờ hàng thường, từ lâu nhất" hidden></ul>
         </section>
 
@@ -224,7 +241,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.2</span>
+        <span id="app-version">v3.3</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -271,6 +288,7 @@
     </div>
     <h3>Lưu ý tại điểm dừng</h3>
     <p id="detail-tips"></p>
+    <div id="detail-nearby" class="detail-nearby"></div>
     <section id="detail-live" class="detail-live" aria-labelledby="detail-live-title" hidden>
       <h3 id="detail-live-title">Giờ chờ &amp; suất diễn</h3>
       <p id="detail-crowd" class="crowd-detail" hidden></p>
@@ -287,6 +305,16 @@
     <footer class="detail-dock">
       <button id="close-detail-dock" class="button route-button" type="button">Đóng</button>
     </footer>
+  </dialog>
+
+  <dialog id="nearby-dialog" class="sheet nearby-sheet" aria-labelledby="nearby-title">
+    <div class="nearby-scroll">
+      <div class="sheet-header"><h2 id="nearby-title">Ăn uống &amp; WC gần đây</h2><button id="close-nearby" class="button close-button" type="button" aria-label="Đóng danh sách" autofocus>×</button></div>
+      <p id="nearby-origin" class="data-source"></p>
+      <section aria-labelledby="nearby-wc-title"><h3 id="nearby-wc-title">WC gần nhất</h3><ul id="nearby-wc" class="nearby-list"></ul></section>
+      <section aria-labelledby="nearby-food-title"><h3 id="nearby-food-title">Quán ăn gần đây</h3><ul id="nearby-food" class="nearby-list"></ul></section>
+    </div>
+    <footer class="detail-dock"><button id="close-nearby-dock" class="button route-button" type="button">Đóng</button></footer>
   </dialog>
 
   <dialog id="replan-dialog" class="sheet" aria-labelledby="replan-title">
