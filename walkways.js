@@ -102,7 +102,6 @@ const Walkways = (() => {
   const nodes = new Map(Object.entries(WALKWAY_NODES).map(([name, point]) => [name, {
     point, lat: point[0], lng: point[1], edges: []
   }]));
-  const routes = new Map();
 
   function distance(a, b) {
     const rad = Math.PI / 180;
@@ -149,11 +148,7 @@ const Walkways = (() => {
     return closest;
   }
 
-  function path(a, b) {
-    const start = nearest(a);
-    const end = nearest(b);
-    const key = start + ":" + end;
-    if (routes.has(key)) return routes.get(key);
+  function pathsFrom(start) {
     const pending = new Set(nodes.keys());
     const best = new Map([[start, 0]]);
     const previous = new Map();
@@ -163,7 +158,7 @@ const Walkways = (() => {
       for (const node of pending) {
         if (best.has(node) && (current === null || best.get(node) < best.get(current))) current = node;
       }
-      if (current === null || current === end) break;
+      if (current === null) break;
       pending.delete(current);
       for (const edge of nodes.get(current).edges) {
         const meters = best.get(current) + edge.meters;
@@ -173,14 +168,18 @@ const Walkways = (() => {
       }
     }
 
-    const legs = [];
-    for (let entry = previous.get(end); entry; entry = previous.get(entry.from)) legs.push(entry.edge);
-    const result = {
-      points: [nodes.get(start).point, ...legs.reverse().flatMap(edge => edge.points.slice(1))],
-      meters: best.get(end)
-    };
-    routes.set(key, result);
-    return result;
+    return new Map([...best].map(([end, meters]) => {
+      const legs = [];
+      for (let entry = previous.get(end); entry; entry = previous.get(entry.from)) legs.push(entry.edge);
+      const points = [nodes.get(start).point, ...legs.reverse().flatMap(edge => edge.points.slice(1))];
+      return [end, { meters, points }];
+    }));
+  }
+
+  const routes = new Map([...nodes.keys()].map(start => [start, pathsFrom(start)]));
+
+  function path(a, b) {
+    return routes.get(nearest(a)).get(nearest(b));
   }
 
   function minutes(a, b, crowded) {

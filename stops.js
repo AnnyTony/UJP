@@ -44,7 +44,7 @@ const STOPS = [
     id: 5, name: "Harry Potter (Forbidden Journey, Ollivanders & Ăn trưa)", shortName: "Harry Potter",
     type: "express-anytime", lat: 34.668194, lng: 135.431755, walkNode: "castle",
     activities: ["forbidden", "ollivanders", "hippogriff"],
-    landmarks: "Ra ống cống Nintendo và theo lối cạnh WaterWorld tới đường ven hồ Amity. Đi tiếp trên đường chính qua khu JAWS, rồi theo biển Harry Potter qua rừng thông tới tàu lửa đỏ.",
+    landmarks: "Ra ống cống Nintendo, đi qua Jurassic Park rồi theo đường chính qua khu Amity. Đi thẳng qua khu JAWS, không rẽ vào trò JAWS. Theo biển Harry Potter qua rừng thông tới tàu lửa đỏ.",
     // 65 phút tham quan và ăn trưa + khoảng 15 phút chờ Express độc lập.
     dwellMinutes: 65, minDwell: 50,
     tips: "Chơi Forbidden Journey trước khi ăn. Ghế mô phỏng chuyển động mạnh, ai dễ say có thể chờ. Ăn tại Three Broomsticks và ngồi nghỉ nếu kịp. Nếu trễ, ghé cửa hàng đũa thay suất Ollivanders. Bỏ Flight of the Hippogriff theo quyết định gia đình.",
@@ -150,6 +150,7 @@ const ATTRACTIONS = {
   snoopy: { name: "The Flying Snoopy", id: "b0b9b5b7-dabf-4f1f-a56d-39c9842f4ecb", hint: "Trò bay nhẹ ngoài trời." },
   cupcake: { name: "Hello Kitty’s Cupcake Dream", id: "8a494b8b-1d33-4c90-acaf-df3d30df5060", hint: "Tách trà xoay nhẹ. Xoay chậm nếu dễ chóng mặt." },
   waterworld: { name: "WaterWorld", id: "49a7108b-83e6-4283-b20e-711ed9960f40", hint: "USJ thông báo đóng đến hết 25/12." },
+  jurassicRide: { name: "Jurassic Park – The Ride", id: "2cffef69-0e7c-4eb5-92bb-cd7610ce2544" },
   parade: { name: "NO LIMIT! Parade", id: "6435ea33-9166-459d-a1ef-57b577db024b" },
   christmas: { name: "Light Up the Night", id: "888d0c8a-14a6-47ba-8cea-9f6272a7c9bf" },
   rock: { name: "Power of Rock: Holidays are Rockin’", id: "878c9467-2edc-472d-8145-d0540dc7c31f" },
@@ -195,6 +196,48 @@ const LIGHT_RIDES = {
   george: { walkNode: "hollywoodEast", dwell: 25, defaultWait: 20, indoor: true }
 };
 
+const WISHLIST = {
+  snoopy: { parentStopId: 2, dwell: 10, area: "Wonderland", description: "Máy bay Snoopy bay thành vòng thấp." },
+  bubble: { parentStopId: 2, dwell: 10, area: "Wonderland", description: "Thuyền nhỏ trôi qua thế giới Elmo trong nhà." },
+  cupcake: { parentStopId: 2, dwell: 10, area: "Wonderland", description: "Ngồi trong tách trà và tự xoay nhẹ." },
+  playland: { parentStopId: 2, dwell: 12, area: "Wonderland", description: "Khu vui chơi trong nhà cho bé." },
+  ollivanders: { parentStopId: 5, dwell: OLLIVANDERS_MINUTES, area: "Harry Potter", description: "Xem màn đũa phép chọn chủ trong tiệm Ollivanders." },
+  hippogriff: { parentStopId: 5, locked: true, thrill: true, area: "Harry Potter", description: "Tàu lượn gia đình ngoài trời." },
+  sing: { parentStopId: 10, dwell: 16, area: "Hollywood", description: "Nhạc kịch với các nhân vật phim SING." },
+  george: { parentStopId: 10, dwell: 12, area: "Hollywood", description: "Chương trình tương tác với chú khỉ George." },
+  monsters: { parentStopId: 10, dwell: 15, area: "Hollywood", description: "Các nhân vật quái vật biểu diễn nhạc rock trong rạp." },
+  rock: { area: "Hollywood", description: "Ban nhạc biểu diễn các bài rock dịp lễ." },
+  discover: { area: "Hollywood", description: "Biểu diễn đường phố với nhạc và vũ đạo." },
+  wicked: { area: "Hollywood", description: "Gặp Elphaba và Glinda trong chương trình ngoài trời." },
+  kuromi: { area: "New York", description: "Kuromi và các bạn biểu diễn nhạc và nhảy." },
+  wonderlandSmile: { area: "Wonderland", description: "Chào và nhảy cùng các nhân vật Wonderland." },
+  triwizard: { area: "Harry Potter", description: "Xem màn cổ vũ của các trường trong giải Tam Pháp Thuật." },
+  magicalLesson: { area: "Harry Potter", description: "Xem cách nhân vật hướng dẫn tiếp cận và chào Hippogriff." },
+  dinosaurMeet: { area: "Jurassic Park", description: "Gặp khủng long và người chăm sóc ngoài trời." },
+  joy: { area: "New York", description: "Biểu diễn ánh sáng ở Gramercy Park." },
+  hogwartsNights: { area: "Harry Potter", description: "Chiếu ánh sáng mùa đông lên lâu đài Hogwarts." },
+  minionsWinter: { area: "Minion Park", description: "Chào và chụp ảnh với Minions trong trang phục mùa đông." },
+  dream: { walkNode: "hollywoodEast", dwell: 10, defaultWait: 55, thrill: true, area: "Hollywood", description: "Tàu lượn ngoài trời tốc độ cao." },
+  dinosaur: { walkNode: "bridge", dwell: 10, defaultWait: 60, thrill: true, area: "Jurassic Park", description: "Tàu lượn tư thế nằm sấp với nhiều vòng lộn." },
+  jurassicRide: { walkNode: "jurassic", dwell: 12, defaultWait: 40, thrill: true, caution: "Ướt người · lạnh", area: "Jurassic Park", description: "Đi thuyền qua khu khủng long rồi lao xuống nước." },
+  cinema: { walkNode: "beverly", dwell: 25, scheduled: true, indoor: true, area: "Hollywood", description: "Rạp phim 4-D trong nhà. Kiểm tra suất Sailor Moon / Chainsaw Man trên app USJ." }
+};
+
+const MENU_ROOT = "https://www.usj.co.jp/web/en/us/restaurants/";
+const RESTAURANT_MENUS = {
+  "three-broomsticks": ["three-broomsticks", "Butterbeer", "Mâm Great Feast", "Suất sandwich cho bé"],
+  kinopio: ["kinopios-cafe", "Burger Mario", "Pizza nấm trong tô", "Tiramisu hộp dấu hỏi"],
+  mels: ["mels-drive-in", "Burger kiểu Mỹ", "Khoai tây chiên", "Vòng hành chiên"],
+  "amity-landing": ["amity-landing-restaurant", "Burger gà", "Gà chiên và khoai tây"],
+  happiness: ["happiness-cafe", "Cà ri Minion", "Burger Minion", "Suất cho bé"],
+  "park-side": ["park-side-grille", "Bít tết", "Mì Ý", "Suất cho bé"],
+  louies: ["louies-ny-pizza-parlor", "Pizza pepperoni", "Pizza phô mai", "Mì Ý"],
+  beverly: ["beverly-hills-boulangerie", "Sandwich", "Bánh ngọt", "Cà phê"],
+  "yoshi-snack": ["yoshis-snack-island", "Calzone nhân yakisoba", "Đồ uống theo chủ đề Yoshi"],
+  jungle: ["jungle-beat-shakes", "Kem lắc chuối sô-cô-la", "Hot dog sốt bơ và phô mai"],
+  "snoopy-cafe": ["snoopys-backlot-cafe", "Burger bò teriyaki", "Mì Ý Bolognese", "Suất cho bé"]
+};
+
 // Đối chiếu nút POI OSM với sơ đồ vị trí chính thức của USJ. Riêng Jungle Beat
 // dùng quầy số 34 cạnh nhà Donkey Kong trên sơ đồ USJ, khớp với nền bản đồ địa lý.
 const AMENITIES = [
@@ -206,6 +249,7 @@ const AMENITIES = [
   { id: "wc-minion", kind: "wc", name: "WC Minion Park", area: "Minion Park", lat: 34.663588, lng: 135.432705, walkNode: "minionWC", note: "Cạnh điểm chụp ảnh EAST SIDE Delicioso Me!" },
   { id: "wc-hollywood", kind: "wc", name: "WC cạnh Mel’s Drive-In", area: "Hollywood", lat: 34.665697, lng: 135.434067, walkNode: "melWC", note: "Sau dãy mặt tiền Hollywood, cạnh Mel’s." },
   { id: "wc-newyork", kind: "wc", name: "WC sau Louie’s Pizza", area: "New York", lat: 34.663976, lng: 135.433327, walkNode: "pizzaWC", note: "Đi vào phía trong dãy cửa hàng Louie’s." },
+  { id: "snoopy-cafe", kind: "food", name: "Snoopy’s Backlot Café", area: "Wonderland", lat: 34.666599, lng: 135.432877, walkNode: "snoopy", indoor: true, food: "meal", type: "Burger", note: "Gần Snoopy Studios, tiện ghé vào buổi sáng khi quán mở." },
   { id: "three-broomsticks", kind: "food", name: "Three Broomsticks", area: "Harry Potter", lat: 34.667788, lng: 135.431176, walkNode: "hogsmeade", indoor: true, food: "meal", type: "Món nóng", note: "Có Butterbeer. Hỏi quầy về loại nóng trong ngày." },
   { id: "kinopio", kind: "food", name: "Kinopio’s Café", area: "Nintendo", lat: 34.667881, lng: 135.430200, walkNode: "nintendo", indoor: true, food: "meal", type: "Món nóng", note: "Ngày đông có thể cần lấy vé giờ vào quán.", restrictedArea: "nintendo" },
   { id: "mels", kind: "food", name: "Mel’s Drive-In", area: "Hollywood", lat: 34.665785, lng: 135.433429, walkNode: "mel", indoor: true, food: "meal", type: "Burger", note: "Quán kiểu Mỹ, có chỗ ngồi trong nhà." },
@@ -216,4 +260,7 @@ const AMENITIES = [
   { id: "beverly", kind: "food", name: "Beverly Hills Boulangerie", area: "Hollywood", lat: 34.666217, lng: 135.434759, walkNode: "beverly", indoor: true, food: "snack", type: "Café & bánh", note: "Có bánh, sandwich và đồ uống." },
   { id: "yoshi-snack", kind: "food", name: "Yoshi’s Snack Island", area: "Nintendo", lat: 34.668167, lng: 135.430441, walkNode: "donkeyEntrance", indoor: false, food: "snack", type: "Ăn nhẹ", note: "Đồ ăn mang đi, gần lối sang Donkey Kong.", restrictedArea: "nintendo" },
   { id: "jungle", kind: "food", name: "Jungle Beat Shakes", area: "Donkey Kong Country", lat: 34.668747, lng: 135.430506, walkNode: "jungle", indoor: false, food: "snack", type: "Kem & đồ ăn nhẹ", note: "Quầy số 34 trên sơ đồ USJ, cạnh khu chụp ảnh Donkey Kong.", restrictedArea: "nintendo" }
-];
+].map(place => {
+  const menu = RESTAURANT_MENUS[place.id];
+  return menu ? { ...place, menuUrl: MENU_ROOT + menu[0], dishes: menu.slice(1) } : place;
+});

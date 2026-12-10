@@ -115,7 +115,8 @@
           </div>
           <p id="gps-message" class="map-gps-status" role="status" hidden></p>
           <div id="map-directions" class="map-directions" tabindex="-1" hidden>
-            <div><strong id="map-destination"></strong><p id="map-walk-origin" class="data-source"></p></div>
+            <div><strong id="map-destination"></strong><p id="map-walk-origin" class="data-source"></p><p id="map-menu-dishes" class="data-source" hidden></p></div>
+            <a id="map-menu-link" class="button" target="_blank" rel="noopener" hidden>Menu USJ (cần mạng)</a>
             <a id="map-google-directions" class="button" target="_blank" rel="noopener">Google Maps</a>
             <button id="whole-route" type="button" class="button">Xem toàn tuyến</button>
             <button id="clear-directions" type="button" class="button close-button" aria-label="Đóng dẫn đường">×</button>
@@ -146,7 +147,10 @@
         <section id="timeline-view" class="panel timeline-panel" aria-labelledby="timeline-title" hidden>
           <div class="panel-heading">
             <div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div>
-            <button id="replan" class="button route-button" type="button">Cứu hộ lịch</button>
+            <div class="timeline-actions">
+              <button id="open-wishlist" class="button route-button" type="button">Trò muốn chơi</button>
+              <button id="replan" class="button" type="button">Cứu hộ lịch</button>
+            </div>
           </div>
           <section class="timeline-tools" aria-label="Giờ tới cổng và các mốc trong ngày">
             <form id="gate-form" class="gate-control">
@@ -297,7 +301,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.5.1</span>
+        <span id="app-version">v3.6</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -388,6 +392,27 @@
     <footer class="detail-dock"><button id="close-nearby-dock" class="button route-button" type="button">Đóng</button></footer>
   </dialog>
 
+  <dialog id="wishlist-dialog" class="sheet nearby-sheet" aria-labelledby="wishlist-title">
+    <div class="nearby-scroll">
+      <div class="sheet-header">
+        <h2 id="wishlist-title">Trò muốn chơi</h2>
+        <button id="close-wishlist" type="button" class="button close-button" aria-label="Đóng danh sách trò" autofocus>×</button>
+      </div>
+      <p class="data-source">Chọn trò để app xếp quanh khung vé và giờ diễn. Lịch cập nhật khi thêm hoặc bớt trò.</p>
+      <p id="wishlist-count" class="data-source" role="status"></p>
+      <section id="wishlist-overflow" aria-labelledby="wishlist-overflow-title" hidden>
+        <h3 id="wishlist-overflow-title">Chưa xếp vừa</h3>
+        <ul id="wishlist-unplaced" class="activity-list"></ul>
+      </section>
+      <ul id="wishlist-list" class="activity-list"></ul>
+      <details id="wishlist-history" class="reference-list">
+        <summary id="wishlist-played-count">Đã chơi</summary>
+        <ul id="wishlist-played" class="activity-list"></ul>
+      </details>
+    </div>
+    <footer class="detail-dock"><button id="close-wishlist-dock" class="button route-button" type="button">Xong</button></footer>
+  </dialog>
+
   <dialog id="replan-dialog" class="sheet" aria-labelledby="replan-title">
     <div class="sheet-header"><h2 id="replan-title">Cứu hộ lịch</h2><form method="dialog"><button class="button close-button" aria-label="Đóng cứu hộ lịch">×</button></form></div>
     <form id="replan-form" class="planner-form">
@@ -446,7 +471,10 @@
     <textarea id="export-json" aria-label="JSON của các điểm dừng" rows="8" readonly></textarea>
   </dialog>
 
-  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="toast" class="toast" hidden>
+    <span id="toast-message" role="status"></span>
+    <button id="toast-undo" class="button" type="button" hidden>Hoàn tác</button>
+  </div>
   <footer class="status-bar" aria-label="Trạng thái chuyến đi">
     <span id="bar-clock">Giờ Nhật --:--</span>
     <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>

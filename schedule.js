@@ -248,5 +248,182 @@ const Schedule = (() => {
       .slice(0, 3);
   }
 
-  return { optimize, gapOptions, minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
+  function wishlistBuckets(rows, places, request, opening) {
+    const buckets = [];
+    let origin = request.origin;
+    let start = Math.max(opening, request.start + request.rest);
+    let entries = [];
+    for (const row of rows) {
+      if (row.excluded) continue;
+      const place = places.get(row.key);
+      if (row.anchor || place.id === 1 || row.key === request.inProgress) {
+        if (place.id !== 1 && row.key !== request.inProgress) {
+          const meet = Math.min(row.start - (place.id === 3 ? 10 : 0), row.meetBy ?? row.start);
+          buckets.push({ origin, start, entries, end: place, deadline: Math.max(meet, row.arrival), boundary: row });
+        }
+        origin = place;
+        start = Math.max(opening, row.end);
+        entries = [];
+      } else {
+        entries.push({ place, row });
+      }
+    }
+    buckets.push({ origin, start, entries, end: null, deadline: PARK_END });
+    return buckets;
+  }
+
+  function wishlistLayout(bucket, entries, walk, render = false) {
+    let now = bucket.start;
+    let previous = bucket.origin;
+    let totalWalk = 0;
+    let idle = 0;
+    const rows = render ? [] : null;
+    for (const { place, row, slot } of entries) {
+      const travel = walk(previous, place);
+      const arrival = now + travel;
+      const standby = row?.standby ?? (slot ? slot.start - arrival : place.wait);
+      if (slot && standby < 5) return null;
+      const start = row ? Math.max(arrival, row.start) : slot?.start ?? arrival;
+      const dwell = slot?.dwell ?? row?.dwell ?? place.dwell;
+      const end = row ? start + row.end - row.start : slot ? start + dwell : start + standby + dwell;
+      idle = Math.max(idle, start - arrival - (slot ? 5 : 0));
+      if (render) {
+        const times = { walk: travel, arrival, start, end, previousKey: previous?.key ?? "", gap: start - arrival };
+        if (row) rows.push({ ...row, ...times });
+        else rows.push({ ...times, key: place.key, id: place.key, originalStart: start,
+          express: 0, standby: slot ? 0 : standby, dwell, gateQueue: 0,
+          ...(slot ? { anchor: true, anchorStart: start, meetBy: start - 5, deadline: start - 5 } : {}) });
+      }
+      totalWalk += travel;
+      previous = place;
+      now = end;
+    }
+    const onward = bucket.end ? walk(previous, bucket.end) : 0;
+    return { reaches: now + onward, walk: totalWalk + onward, rows, previous, onward, idle };
+  }
+
+  function reorderWishlist(bucket, walk) {
+    const entries = bucket.entries;
+    const indices = entries.flatMap((entry, index) => !entry.row && !entry.slot ? [index] : []).slice(0, 4);
+    if (indices.length < 2) return;
+    const options = indices.map(index => entries[index]);
+    let best = entries.slice();
+    let bestWalk = wishlistLayout(bucket, entries, walk).walk;
+    const trial = entries.slice();
+    function search(depth, remaining) {
+      if (depth === indices.length) {
+        const result = wishlistLayout(bucket, trial, walk);
+        if (result && result.reaches <= bucket.deadline - 5 && result.walk < bestWalk) {
+          best = trial.slice();
+          bestWalk = result.walk;
+        }
+        return;
+      }
+      for (const entry of remaining) {
+        trial[indices[depth]] = entry;
+        search(depth + 1, remaining.filter(item => item !== entry));
+      }
+    }
+    search(0, options);
+    bucket.entries = best;
+  }
+
+  function planWishlist(result, route, request, candidates, { opening, crowded, rain }) {
+    if (!candidates.length) return result;
+    const places = new Map(route.map(place => [place.key, place]));
+    const buckets = wishlistBuckets(result.rows, places, request, opening);
+    const walk = (from, to) => Walkways.minutes(from, to, crowded);
+    const placed = new Map();
+    const unplaced = {};
+
+    function insertion(place) {
+      let best;
+      let openSlots = 0;
+      let largest = 0;
+      for (const bucket of buckets) {
+        const insideNintendo = bucket.origin?.restrictedArea === "nintendo" && bucket.end?.restrictedArea === "nintendo";
+        if (Boolean(place.restrictedArea) !== insideNintendo) continue;
+        const entries = bucket.entries;
+        const current = wishlistLayout(bucket, entries, walk);
+        largest = Math.max(largest, current.idle, bucket.deadline - 5 - current.reaches);
+        const slots = place.slots?.filter(slot => slot.start >= bucket.start + 5 && slot.start + slot.dwell <= bucket.deadline - 5) ?? [null];
+        for (const slot of slots) {
+          let fits = false;
+          const entry = { place, slot };
+          for (let index = 0; index <= entries.length; index++) {
+            const previous = entries[index - 1]?.place ?? bucket.origin;
+            const next = entries[index]?.place ?? bucket.end;
+            const deltaWalk = walk(previous, place) + (next ? walk(place, next) - walk(previous, next) : 0);
+            const trial = [...entries.slice(0, index), entry, ...entries.slice(index)];
+            const checked = wishlistLayout(bucket, trial, walk);
+            if (!checked || checked.reaches > bucket.deadline - 5) continue;
+            fits = true;
+            const score = 1.5 * deltaWalk + (slot ? 0 : place.wait) - (rain && place.indoor ? 20 : 0);
+            if (!best || score < best.score || (score === best.score && checked.reaches < best.reaches)) {
+              best = { bucket, trial, score, reaches: checked.reaches };
+            }
+          }
+          if (fits) openSlots++;
+        }
+      }
+      return { place, best, openSlots, largest };
+    }
+
+    function commit({ place, best, largest }) {
+      if (best) {
+        best.bucket.entries = best.trial;
+        placed.set(place.key, best.bucket);
+      } else {
+        unplaced[place.key] = place.slots ? (place.slots.length ? "Suất diễn không vừa trước mốc kế tiếp." : "Chưa có suất ngày 25/12.")
+          : "Cần " + (place.wait + place.dwell) + "′ chờ và chơi. Khoảng trống còn nhiều nhất " + largest + "′.";
+      }
+    }
+
+    let shows = candidates.filter(place => place.slots);
+    let flex = candidates.filter(place => !place.slots);
+    while (shows.length) {
+      const choices = shows.map(insertion).sort((a, b) => a.openSlots - b.openSlots);
+      for (const choice of choices.filter(item => !item.best)) commit(choice);
+      const next = choices.find(item => item.best);
+      if (!next) break;
+      commit(next);
+      shows = choices.filter(item => item.best && item !== next).map(item => item.place);
+    }
+    while (flex.length) {
+      const choices = flex.map(insertion);
+      for (const choice of choices.filter(item => !item.best)) commit(choice);
+      const next = choices.filter(item => item.best).sort((a, b) => a.best.score - b.best.score)[0];
+      if (!next) break;
+      commit(next);
+      flex = choices.filter(item => item.best && item !== next).map(item => item.place);
+    }
+    if (!placed.size) return { ...result, unplaced };
+
+    const rows = new Map();
+    const before = new Map();
+    let trailing = [];
+    for (const bucket of buckets) {
+      if (!bucket.entries.some(entry => placed.has(entry.place.key))) continue;
+      reorderWishlist(bucket, walk);
+      const layout = wishlistLayout(bucket, bucket.entries, walk, true);
+      let added = [];
+      for (const row of layout.rows) {
+        if (placed.has(row.key)) added.push(row);
+        else {
+          rows.set(row.key, row);
+          if (added.length) before.set(row.key, added);
+          added = [];
+        }
+      }
+      if (bucket.boundary) {
+        rows.set(bucket.boundary.key, { ...bucket.boundary, walk: layout.onward,
+          arrival: layout.reaches, gap: bucket.boundary.start - layout.reaches, previousKey: layout.previous.key });
+        if (added.length) before.set(bucket.boundary.key, added);
+      } else trailing = added;
+    }
+    const merged = [...result.rows.flatMap(row => [...(before.get(row.key) ?? []), rows.get(row.key) ?? row]), ...trailing];
+    return { ...result, rows: merged, unplaced, walk: merged.reduce((sum, row) => sum + (row.excluded ? 0 : row.walk), 0) };
+  }
+
+  return { optimize, planWishlist, gapOptions, minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
 })();
