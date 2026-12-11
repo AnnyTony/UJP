@@ -2,39 +2,48 @@
 .layout[data-view="stats"] :is(.sidebar, .park-search, .nearby-open, .replan-banner, .live-schedule-notice, #parade-alert, #express-alert) { display: none; }
 .layout[data-view="stats"] .dashboard { display: block; }
 .stats-panel { max-width: 900px; margin-inline: auto; padding: clamp(12px, 2.5vw, 24px); }
-.stats-panel h2 { font-size: 1.5rem; }
-.stats-holiday { margin-block: 8px 6px; padding: 9px 11px; border: 1px solid #ebd2a5; border-radius: 9px; background: #fff5df; color: #5c391a; font-size: .9rem; }
-.stats-status { margin-block: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stats-panel h2 { font-size: 1.25rem; }
+.stats-clock { display: flex; align-items: center; gap: 5px; width: fit-content; margin-block: 3px 6px; padding: 3px 6px; border-radius: 6px; background: #e1ece9; color: #204d44; font-size: .825rem; font-weight: 680; }
+.stats-clock time { font-variant-numeric: tabular-nums; }
+.stats-holiday { margin-top: 8px; padding: 6px 8px; border-inline-start: 3px solid #c69241; background: #fff3db; color: #5c391a; font-size: .8rem; }
+.stats-status { margin-block: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stats-status .data-source, #stats-mode-note { color: #495a6b; font-size: .8rem; }
 .stats-status .button { flex: none; }
 #stats-status[data-cached="true"] { color: #703917; background: #fff0d7; border: 1px solid #ebca9a; border-radius: 8px; padding: 5px 8px; font-weight: 720; }
-.stats-modes { display: grid; grid-template-columns: 1.12fr .86fr 1.18fr; gap: 4px; padding: 4px; border-radius: 13px; background: #f2ebe8; }
-.stats-modes .chip { justify-content: center; min-width: 0; border-radius: 9px; padding: 5px 4px; line-height: 1.22; }
-#stats-mode-note { margin-block: 5px 10px; min-height: 1.4em; }
-.stats-quick { padding: 10px 12px; background: #f2f7f4; color: #1d4637; border: 1px solid #d5e6dc; border-radius: 10px; }
-.stats-quick p { margin-top: 4px; font-size: .875rem; }
+.stats-modes { display: grid; grid-template-columns: 1fr .8fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: #e8eef3; }
+.stats-modes .chip { justify-content: center; min-width: 0; border-radius: 7px; padding: 4px; line-height: 1.22; text-align: center; font-size: .8rem; }
+.stats-modes .chip:not([aria-pressed="true"]) { color: #34495e; border-color: #c2d0dd; }
+.stats-modes .chip[aria-pressed="true"] { background: #314c68; border-color: #314c68; }
+#stats-mode-note { margin-block: 6px 9px; }
+#stats-mode-note[data-fallback="true"] { color: #683c15; background: #fff3db; border-radius: 6px; padding: 5px 7px; }
+.stats-quick { padding: 8px 10px; background: #edf5f1; color: #1d4637; border: 1px solid #d5e6dc; border-radius: 8px; }
+.stats-quick h3, .stats-heatmap h3 { font-size: .975rem; }
+.stats-quick p { margin-top: 3px; font-size: .8rem; }
 .stats-quick ul { margin: 7px 0 0; padding-left: 20px; }
 .stats-quick li { margin-bottom: 6px; font-size: .875rem; }
 .stats-quick li p { margin-top: 0; }
 .stats-quick .stats-risk { border-left: 2px solid #b96629; padding-left: 8px; color: #723a18; }
-.stats-heatmap { margin-top: 12px; }
+.stats-heatmap { margin-top: 10px; padding: 6px 8px; border: 1px solid #cad7e2; border-radius: 9px; background: #edf2f6; color: #243a50; }
 .stats-heatmap-heading { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; justify-content: space-between; }
-.stats-legend { margin-block: 5px 8px; }
+.stats-heatmap-heading .chip { font-size: .8rem; }
+.stats-legend { display: grid; gap: 2px; margin-block: 3px 8px; color: #40566a; font-size: .75rem; line-height: 1.32; }
 .stats-heatmap table { border-collapse: separate; border-spacing: 3px 2px; text-align: center; font-size: .875rem; line-height: 1.2; }
 #stats-table { table-layout: fixed; width: 100%; }
-.stats-heatmap thead th { padding: 7px 2px; background: #eee7e3; border-radius: 6px; }
-.stats-heatmap thead th span { display: block; color: var(--muted); font-weight: 580; }
-.stats-ride-name th { padding: 9px 2px 3px; text-align: start; overflow-wrap: anywhere; font-weight: 760; }
-.stats-heatmap td { border-radius: 6px; padding: 5px 2px; height: 35px; font-weight: 740; font-variant-numeric: tabular-nums; }
-.stats-regular { display: block; font-size: .875rem; }
-.stats-express { display: block; margin-top: 3px; font-size: .875rem; font-weight: 580; }
-.stats-express > span { display: block; }
-.stats-marks { display: block; font-size: .875rem; color: inherit; white-space: nowrap; margin-top: 2px; }
-.stats-heatmap .stats-past { opacity: .67; }
-.stats-heatmap td[data-heat="empty"] { background: #f0efef; color: #665d61; }
+.stats-heatmap thead th { padding: 5px 2px; background: #dbe6ef; border-radius: 6px; font-size: .875rem; }
+.stats-heatmap thead th span { display: block; font-size: .7rem; font-weight: 630; font-variant-numeric: tabular-nums; }
+.stats-heatmap thead th[aria-current="time"] { background: #314c68; color: #fff; }
+.stats-current { margin-top: 2px; color: #def2ff; }
+.stats-ride-name th { padding: 7px 2px 2px; text-align: start; overflow-wrap: anywhere; font-weight: 740; }
+.stats-heatmap td { border-radius: 6px; padding: 4px 2px; height: 38px; font-weight: 740; font-variant-numeric: tabular-nums; }
+.stats-regular { display: block; font-size: 1rem; }
+.stats-express { display: block; margin-top: 2px; font-size: .7rem; font-weight: 650; }
+.stats-marks { display: block; font-size: .75rem; white-space: nowrap; margin-top: 2px; }
+.stats-heatmap td[data-heat="empty"] { background: #e4eaf0; color: #516479; }
 .stats-heatmap td[data-heat="low"] { background: #e1f3e9; color: #1c533d; }
 .stats-heatmap td[data-heat="medium"] { background: #fff0c8; color: #65440a; }
 .stats-heatmap td[data-heat="high"] { background: #ffe0ce; color: #742f18; }
 .stats-heatmap td[data-heat="peak"] { background: #f6d6dc; color: #812743; }
+.stats-heatmap th.stats-past, .stats-heatmap td.stats-past { background: #e7ebef; color: #526476; }
 .stats-panel summary { display: list-item; min-height: 44px; align-content: center; cursor: pointer; color: #6c2742; font-weight: 730; font-size: .875rem; }
 .stats-hour-scroll { overflow-x: auto; max-width: 100%; }
 #stats-hour-table { width: max-content; }
@@ -43,5 +52,4 @@
 @media (max-width: 470px) {
   .tabs button .icon { display: none; }
   .tabs button { font-size: .875rem; padding-inline: 2px; }
-  .stats-marks { display: block; margin: 1px 0 0; }
 }

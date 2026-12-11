@@ -28,10 +28,11 @@ const WaitStats = (() => {
   let context;
   let data;
   let modeChoice = "";
+  let displayedView;
   let showAll = false;
   let loading = false;
   let initialized = false;
-  let lastClock = "";
+  let lastClock;
 
   function node(tag, text) {
     const item = document.createElement(tag);
@@ -120,7 +121,7 @@ const WaitStats = (() => {
   function sourceText() {
     const date = Live.jstDate(data.stamp);
     const [first, last] = data.dateRange;
-    const period = !data.days ? "" : (first === last ? dateFull(first) : dateFull(first) + "–" + dateFull(last)) + " · ";
+    const period = !data.days ? "" : "Mẫu " + (first === last ? dateFull(first) : dateFull(first) + "–" + dateFull(last)) + " · ";
     return period + data.days + " ngày có mẫu · Cập nhật " + dateFull(date) + " lúc " + Live.jstTime(data.stamp) + " giờ Nhật";
   }
 
@@ -146,9 +147,11 @@ const WaitStats = (() => {
 
   function settings(now) {
     const today = forecast(now);
-    const requested = modeChoice || (Live.jstDate(now) >= TRIP_DATE && today ? "forecast" : "holiday");
+    const forecastDefault = Live.jstDate(now) >= TRIP_DATE && (today || displayedView?.requested === "forecast");
+    const requested = modeChoice || (forecastDefault ? "forecast" : "holiday");
     const mode = requested === "forecast" && !today ? "holiday" : requested;
-    return { mode, field: mode === "holiday" ? "p75" : "wMedian", today, factor: mode === "forecast" ? today.factor : 1 };
+    return { requested, mode, field: mode === "holiday" ? "p75" : "wMedian", minute: Schedule.minutes(Live.jstTime(now)),
+      today, factor: mode === "forecast" ? today.factor : 1 };
   }
 
   function fitted(row, view, hour) {
@@ -178,12 +181,22 @@ const WaitStats = (() => {
     const head = node("thead");
     const headings = node("tr");
     const hourly = id === "stats-hour-table";
-    if (hourly) headings.append(node("th", "Trò"));
+    if (hourly) {
+      const name = node("th", "Trò");
+      name.scope = "col";
+      headings.append(name);
+    }
     for (const column of columns) {
       const th = node("th", column.label);
       th.scope = "col";
-      th.classList.toggle("stats-past", view.mode === "forecast" && column.end * 60 <= view.today.minute);
-      if (!hourly) th.append(node("span", column.start + "–" + column.end + "h"));
+      th.classList.toggle("stats-past", view.mode === "forecast" && column.end * 60 <= view.minute);
+      if (!hourly) th.append(node("span", hourLabel(column.start) + "–" + hourLabel(column.end)));
+      if (column.start * 60 <= view.minute && view.minute < column.end * 60) {
+        th.setAttribute("aria-current", "time");
+        const current = node("span", "Hiện tại");
+        current.className = "stats-current";
+        th.append(current);
+      }
       headings.append(th);
     }
     head.append(headings);
@@ -206,23 +219,23 @@ const WaitStats = (() => {
         const golden = minutes !== null && showGolden(ride, column);
         const expressWait = supportsExpress && minutes !== null ? Schedule.estimateExpress(minutes, ratio) : null;
         const cell = node("td");
-        cell.classList.toggle("stats-past", view.mode === "forecast" && column.end * 60 <= view.today.minute);
-        const heat = minutes === null ? "empty" : minutes < 30 ? "low" : minutes < 60 ? "medium" : minutes < 100 ? "high" : "peak";
-        cell.dataset.heat = heat;
-        const regular = node("span", minutes === null ? "Thường —" : "Thường " + minutes + "′");
+        const past = view.mode === "forecast" && column.end * 60 <= view.minute;
+        cell.classList.toggle("stats-past", past);
+        cell.dataset.heat = minutes === null ? "empty" : crowdLevel(minutes).tone;
+        const regular = node("span", minutes === null ? "—" : minutes + "′");
         regular.className = "stats-regular";
         cell.append(regular);
         if (expressWait !== null) {
-          const estimate = node("span", "Express ~" + expressWait + "′ ");
+          const estimate = node("span", "Express ~" + expressWait + "′");
           estimate.className = "stats-express";
-          estimate.append(node("span", "(ước tính)"));
           cell.append(estimate);
         }
         const marks = node("span", [ticket ? "🎫" : "", golden ? "★" : ""].filter(Boolean).join(" "));
         marks.className = "stats-marks";
         marks.setAttribute("aria-hidden", "true");
         marks.hidden = !ticket && !golden;
-        cell.setAttribute("aria-label", column.label + (minutes === null ? ", chưa có mẫu" : ", " + minutes + " phút hàng thường")
+        const regularLabel = past ? ", khung đã qua" : minutes === null ? ", chưa có mẫu" : ", " + minutes + " phút hàng thường";
+        cell.setAttribute("aria-label", column.label + regularLabel
           + (ticket ? ", có khung vé Express" : "") + (expressWait === null ? "" : ", Express ước tính " + expressWait + " phút")
           + (golden ? ", giờ chờ thấp hơn thường lệ" : ""));
         cell.append(marks);
@@ -377,30 +390,10 @@ const WaitStats = (() => {
     }
   }
 
-  function render() {
-    const available = Boolean(data?.days);
-    byId("stats-content").hidden = !available;
-    if (!available) {
-      byId("stats-date-range").textContent = "trong tháng 12";
-      return;
-    }
-    const [start, end] = data.dateRange;
-    byId("stats-date-range").textContent = start === end ? "ngày " + dateLabel(start) : "từ " + dateLabel(start) + " đến " + dateLabel(end);
-    const now = Date.now();
-    const view = settings(now);
-    for (const button of document.querySelectorAll("[data-stats-mode]")) {
-      button.setAttribute("aria-pressed", String(button.dataset.statsMode === view.mode));
-      if (button.dataset.statsMode === "forecast") button.disabled = !view.today;
-    }
-    const modeNote = view.mode === "forecast"
-      ? "Hôm nay khoảng " + number.format(view.factor) + "× mức tham chiếu. Dự báo các khung còn lại từ giờ hiện tại."
-      : view.mode === "usual" ? "Trung vị có trọng số của các ngày đã lấy mẫu."
-        : "P75 là mức chờ phía cao trong mẫu.";
-    byId("stats-mode-note").textContent = modeNote + (view.today ? "" : " " + forecastAvailability(now));
+  function renderTables(trip, view) {
     const toggle = byId("stats-all");
     toggle.setAttribute("aria-pressed", String(showAll));
     toggle.textContent = showAll ? "Chỉ trò nhà mình" : "Xem tất cả trò";
-    const trip = context();
     const rows = getRows(trip);
     byId("stats-empty").hidden = rows.length > 0;
     byId("stats-empty").textContent = "Chưa có mẫu cho các trò trong tuyến.";
@@ -412,6 +405,36 @@ const WaitStats = (() => {
       const columns = HOURS.map(hour => ({ label: hourLabel(hour), start: hour, end: hour + 1 }));
       drawTable("stats-hour-table", columns, rows, (ride, column) => fitted(ride.hours[code(column.start)], view, column.start), () => false, view, trip.ratio);
     } else byId("stats-hour-table").replaceChildren();
+  }
+
+  function render(now = Date.now()) {
+    const date = Live.jstDate(now);
+    const time = Live.jstTime(now);
+    const clock = byId("stats-clock");
+    clock.dateTime = date + "T" + time + ":00+09:00";
+    clock.textContent = time + " · " + dateFull(date);
+    lastClock = Math.floor(now / 60000);
+
+    const available = Boolean(data?.days);
+    byId("stats-content").hidden = !available;
+    if (!available) return;
+
+    const view = displayedView = settings(now);
+    for (const button of document.querySelectorAll("[data-stats-mode]")) {
+      const selected = button.dataset.statsMode === view.requested;
+      button.setAttribute("aria-pressed", String(selected));
+      if (button.dataset.statsMode === "forecast") button.disabled = !view.today && !selected;
+    }
+    const modeNote = view.mode === "forecast"
+      ? "Hôm nay khoảng " + number.format(view.factor) + "× mức tham chiếu. Dự báo các khung còn lại."
+      : view.mode === "usual" ? "Trung vị có trọng số của những ngày có mẫu."
+        : "P75 là mức chờ phía cao trong mẫu.";
+    const fallback = view.requested === "forecast" && !view.today;
+    const note = byId("stats-mode-note");
+    note.dataset.fallback = String(fallback);
+    note.textContent = view.today ? modeNote : (fallback ? "Đang hiển thị P75. " : modeNote + " ") + forecastAvailability(now);
+    const trip = context();
+    renderTables(trip, view);
     renderQuick(trip, view);
   }
 
@@ -420,8 +443,8 @@ const WaitStats = (() => {
     if (!initialized) {
       initialized = true;
       byId("stats-retry").addEventListener("click", load);
-      byId("stats-all").addEventListener("click", () => { showAll = !showAll; render(); });
-      byId("stats-hourly").addEventListener("toggle", () => { if (byId("stats-hourly").open) render(); });
+      byId("stats-all").addEventListener("click", () => { showAll = !showAll; renderTables(context(), displayedView); });
+      byId("stats-hourly").addEventListener("toggle", () => { if (byId("stats-hourly").open && displayedView) renderTables(context(), displayedView); });
       byId("stats-modes").addEventListener("click", event => {
         const button = event.target.closest("[data-stats-mode]");
         if (button && !button.disabled) {
@@ -430,15 +453,15 @@ const WaitStats = (() => {
         }
       });
     }
+    render();
     load();
   }
 
   function update(clockOnly = false) {
-    if (!initialized || byId("stats-view").hidden || !data) return;
-    const time = Live.jstTime(Date.now()).slice(0, 5);
-    if (clockOnly && lastClock === time) return;
-    lastClock = time;
-    render();
+    if (!initialized || byId("stats-view").hidden) return;
+    const now = Date.now();
+    if (clockOnly && lastClock === Math.floor(now / 60000)) return;
+    render(now);
   }
 
   return { open, update };

@@ -243,8 +243,7 @@
         <section id="stats-view" class="panel stats-panel" aria-labelledby="stats-title" hidden>
           <header>
             <h2 id="stats-title">Thống kê giờ chờ</h2>
-            <p class="stats-holiday">25/12 là Giáng sinh, thứ Sáu và có thể đông hơn ngày thường. Số liệu thu thập <span id="stats-date-range">trong tháng 12</span> chỉ dùng để so sánh khung giờ. Ngày đi, hãy ưu tiên giờ chờ trực tiếp ở tab Lịch trình.</p>
-            <p class="data-source">Số liệu lịch sử theo khung giờ. Giờ chờ trực tiếp nằm ở mục Giờ chờ trong công viên.</p>
+            <p class="stats-holiday">Giáng sinh 25/12 có thể đông hơn ngày thường. Khi đi, ưu tiên giờ chờ trực tiếp trong công viên.</p>
           </header>
           <div class="stats-status">
             <p id="stats-status" class="data-source" role="status"></p>
@@ -258,7 +257,7 @@
             </div>
             <p id="stats-mode-note" class="data-source"></p>
             <section class="stats-quick" aria-labelledby="stats-quick-title">
-              <h3 id="stats-quick-title">Đọc nhanh 10 giây</h3>
+              <h3 id="stats-quick-title">Đọc nhanh</h3>
               <div id="stats-quick"></div>
             </section>
             <section class="stats-heatmap" aria-labelledby="stats-heatmap-title">
@@ -266,13 +265,17 @@
                 <h3 id="stats-heatmap-title">Giờ chờ theo khung</h3>
                 <button type="button" class="chip" id="stats-all" aria-pressed="false">Xem tất cả trò</button>
               </div>
-              <p class="data-source stats-legend">🎫 Khung vé của nhà mình · ★ Giờ chờ thấp hơn thường lệ · — Chưa có mẫu</p>
+              <p class="stats-clock"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Giờ Nhật <time id="stats-clock"></time></p>
+              <div id="stats-legend" class="stats-legend">
+                <p><strong>Số đậm</strong> là phút chờ hàng thường. <strong>Express ~</strong> là ước tính.</p>
+                <p>🎫 Khung vé nhà mình · ★ Ít đông hơn thường lệ · — Chưa có số</p>
+              </div>
               <p id="stats-empty" class="data-source" hidden></p>
-              <table id="stats-table" aria-labelledby="stats-heatmap-title"></table>
+              <table id="stats-table" aria-labelledby="stats-heatmap-title" aria-describedby="stats-legend"></table>
               <details id="stats-hourly">
                 <summary>Xem bảng chi tiết từng tiếng (08:00–21:00)</summary>
                 <div class="stats-hour-scroll" tabindex="0" role="region" aria-label="Bảng theo từng tiếng, cuộn ngang">
-                  <table id="stats-hour-table" aria-label="Giờ chờ theo từng tiếng"></table>
+                  <table id="stats-hour-table" aria-label="Giờ chờ theo từng tiếng" aria-describedby="stats-legend"></table>
                 </div>
               </details>
             </section>
@@ -399,7 +402,7 @@
     </div>
 
     <footer class="page-footer">
-        <span id="app-version">v3.9.9</span>
+        <span id="app-version">v3.9.10</span>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>
