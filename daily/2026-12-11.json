@@ -10,6 +10,12 @@
       45
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      45
+     ],
+     "down": false
     }
    }
   },
@@ -18,6 +24,12 @@
    "key": null,
    "hours": {
     "12": {
+     "samples": [
+      65
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       65
      ],
@@ -34,6 +46,12 @@
       25
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      25
+     ],
+     "down": false
     }
    }
   },
@@ -42,6 +60,12 @@
    "key": "sing",
    "hours": {
     "12": {
+     "samples": [
+      30
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       30
      ],
@@ -58,6 +82,12 @@
       130
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      130
+     ],
+     "down": false
     }
    }
   },
@@ -66,6 +96,12 @@
    "key": "george",
    "hours": {
     "12": {
+     "samples": [
+      30
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       30
      ],
@@ -82,6 +118,12 @@
       50
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      50
+     ],
+     "down": false
     }
    }
   },
@@ -90,6 +132,12 @@
    "key": null,
    "hours": {
     "12": {
+     "samples": [
+      65
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       65
      ],
@@ -106,6 +154,12 @@
       75
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      75
+     ],
+     "down": false
     }
    }
   },
@@ -118,6 +172,12 @@
       30
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -126,6 +186,12 @@
    "key": null,
    "hours": {
     "12": {
+     "samples": [
+      15
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       15
      ],
@@ -142,6 +208,12 @@
       15
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      15
+     ],
+     "down": false
     }
    }
   },
@@ -150,6 +222,12 @@
    "key": "ollivanders",
    "hours": {
     "12": {
+     "samples": [
+      15
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       15
      ],
@@ -166,6 +244,12 @@
       55
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      55
+     ],
+     "down": false
     }
    }
   },
@@ -174,6 +258,12 @@
    "key": "dinosaur",
    "hours": {
     "12": {
+     "samples": [
+      70
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       70
      ],
@@ -190,6 +280,12 @@
       45
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      45
+     ],
+     "down": false
     }
    }
   },
@@ -198,6 +294,12 @@
    "key": "snoopy",
    "hours": {
     "12": {
+     "samples": [
+      75
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       75
      ],
@@ -214,6 +316,12 @@
       45
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -222,6 +330,12 @@
    "key": null,
    "hours": {
     "12": {
+     "samples": [
+      45
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       45
      ],
@@ -238,6 +352,12 @@
       135
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      135
+     ],
+     "down": false
     }
    }
   },
@@ -246,6 +366,12 @@
    "key": "mine",
    "hours": {
     "12": {
+     "samples": [
+      170
+     ],
+     "down": false
+    },
+    "13": {
      "samples": [
       170
      ],
@@ -262,6 +388,12 @@
       20
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
@@ -272,6 +404,12 @@
     "12": {
      "samples": [
       35
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
+      90
      ],
      "down": false
     }
