@@ -173,11 +173,11 @@ const Live = (() => {
     return badge(show && data.status === "OPERATING" ? "Có diễn" : data.label, "", "");
   }
 
-  function summary() {
+  function summary({ label = false } = {}) {
     if (cache.fetchedAt) {
       const date = jstDate(cache.fetchedAt);
       const day = date === TRIP_DATE ? "" : " " + date.slice(8) + "/" + date.slice(5, 7);
-      if (isFresh()) return "Cập nhật lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
+      if (isFresh()) return (label ? "Giờ chờ trực tiếp lúc " : "Cập nhật lúc ") + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
       const saved = "Giờ chờ đã lưu lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
       return failure ? failure + " · " + saved : saved;
     }

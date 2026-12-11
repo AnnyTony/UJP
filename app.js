@@ -96,6 +96,7 @@ let userDot = null;
 let accuracyCircle = null;
 let offlineMapLoaded = false;
 let offlineMapError = false;
+let mapLibraryError = false;
 const pins = new Map();
 let mapFilter = "itinerary";
 let amenityLayer = null;
@@ -441,7 +442,7 @@ function routeVisits() {
     ordered.splice(index < 0 ? ordered.length : index, 0, entry);
   }
   const minute = progressMinute(schedule);
-  return ordered.map((visit, index) => ({ ...visit, number: index + 1, missed: missedReason(visit, minute) }));
+  return ordered.map((visit, index) => ({ ...visit, number: index + 1, missed: displayedMissedReason(visit, minute) }));
 }
 
 function renderTimes() {
@@ -537,6 +538,15 @@ function progressMinute(schedule = state.adjustment ?? baselineSchedule()) {
   const clock = state.simulatedTime || Live.jstDate() === TRIP_DATE ? clockMinute() : 0;
   const recorded = Object.values(state.finished).map(item => Schedule.minutes(item.time)).filter(Number.isFinite);
   return Math.max(schedule.start, clock, ...recorded);
+}
+
+function displayedMissedReason(visit, minute) {
+  // Khi đang thử lịch trước ngày đi, đối chiếu suất diễn với đồng hồ đang hiển thị.
+  // Chỉ đổi trạng thái trên màn hình, giữ mốc đã ghi và giờ vé của lịch 25/12.
+  const rehearsal = !state.simulatedTime && Live.jstDate() < TRIP_DATE
+    && (state.done.length > 0 || useCurrentQuickTime);
+  if (rehearsal && (visit.event || visit.showExtra)) minute = Math.max(minute, clockMinute());
+  return missedReason(visit, minute);
 }
 
 function missedReason(visit, minute) {
@@ -996,7 +1006,7 @@ function renderDetailActivity() {
 }
 
 function renderLive() {
-  setText("live-summary", Live.summary());
+  setText("live-summary", Live.summary({ label: true }));
   setText("alternatives-source", Live.summary() + " · Giờ chờ của hàng thường");
   optionalText("crowd-estimate", crowdEstimate()?.text ?? "");
   renderWaitChart();
@@ -1315,7 +1325,7 @@ function stopTip(visit) {
 }
 
 function showTip(visit, time, label) {
-  if (!visit || isDone(visit) || isSkipped(visit)) return "";
+  if (!visit || !isPending(visit)) return "";
   const hold = Schedule.minutes(time) - 15;
   const arrival = visit.forecast?.earliest ?? visit.forecast?.arrival;
   if (visit.forecast?.reason === "late" || arrival > hold) {
@@ -1340,7 +1350,8 @@ function christmasBackup(row) {
 
 function ollivandersAction(result) {
   if (state.skipOllivanders) return "Hoàn tác bỏ Ollivanders";
-  if (result.rows.some(row => row.key === "9" && row.reason === "late")
+  const parade = visits.find(visit => visit.event === "parade");
+  if (parade && isPending(parade) && result.rows.some(row => row.key === parade.key && row.reason === "late")
       && result.rows.some(row => row.key === "5" && !row.excluded)) {
     return "Bỏ Ollivanders (−" + OLLIVANDERS_MINUTES + " phút)";
   }
@@ -1354,8 +1365,10 @@ function renderAdjustment() {
     : "Giờ dự kiến");
   setText("replan-summary", "Giờ sau đây là ước tính · Đi bộ " + result.walk + " phút"
     + (result.rest ? " · Nghỉ thêm " + result.rest + " phút" : ""));
-  const parade = result.rows.find(row => row.key === "9" && row.reason === "late");
-  const christmas = result.rows.find(row => row.key === CHRISTMAS_VISIT.key && row.reason === "late");
+  const lateEvent = key => visits.some(visit => visit.key === key && isPending(visit))
+    ? result.rows.find(row => row.key === key && row.reason === "late") : null;
+  const parade = lateEvent("9");
+  const christmas = lateEvent(CHRISTMAS_VISIT.key);
   const backup = christmasBackup(christmas);
   const other = visits.find(visit => isPending(visit) && visit.forecast?.reason === "late" && visit.timedEnd);
   const paradeOnTime = result.rows.find(row => row.key === "9" && !row.excluded && !row.late);
@@ -1505,11 +1518,17 @@ function renderRoute() {
       + { done: "Đã xong", next: "Điểm tiếp theo", pending: "Sắp tới", passed: "Đã qua", skipped: "Bỏ qua" }[status]);
     rowBody.append(dot, card(visit, false));
     item.append(rowBody);
+    const actions = element("div", "timeline-item-actions");
     if (harryAction && visit.key === "5" && !isDone(visit) && !isSkipped(visit)) {
-      item.append(routeAction(harryAction, toggleOllivanders));
+      actions.append(routeAction(harryAction, toggleOllivanders));
     }
-    if (gapContext(visit)) item.append(routeAction("Lấp khoảng trống", () => openGap(visit.key)));
-    if (visit.extra && !(visit.wishlist && isDone(visit))) item.append(routeAction("× Gỡ khỏi lịch", () => removeInserted(visit.key)));
+    if (gapContext(visit)) {
+      const gap = routeAction("Lấp khoảng trống", () => openGap(visit.key));
+      gap.classList.add("gap-button");
+      actions.append(gap);
+    }
+    if (visit.extra && !(visit.wishlist && isDone(visit))) actions.append(routeAction("× Gỡ khỏi lịch", () => removeInserted(visit.key)));
+    if (actions.childElementCount) item.append(actions);
     return item;
   }));
   if (!$("search-results").hidden) renderSearch();
@@ -2131,9 +2150,7 @@ function showView(view, fromTab = false) {
     $("tab-" + name).setAttribute("aria-pressed", view === name);
   }
   if (view === "map") {
-    const version = ++mapDrawVersion;
-    mapDrawn = false;
-    $("map").dataset.ready = "false";
+    const version = markMapLoading();
     setLiveBaseVisible(false);
     requestAnimationFrame(() => {
       if (currentView === "map" && version === mapDrawVersion) refreshMapSize(true, !guidance);
@@ -2329,7 +2346,7 @@ function tick() {
     applyAdjustment(calculate(minute, 0, latest?.key, false, { order: visits.map(visit => visit.key), keepOrder: true }));
     return;
   }
-  if (visits.some(visit => missedReason(visit, minute) !== visit.missed)) {
+  if (visits.some(visit => displayedMissedReason(visit, minute) !== visit.missed)) {
     renderRoute();
     return;
   }
@@ -2388,7 +2405,8 @@ async function initializeMap() {
     refreshMapSize();
   } catch (error) {
     console.warn("Lỗi mở bản đồ", error);
-    setText("map-loading", "Chưa tải được bản đồ tương tác. Mở Lịch trình để xem các điểm dừng.");
+    mapLibraryError = true;
+    updateTileNotice();
   }
 }
 
@@ -2439,6 +2457,7 @@ function mountMap() {
   routeCasing = L.polyline([], { color: "#fff", weight: 8, opacity: .96, interactive: false }).addTo(map);
   route = L.polyline([], { color: "#771b34", weight: 4.5, opacity: .98, dashArray: "8 7", interactive: false }).addTo(map);
   map.on("dragstart", () => { userHasPanned = true; });
+  map.on("zoomend zoomlevelschange", updateZoomHint);
   map.on("zoomend", refreshMap);
   for (const event of ["dblclick", "gesturestart"]) {
     $("map").addEventListener(event, () => { userHasPanned = true; }, { passive: true });
@@ -2454,7 +2473,23 @@ function mountMap() {
   refreshMap();
   requestAnimationFrame(() => refreshMapSize(true, !guidance));
   updateTileNotice();
+  updateZoomHint();
   updateUserLocation();
+}
+
+function updateZoomHint() {
+  const zoomOut = $("map").querySelector(".leaflet-control-zoom-out");
+  if (!zoomOut) return;
+  const label = map.getZoom() <= map.getMinZoom() ? "Đã ở mức rộng nhất" : "Thu nhỏ";
+  zoomOut.title = label;
+  zoomOut.setAttribute("aria-label", label);
+}
+
+function markMapLoading() {
+  mapDrawn = false;
+  $("map").dataset.ready = "false";
+  updateTileNotice();
+  return ++mapDrawVersion;
 }
 
 function tileKey({ x, y, z }) {
@@ -2656,10 +2691,9 @@ function boundOfflineMap() {
 
 function updateTileNotice() {
   optionalText("map-background-status", offlineMapLoaded && !liveBaseVisible ? "Đang dùng nền USJ đã lưu" : "");
-  if (map) {
-    $("map-loading").hidden = mapDrawn;
-    if (!liveBaseVisible && offlineMapError) setText("map-loading", "Chưa tải được nền bản đồ. Các ghim vẫn có thể mở.");
-  }
+  $("map-loading").hidden = mapDrawn;
+  if (!mapDrawn) setText("map-loading", mapLibraryError ? "Chưa tải được bản đồ. Bạn vẫn có thể mở Lịch trình."
+    : offlineMapError && !liveBaseVisible ? "Chưa tải được nền bản đồ. Các ghim vẫn có thể mở." : "Đang tải bản đồ…");
 }
 
 async function copyStops() {
@@ -3467,10 +3501,7 @@ function resetDay() {
   gpsError = "";
   guidance = null;
   userHasPanned = false;
-  mapDrawVersion++;
-  mapDrawn = false;
-  $("map").dataset.ready = "false";
-  updateTileNotice();
+  markMapLoading();
   useCurrentQuickTime = false;
   hasAutoScrolledTimeline = false;
   baselineDraft = null;
@@ -3634,7 +3665,7 @@ function bindEvents() {
   });
   $("quick-clock-toggle").addEventListener("click", () => {
     useCurrentQuickTime = !useCurrentQuickTime;
-    updateQuickTimes();
+    tick();
   });
   $("detail-quick-arrive").addEventListener("click", event => {
     if (detail && recordArrival(detail, event.currentTarget.dataset.time)) $("detail-quick-complete").focus({ preventScroll: true });
