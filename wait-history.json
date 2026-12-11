@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-11T23:27:18.777Z",
+ "updatedAt": "2026-12-11T23:42:19.600Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-12"
@@ -33,8 +33,8 @@
    "p75": 25
   },
   "08": {
-   "wMedian": 35,
-   "p75": 35
+   "wMedian": 50,
+   "p75": 50
   }
  },
  "rides": {
@@ -46,8 +46,8 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 13,
-     "p75": 13,
+     "wMedian": 20,
+     "p75": 20,
      "golden": true
     },
     "midday": {
@@ -99,12 +99,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 13,
-     "p75": 13,
-     "min": 12.5,
-     "max": 12.5,
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
      "days": 1,
-     "relRatio": 0.29,
+     "relRatio": 0.44,
      "downRate": 0
     }
    }
@@ -208,11 +208,11 @@
    "name": "Jurassic Park - The Ride",
    "dayMedian": 25,
    "bestHour": "18",
-   "worstHour": "08",
+   "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 35,
-     "p75": 35,
+     "wMedian": 30,
+     "p75": 30,
      "golden": false
     },
     "midday": {
@@ -287,12 +287,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 35,
-     "p75": 35,
-     "min": 35,
-     "max": 35,
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
      "days": 1,
-     "relRatio": 1.4,
+     "relRatio": 1.2,
      "downRate": 0
     }
    }
@@ -372,13 +372,13 @@
    "key": "mario",
    "name": "Mario Kart: Koopa's Challenge™",
    "dayMedian": 130,
-   "bestHour": "08",
+   "bestHour": "17",
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 60,
-     "p75": 60,
-     "golden": true
+     "wMedian": 100,
+     "p75": 100,
+     "golden": false
     },
     "midday": {
      "wMedian": 130,
@@ -443,12 +443,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 60,
-     "p75": 60,
-     "min": 60,
-     "max": 60,
+     "wMedian": 100,
+     "p75": 100,
+     "min": 100,
+     "max": 100,
      "days": 1,
-     "relRatio": 0.46,
+     "relRatio": 0.77,
      "downRate": 0
     }
    }
@@ -528,13 +528,13 @@
    "key": "dream",
    "name": "Hollywood Dream - The Ride",
    "dayMedian": 60,
-   "bestHour": "08",
+   "bestHour": "12",
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 35,
-     "p75": 35,
-     "golden": true
+     "wMedian": 50,
+     "p75": 50,
+     "golden": false
     },
     "midday": {
      "wMedian": 50,
@@ -599,12 +599,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 35,
-     "p75": 35,
-     "min": 35,
-     "max": 35,
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
      "days": 1,
-     "relRatio": 0.58,
+     "relRatio": 0.83,
      "downRate": 0
     }
    }
@@ -612,14 +612,14 @@
   "644bb2aa-6882-488b-b8c7-d758be2dde45": {
    "key": null,
    "name": "Hollywood Dream - The Ride: Backdrop",
-   "dayMedian": 73,
-   "bestHour": "08",
+   "dayMedian": 75,
+   "bestHour": "12",
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 50,
-     "p75": 50,
-     "golden": true
+     "wMedian": 70,
+     "p75": 70,
+     "golden": false
     },
     "midday": {
      "wMedian": 65,
@@ -644,7 +644,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.9,
+     "relRatio": 0.87,
      "downRate": 0
     },
     "13": {
@@ -653,7 +653,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.9,
+     "relRatio": 0.87,
      "downRate": 0
     },
     "15": {
@@ -662,7 +662,7 @@
      "min": 80,
      "max": 80,
      "days": 1,
-     "relRatio": 1.1,
+     "relRatio": 1.07,
      "downRate": 0
     },
     "16": {
@@ -671,7 +671,7 @@
      "min": 90,
      "max": 90,
      "days": 1,
-     "relRatio": 1.24,
+     "relRatio": 1.2,
      "downRate": 0
     },
     "17": {
@@ -680,16 +680,16 @@
      "min": 105,
      "max": 105,
      "days": 1,
-     "relRatio": 1.45,
+     "relRatio": 1.4,
      "downRate": 0
     },
     "08": {
-     "wMedian": 50,
-     "p75": 50,
-     "min": 50,
-     "max": 50,
+     "wMedian": 70,
+     "p75": 70,
+     "min": 70,
+     "max": 70,
      "days": 1,
-     "relRatio": 0.69,
+     "relRatio": 0.93,
      "downRate": 0
     }
    }
@@ -702,8 +702,8 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 18,
-     "p75": 18,
+     "wMedian": 20,
+     "p75": 20,
      "golden": true
     },
     "midday": {
@@ -769,12 +769,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 18,
-     "p75": 18,
-     "min": 17.5,
-     "max": 17.5,
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
      "days": 1,
-     "relRatio": 0.25,
+     "relRatio": 0.28,
      "downRate": 0
     }
    }
@@ -881,8 +881,8 @@
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 25,
-     "p75": 25,
+     "wMedian": 20,
+     "p75": 20,
      "golden": false
     },
     "midday": {
@@ -957,12 +957,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 25,
-     "p75": 25,
-     "min": 25,
-     "max": 25,
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 0.8,
      "downRate": 0
     }
    }
@@ -1431,8 +1431,8 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 13,
-     "p75": 13,
+     "wMedian": 15,
+     "p75": 15,
      "golden": true
     },
     "midday": {
@@ -1507,12 +1507,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 13,
-     "p75": 13,
-     "min": 12.5,
-     "max": 12.5,
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
      "days": 1,
-     "relRatio": 0.17,
+     "relRatio": 0.2,
      "downRate": 0
     }
    }
@@ -1699,8 +1699,8 @@
    "worstHour": "13",
    "blocks": {
     "morning": {
-     "wMedian": 23,
-     "p75": 23,
+     "wMedian": 40,
+     "p75": 40,
      "golden": true
     },
     "midday": {
@@ -1766,12 +1766,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 23,
-     "p75": 23,
-     "min": 22.5,
-     "max": 22.5,
+     "wMedian": 40,
+     "p75": 40,
+     "min": 40,
+     "max": 40,
      "days": 1,
-     "relRatio": 0.21,
+     "relRatio": 0.36,
      "downRate": 0
     }
    }
@@ -1784,8 +1784,8 @@
    "worstHour": "08",
    "blocks": {
     "morning": {
-     "wMedian": 170,
-     "p75": 170,
+     "wMedian": 280,
+     "p75": 280,
      "golden": false
     },
     "midday": {
@@ -1851,12 +1851,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 170,
-     "p75": 170,
-     "min": 170,
-     "max": 170,
+     "wMedian": 280,
+     "p75": 280,
+     "min": 280,
+     "max": 280,
      "days": 1,
-     "relRatio": 1.03,
+     "relRatio": 1.7,
      "downRate": 0
     }
    }
