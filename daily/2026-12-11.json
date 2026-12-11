@@ -16,12 +16,18 @@
       45
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
   "1a01f6d5-7149-41a6-a4d8-ba0a37a8a22e": {
    "name": "Snoopy's Flying Ace Adventure",
-   "key": null,
+   "key": "snoopyAce",
    "hours": {
     "12": {
      "samples": [
@@ -32,6 +38,12 @@
     "13": {
      "samples": [
       65
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      70
      ],
      "down": false
     }
@@ -52,6 +64,12 @@
       25
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      35
+     ],
+     "down": false
     }
    }
   },
@@ -68,6 +86,12 @@
     "13": {
      "samples": [
       30
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      35
      ],
      "down": false
     }
@@ -88,6 +112,12 @@
       130
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      180
+     ],
+     "down": false
     }
    }
   },
@@ -104,6 +134,12 @@
     "13": {
      "samples": [
       30
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      50
      ],
      "down": false
     }
@@ -124,6 +160,12 @@
       50
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      70
+     ],
+     "down": false
     }
    }
   },
@@ -140,6 +182,12 @@
     "13": {
      "samples": [
       65
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      75
      ],
      "down": false
     }
@@ -160,6 +208,12 @@
       75
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -174,6 +228,12 @@
      "down": false
     },
     "13": {
+     "samples": [
+      40
+     ],
+     "down": false
+    },
+    "15": {
      "samples": [
       40
      ],
@@ -196,6 +256,12 @@
       15
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      35
+     ],
+     "down": false
     }
    }
   },
@@ -212,6 +278,12 @@
     "13": {
      "samples": [
       15
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      20
      ],
      "down": false
     }
@@ -232,12 +304,18 @@
       15
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
   "9d976da6-2881-401b-b660-c691698cf912": {
    "name": "Freeze Ray Sliders",
-   "key": null,
+   "key": "freezeRay",
    "hours": {
     "12": {
      "samples": [
@@ -246,6 +324,12 @@
      "down": false
     },
     "13": {
+     "samples": [
+      55
+     ],
+     "down": false
+    },
+    "15": {
      "samples": [
       55
      ],
@@ -268,6 +352,12 @@
       70
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -284,6 +374,12 @@
     "13": {
      "samples": [
       45
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      55
      ],
      "down": false
     }
@@ -304,6 +400,12 @@
       75
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      85
+     ],
+     "down": false
     }
    }
   },
@@ -320,6 +422,12 @@
     "13": {
      "samples": [
       40
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      55
      ],
      "down": false
     }
@@ -340,6 +448,12 @@
       45
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      35
+     ],
+     "down": false
     }
    }
   },
@@ -356,6 +470,12 @@
     "13": {
      "samples": [
       135
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      100
      ],
      "down": false
     }
@@ -376,6 +496,12 @@
       170
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      160
+     ],
+     "down": false
     }
    }
   },
@@ -394,6 +520,12 @@
       20
      ],
      "down": false
+    },
+    "15": {
+     "samples": [
+      15
+     ],
+     "down": false
     }
    }
   },
@@ -410,6 +542,24 @@
     "13": {
      "samples": [
       90
+     ],
+     "down": false
+    },
+    "15": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "de53a85f-a692-4422-97fb-39fe130d406a": {
+   "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
+   "key": null,
+   "hours": {
+    "15": {
+     "samples": [
+      20
      ],
      "down": false
     }
