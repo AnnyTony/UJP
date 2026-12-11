@@ -123,9 +123,27 @@ const Live = (() => {
 
   function wait(activity) {
     const item = entity(activity);
-    const time = item?.queue?.STANDBY?.waitTime;
-    const minutes = !activity.noQueue && item?.status === "OPERATING" && Number.isFinite(time) && time >= 0 ? time : null;
+    const minutes = activity.noQueue ? null : standby(item);
     return { minutes, status: item?.status, label: statusLabels[item?.status] ?? "Chưa có dữ liệu" };
+  }
+
+  function standby(item) {
+    const time = item?.queue?.STANDBY?.waitTime;
+    return item?.status === "OPERATING" && Number.isFinite(time) && time >= 0 ? time : null;
+  }
+
+  function rankableWaits() {
+    const catalog = new Map();
+    for (const [key, activity] of Object.entries(ATTRACTIONS)) {
+      const match = entity(activity);
+      if (match?.id) catalog.set(match.id, key);
+    }
+    return Array.from(byId.values()).flatMap(item => {
+      const minutes = standby(item);
+      const key = catalog.get(item.id);
+      if (minutes === null || typeof item.name !== "string" || !item.name.trim()) return [];
+      return [{ id: item.id, key, name: item.name, type: item.entityType, minutes, old: !isFresh() }];
+    });
   }
 
   function describe(activity, now = Date.now(), show = false) {
@@ -273,6 +291,6 @@ const Live = (() => {
     poll();
   }
 
-  return { start, wait, describe, performances, showtimes, opening, closing, parkIsOpen, jstTime, jstDate, isFresh, summary,
+  return { start, wait, rankableWaits, describe, performances, showtimes, opening, closing, parkIsOpen, jstTime, jstDate, isFresh, summary,
     fetchedAt: () => cache.fetchedAt ?? 0, offline: () => failure === "Mất kết nối mạng" };
 })();

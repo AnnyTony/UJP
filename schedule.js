@@ -122,13 +122,17 @@ const Schedule = (() => {
         row.meetBy = info.meetBy;
         row.late = inProgress ? 0 : Math.max(0, arrival - info.deadline);
         if (row.late) {
-          rows.push({ ...row, excluded: true, reason: "late" });
+          row.reason = "late";
           breaches++;
           totalLate += row.late;
-          if (Number.isFinite(visit.eventStart) && !visit.extra) now = Math.max(now, info.open + info.dwell);
-          continue;
+          if (visit.event !== "parade" || arrival >= info.open + info.dwell) {
+            rows.push({ ...row, excluded: true });
+            if (Number.isFinite(visit.eventStart) && !visit.extra) now = Math.max(now, info.open + info.dwell);
+            continue;
+          }
         }
         start = Math.max(start, info.open);
+        if (visit.event === "parade") row.dwell = Math.max(0, info.open + info.dwell - start);
       }
 
       row.trim = Math.min(cuts.get(row.key) ?? 0, Math.max(0, row.dwell - minDwell));

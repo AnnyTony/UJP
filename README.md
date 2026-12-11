@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.9.4 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.9.5 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,7 +10,7 @@ PWA tiếng Việt v3.9.4 cho 2 người lớn và 1 trẻ em tại Universal St
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.9.4** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.9.5** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B đi Hollywood xem show trong nhà trước Minion, sau đó ghé JAWS nếu mở và xem show Giáng sinh. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
 4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. **Đã qua** có bộ đếm riêng. Nếu giờ xong vượt qua khung Express, app nêu rõ vé nào đã hết hạn và cho giữ vé còn hạn. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
@@ -36,7 +36,7 @@ PWA tiếng Việt v3.9.4 cho 2 người lớn và 1 trẻ em tại Universal St
 
 Mở tab **Thống kê** khi có mạng để lưu mẫu gần nhất cho lần xem ngoại tuyến. Mặc định bảng hiện các trò Express và trò muốn chơi trong tuyến. Dùng **Xem tất cả trò** để mở rộng danh sách. Sau ít nhất 3 ngày có mẫu, thẻ **Đọc nhanh 10 giây** bắt đầu so sánh khung giờ và gợi ý những trò vừa khoảng trống trong lịch.
 
-**Kịch bản lễ** dùng P75, **Phổ biến** dùng trung vị có trọng số. **Dự báo hôm nay** ước tính số phút còn lại trong giờ công viên từ mức chờ trực tiếp của các trò mẫu. Số lớn trong bảng là hàng thường. Dòng 🎫 bên dưới là số phút ước tính cho Express tại khung vé. Ngày 25/12, ưu tiên giờ chờ trực tiếp khi quyết định đi trò nào. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
+**Kịch bản lễ** dùng P75, **Phổ biến** dùng trung vị có trọng số. **Dự báo hôm nay** dùng giờ chờ trực tiếp khi khung giờ hiện tại có mẫu tham chiếu. Bảng ghi rõ số phút hàng thường và Express ước tính. Biểu tượng 🎫 đánh dấu khung vé của lịch nhà mình. Ngày 25/12, ưu tiên giờ chờ trực tiếp khi quyết định đi trò nào. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
 
 ## Hiệu chỉnh tọa độ
 
