@@ -8,6 +8,7 @@
 .stats-holiday { margin-top: 8px; padding: 6px 8px; border-inline-start: 3px solid #c69241; background: #fff3db; color: #5c391a; font-size: .8rem; }
 .stats-status { margin-block: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .stats-status .data-source, #stats-mode-note { color: #495a6b; font-size: .8rem; }
+#stats-today-samples { margin: -3px 0 8px; color: #495a6b; font-size: .8rem; }
 .stats-status .button { flex: none; }
 #stats-status[data-cached="true"] { color: #703917; background: #fff0d7; border: 1px solid #ebca9a; border-radius: 8px; padding: 5px 8px; font-weight: 720; }
 .stats-modes { display: grid; grid-template-columns: 1fr .8fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: #e8eef3; }

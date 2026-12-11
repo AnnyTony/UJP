@@ -3,6 +3,7 @@
 const WaitStats = (() => {
   const URL = "https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json";
   const CACHE = "ujp_wait_history_v2";
+  const REFRESH_INTERVAL = 15 * 60000;
   const MINIMUM_DAYS = 3;
   const HOURS = Array.from({ length: 14 }, (_, index) => index + 8);
   const EXPRESS_ACTIVITIES = new Set(Object.values(Schedule.EXPRESS_RIDES).flat());
@@ -33,6 +34,7 @@ const WaitStats = (() => {
   let loading = false;
   let initialized = false;
   let lastClock;
+  let lastRequest = 0;
 
   function node(tag, text) {
     const item = document.createElement(tag);
@@ -96,7 +98,8 @@ const WaitStats = (() => {
   async function load() {
     if (loading) return;
     loading = true;
-    setStatus("Đang tải thống kê…");
+    lastRequest = Date.now();
+    if (!data) setStatus("Đang tải thống kê…");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
     try {
@@ -417,6 +420,9 @@ const WaitStats = (() => {
 
     const available = Boolean(data?.days);
     byId("stats-content").hidden = !available;
+    const todayNote = byId("stats-today-samples");
+    todayNote.hidden = !available || date <= data.dateRange[1];
+    if (!todayNote.hidden) todayNote.textContent = "Chưa có mẫu ngày " + dateFull(date) + ". Bảng đang dùng các ngày đã lấy mẫu.";
     if (!available) return;
 
     const view = displayedView = settings(now);
@@ -462,6 +468,8 @@ const WaitStats = (() => {
     const now = Date.now();
     if (clockOnly && lastClock === Math.floor(now / 60000)) return;
     render(now);
+    if (!document.hidden && navigator.onLine && (now - lastRequest >= REFRESH_INTERVAL
+      || Live.jstDate(now) !== Live.jstDate(lastRequest))) load();
   }
 
   return { open, update };

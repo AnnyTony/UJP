@@ -27,6 +27,8 @@ const PIN_EXTRAS = new Set(["hippogriff", "minionsWinter", "parade", "christmas"
 const ACTIVITY_KINDS = { ride: "Trò chơi", show: "Show diễn", meet: "Gặp gỡ", walk: "Tham quan" };
 const SHOW_KEYS = new Set([...Object.keys(OUTDOOR_SHOWS), ...INDOOR_SHOWS, "waterworld", "parade", "christmas", "cinema"]);
 const MEET_KEYS = new Set(["dinosaurMeet", "minionsWinter", ...Object.keys(ATTRACTIONS).filter(key => ATTRACTIONS[key].kind === "meet")]);
+// Thời lượng công bố trên trang trò chơi USJ cho những suất API chỉ có giờ bắt đầu.
+const INDOOR_SHOW_MINUTES = { sing: 20, george: 20, monsters: 30 };
 const OUTSIDE_RIDES = new Set(["dream", "dinosaur"]);
 const EXPRESS_KEYS = new Set(Object.values(Schedule.EXPRESS_RIDES).flat());
 const WAIT_CHART_MAX = 10;
@@ -771,7 +773,8 @@ function renderWaitChart() {
     header.append(meta);
     button.append(header);
     if (minutes.childElementCount) button.append(minutes);
-    if (!row.external && (SHOW_KEYS.has(row.key) || (row.visit?.timedStart && EXPRESS_KEYS.has(row.key)))) {
+    const shows = SHOW_KEYS.has(row.key) || MEET_KEYS.has(row.key);
+    if (!row.external && (shows || (row.visit?.timedStart && EXPRESS_KEYS.has(row.key)))) {
       const timing = element("span", "wait-row-timing");
       timing.hidden = true;
       const clock = element("time", "");
@@ -783,7 +786,7 @@ function renderWaitChart() {
       const schedule = element("span", "wait-timing-window");
       schedule.append(label, detail);
       timing.append(current, schedule);
-      waitTimingRows.push({ row, timing, clock, clockKind, label, detail });
+      waitTimingRows.push({ row, timing, clock, clockKind, label, detail, shows, status, initialStatus: status.textContent });
       button.append(timing);
     }
     if (!row.external && trackableRide(row.key)) item.append(playedToggle(row.key));
@@ -827,6 +830,24 @@ function waitSlotDetails(slot, now, date) {
   if (now < slot.end) return { label, detail: ticket ? "Trong khung vé" : "Đang diễn", phase: "active" };
   const ended = ticket ? "Đã qua khung vé" : (slot.end > slot.start ? "Đã qua giờ diễn" : "Đã tới giờ diễn");
   return { label, detail: day ? day + " · " + ended : ended, phase: "past" };
+}
+
+function waitShowDetails(row, now) {
+  const duration = showDuration(row.key);
+  const { latest, current, next, remaining } = Live.performanceDay(row.activity, now, duration);
+  if (!latest && !next) return null;
+  const nextTime = next ? "Suất kế " + Live.jstTime(next.start) : "";
+  const status = remaining ? "Còn " + remaining + " suất" : current ? "Suất cuối" : "Hết suất hôm nay";
+  if (current) {
+    const interrupted = ["CLOSED", "DOWN", "REFURBISHMENT"].includes(row.status);
+    const activity = interrupted ? "Theo lịch" : current.estimated ? "Có thể đang diễn" : "Đang diễn";
+    return { status, phase: "active", label: "Suất " + Live.jstTime(current.start),
+      detail: [activity, nextTime].filter(Boolean).join(" · ") };
+  }
+  if (next) return { status, phase: "upcoming", label: nextTime, detail: "Chưa tới giờ" };
+  const hasDuration = latest.end > latest.start || duration > 0;
+  return { status, phase: "past", label: "Suất cuối " + Live.jstTime(latest.start),
+    detail: hasDuration ? "Đã qua giờ diễn" : "Đã qua giờ bắt đầu" };
 }
 
 function agendaSlots(now) {
@@ -889,17 +910,19 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
     if (target.textContent !== text) target.textContent = text;
     item.dataset.phase = phase;
   });
-  for (const { row, timing, clock, clockKind, label, detail } of waitTimingRows) {
-    let slot = row.visit && (row.visit.event || row.visit.showExtra
+  for (const { row, timing, clock, clockKind, label, detail, shows, status, initialStatus } of waitTimingRows) {
+    const slot = row.visit && (row.visit.event || row.visit.showExtra
       || (row.visit.timedStart && EXPRESS_KEYS.has(row.key))) ? visitTimeSlot(row.visit) : null;
-    if (!slot) {
-      const performances = Live.performances(row.activity, date);
-      const performance = performances.find(show => Math.max(show.end || show.start, show.start) > now) ?? performances.at(-1);
-      if (performance) slot = { ...performance, type: "show" };
+    const show = shows && (!slot || (slot.type === "show" && Live.jstDate(slot.start) === date)) ? waitShowDetails(row, now) : null;
+    if (shows) {
+      const interrupted = row.status === "DOWN" || row.status === "REFURBISHMENT";
+      const closed = row.status === "CLOSED" && initialStatus !== "Đã hết suất hôm nay";
+      status.textContent = interrupted ? initialStatus : show?.status ?? (closed ? initialStatus : "Chưa có giờ suất");
+      status.dataset.phase = interrupted ? "" : show?.phase ?? "";
     }
-    timing.hidden = !slot;
-    if (!slot) continue;
-    const display = waitSlotDetails(slot, now, date);
+    const display = show ?? (slot ? waitSlotDetails(slot, now, date) : null);
+    timing.hidden = !display;
+    if (!display) continue;
     timing.dataset.phase = display.phase;
     clock.dateTime = dateTime;
     clock.textContent = time;
@@ -940,7 +963,11 @@ function activityKind(key) {
 }
 
 function describeRide(key) {
-  return Live.describe(ATTRACTIONS[key], Date.now(), SHOW_KEYS.has(key));
+  return Live.describe(ATTRACTIONS[key], Date.now(), SHOW_KEYS.has(key), showDuration(key));
+}
+
+function showDuration(key) {
+  return INDOOR_SHOW_MINUTES[key] ?? OUTDOOR_SHOWS[key]?.dwell ?? 0;
 }
 
 function openRide(key, visit, trigger) {
@@ -2554,6 +2581,15 @@ function tick() {
   setText("jst-clock", jst);
   $("jst-clock").dateTime = now.toISOString();
   setText("bar-clock", "Nhật " + jst.slice(0, 5));
+  const jstDate = Live.jstDate(now);
+  if ($("jst-date").dateTime !== jstDate) {
+    const label = jstDate.split("-").reverse().join("/");
+    for (const id of ["jst-date", "bar-date"]) {
+      const day = $(id);
+      day.dateTime = jstDate;
+      day.textContent = label;
+    }
+  }
   setText("timeline-current", "Hiện tại: " + Schedule.clock(clockMinute()) + " giờ Nhật" + (state.simulatedTime ? " · Giả lập" : ""));
   updateWaitSchedule(now.getTime(), true);
   const clock = clockMinute();
@@ -4099,4 +4135,5 @@ setInterval(tick, 1000);
 initializeMap();
 registerOffline();
 Live.start(onLiveUpdate);
+ParkWeather.start();
 readSharedLink();

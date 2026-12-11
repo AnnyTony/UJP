@@ -1,5 +1,5 @@
 // Tăng phiên bản khi đổi tài nguyên thuộc phần lõi.
-const VERSION = "3.9.11";
+const VERSION = "3.9.12";
 const SCOPE = self.registration.scope;
 const PREFIX = "ujp-usj:" + new URL(SCOPE).pathname + ":";
 const SHELL = PREFIX + "shell-" + VERSION;
@@ -7,7 +7,7 @@ const CDN = PREFIX + "leaflet-" + VERSION;
 const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
 const CDN_URLS = new Set([LEAFLET + "leaflet.js", LEAFLET + "leaflet.css"]);
 const SHELL_URLS = new Set([
-  "index.html", "styles.css", "stats.css", "app.js", "stops.js", "walkways.js", "live.js", "schedule.js", "stats.js", "manifest.json",
+  "index.html", "styles.css", "stats.css", "app.js", "stops.js", "walkways.js", "live.js", "schedule.js", "stats.js", "weather.js", "manifest.json",
   "icons/usj-192.png", "icons/usj-512.png", "map/usj.webp",
   "vendor/leaflet.js", "vendor/leaflet.css", "vendor/images/layers.png",
   "vendor/images/layers-2x.png", "vendor/images/marker-icon.png",

@@ -19,6 +19,7 @@
   <script defer src="./live.js"></script>
   <script defer src="./schedule.js"></script>
   <script defer src="./stats.js"></script>
+  <script defer src="./weather.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -48,9 +49,17 @@
         <svg class="spark spark-one"><use href="#i-spark"></use></svg>
         <svg class="spark spark-two"><use href="#i-spark"></use></svg>
       </div>
-      <div class="japan-clock" role="group" aria-label="Giờ Nhật">
-        <span><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Giờ Nhật</span>
-        <time id="jst-clock">--:--:--</time>
+      <div class="park-conditions">
+        <div class="japan-clock" role="group" aria-label="Ngày giờ Nhật hiện tại">
+          <span class="park-conditions-label"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Giờ Nhật</span>
+          <time id="jst-clock">--:--:--</time>
+          <time id="jst-date"></time>
+        </div>
+        <div class="park-weather" role="group" aria-label="Thời tiết hiện tại tại USJ">
+          <span class="park-conditions-label">Thời tiết USJ</span>
+          <span class="park-weather-value"><span id="weather-icon" aria-hidden="true" hidden></span><strong id="weather-current">Đang tải…</strong></span>
+          <span class="park-weather-meta"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a><span id="weather-age" hidden></span></span>
+        </div>
       </div>
     </div>
   </header>
@@ -249,6 +258,7 @@
             <p id="stats-status" class="data-source" role="status"></p>
             <button type="button" class="button" id="stats-retry" hidden>Tải lại</button>
           </div>
+          <p id="stats-today-samples" class="data-source" hidden></p>
           <div id="stats-content" hidden>
             <div id="stats-modes" class="stats-modes" role="group" aria-label="Cách tính giờ chờ">
               <button type="button" class="chip" data-stats-mode="holiday" aria-pressed="true">Kịch bản lễ (P75)</button>
@@ -402,7 +412,7 @@
     </div>
 
     <footer class="page-footer">
-        <span id="app-version">v3.9.11</span>
+        <span id="app-version">v3.9.12</span>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>
@@ -629,7 +639,7 @@
   <footer class="status-bar" aria-label="Trạng thái chuyến đi">
     <button id="express-chip" type="button" class="express-chip" hidden><span aria-hidden="true">🎫</span> <span id="bar-express-name"></span><span id="bar-express-time"></span></button>
     <div class="status-line">
-      <span id="bar-clock">Giờ Nhật --:--</span>
+      <span class="bar-date-time"><span id="bar-clock">Nhật --:--</span><time id="bar-date"></time></span>
       <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
       <span id="bar-done"></span>
       <span id="bar-gps">GPS: OFF</span>

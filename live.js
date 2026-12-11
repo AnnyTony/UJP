@@ -88,6 +88,16 @@ const Live = (() => {
     return performances(activity, date).map(slot => slot.start);
   }
 
+  function performanceDay(activity, now, duration = 0) {
+    const slots = performances(activity, jstDate(now));
+    const upcoming = slots.filter(slot => slot.start > now);
+    const latest = slots[slots.length - upcoming.length - 1];
+    const estimated = latest && !(latest.end > latest.start);
+    const end = estimated ? latest.start + duration * 60000 : latest?.end;
+    const current = now < end ? { ...latest, end, estimated } : null;
+    return { latest, current, next: upcoming[0], remaining: upcoming.length };
+  }
+
   function parkHours(date) {
     const park = cache.response;
     const hours = park?.operatingHours ?? park?.schedule;
@@ -146,13 +156,13 @@ const Live = (() => {
     });
   }
 
-  function describe(activity, now = Date.now(), show = false) {
+  function describe(activity, now = Date.now(), show = false, duration = 0) {
     const data = wait(activity);
     const old = Boolean(cache.fetchedAt) && !isFresh(now);
     const date = jstDate(now);
-    const slots = performances(activity, date);
-    const next = slots.find(slot => slot.start >= now)?.start;
-    const ended = slots.length && slots.every(slot => (Number.isFinite(slot.end) ? slot.end : slot.start) < now);
+    const day = performanceDay(activity, now, duration);
+    const next = day.latest?.start === now ? now : day.next?.start;
+    const ended = day.latest && !day.current && next == null && day.latest.start < now;
     const badge = (label, short, reason, listLabel = "") => ({ ...data, label, short, reason, listLabel, old, next });
     if (data.status === "DOWN") return badge("Tạm dừng", "Tạm dừng", "Có thể mở lại trong ngày.");
     if (data.status === "REFURBISHMENT") return badge("Đóng để bảo trì", "Bảo trì", "");
@@ -291,6 +301,6 @@ const Live = (() => {
     poll();
   }
 
-  return { start, wait, rankableWaits, describe, performances, showtimes, opening, closing, parkIsOpen, jstTime, jstDate, isFresh, summary,
+  return { start, wait, rankableWaits, describe, performances, performanceDay, showtimes, opening, closing, parkIsOpen, jstTime, jstDate, isFresh, summary,
     fetchedAt: () => cache.fetchedAt ?? 0, offline: () => failure === "Mất kết nối mạng" };
 })();
