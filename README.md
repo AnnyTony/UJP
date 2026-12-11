@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.9.3 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.9.4 cho 2 người lớn và 1 trẻ em tại Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,7 +10,7 @@ PWA tiếng Việt v3.9.3 cho 2 người lớn và 1 trẻ em tại Universal St
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.9.3** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.9.4** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B đi Hollywood xem show trong nhà trước Minion, sau đó ghé JAWS nếu mở và xem show Giáng sinh. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
 4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. **Đã qua** có bộ đếm riêng. Nếu giờ xong vượt qua khung Express, app nêu rõ vé nào đã hết hạn và cho giữ vé còn hạn. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
@@ -25,7 +25,7 @@ PWA tiếng Việt v3.9.3 cho 2 người lớn và 1 trẻ em tại Universal St
 - Giờ dự kiến được tính từ vé, giờ mở cổng, chờ, thời lượng và lối đi bộ. Lịch dự kiến lần đầu được lưu để so giờ và tính lại khi đổi giờ tới cổng hoặc phương án. **Đặt lại ngày mới** xóa lịch dự kiến đã lưu và các điểm chèn thêm.
 - Giờ chờ thay đổi đáng kể có thể cập nhật giờ dự kiến khi giữ được tuyến. Trò tạm dừng hoặc đề xuất đổi tuyến hiện **Áp dụng** và **Giữ nguyên**. Điểm đang tới được ưu tiên giữ ở đầu tuyến.
 - Trong **Lịch trình → Trò muốn chơi**, chọn trò hoặc show để app xếp quanh các mốc vé và giờ diễn. Nếu bỏ chọn trò đã thuộc Wonderland, Harry Potter hoặc Hollywood, app rút ngắn chặng đó. Mục **Chưa xếp vừa** giải thích lý do và được tính lại khi cả nhà xong sớm hoặc bỏ một điểm. Mục **Đã chơi** tổng hợp chặng và trò thêm đã hoàn thành. Link chia sẻ mang theo cả lựa chọn đã lưu.
-- **Lấp khoảng trống** xét cả lượt đi và quay lại. Với show, app dành năm phút tới trước suất và năm phút trước mốc tiếp theo. Suất dẫn từ ngày khác hiện là tham khảo. Chọn **Chèn vào lịch** để lưu một lựa chọn, hoặc **Gỡ khỏi lịch** để bỏ.
+- **Lấp khoảng trống** xét cả lượt đi và quay lại, giữ trọn khung vé và giờ diễn cố định. Hộp gợi ý hiện giờ chèn trước khi lưu. Với trò ngoài tuyến, mở chi tiết và bấm **+ Thêm vào lịch** để tìm khoang sớm nhất đủ chỗ.
 - Bản đồ và lịch dùng chung đồ thị lối đi bộ. Số phút và số mét hiện giữa các điểm dừng và trong bảng dẫn đường. Thời gian đi bộ tăng theo mức đông. Lịch tính riêng thời gian soi túi, thời lượng ở điểm dừng và chờ Express.
 - Lịch giữ thứ tự gốc khi vẫn kịp cùng số mốc cố định. Với diễu hành, giờ giữ chỗ sớm hơn giờ bắt đầu 15 phút. Nếu còn thiếu tối đa 15 phút trước mốc kế tiếp, app có thể rút ngắn lượt Harry Potter, Minion Park hoặc Hollywood trong giới hạn của điểm đó. Thẻ lịch ghi giờ kết thúc ước tính, khung vé và lý do đổi thứ tự.
 - Nếu dự kiến lỡ giờ giữ chỗ và còn lượt Harry Potter, chọn **Bỏ Ollivanders** để tính lại với 30 phút tham quan được cắt bớt. Có thể hoàn tác lựa chọn trong phần **Trò ngoài Express**. Lượt Harry Potter dự trù 65 phút tham quan và ăn trưa, cộng khoảng 15 phút chờ Express theo dữ liệu. Minion Park dự trù 55 phút cho hai trò và phần giới thiệu, cộng chờ Express.
@@ -36,7 +36,7 @@ PWA tiếng Việt v3.9.3 cho 2 người lớn và 1 trẻ em tại Universal St
 
 Mở tab **Thống kê** khi có mạng để lưu mẫu gần nhất cho lần xem ngoại tuyến. Mặc định bảng hiện các trò Express và trò muốn chơi trong tuyến. Dùng **Xem tất cả trò** để mở rộng danh sách. Sau ít nhất 3 ngày có mẫu, thẻ **Đọc nhanh 10 giây** bắt đầu so sánh khung giờ và gợi ý những trò vừa khoảng trống trong lịch.
 
-**Kịch bản lễ** dùng P75, **Phổ biến** dùng trung vị có trọng số. **Dự báo hôm nay** ước tính số phút còn lại trong giờ công viên từ mức chờ trực tiếp của các trò mẫu. Ngày 25/12, ưu tiên giờ chờ trực tiếp khi quyết định đi trò nào. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
+**Kịch bản lễ** dùng P75, **Phổ biến** dùng trung vị có trọng số. **Dự báo hôm nay** ước tính số phút còn lại trong giờ công viên từ mức chờ trực tiếp của các trò mẫu. Số lớn trong bảng là hàng thường. Dòng 🎫 bên dưới là số phút ước tính cho Express tại khung vé. Ngày 25/12, ưu tiên giờ chờ trực tiếp khi quyết định đi trò nào. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
 
 ## Hiệu chỉnh tọa độ
 

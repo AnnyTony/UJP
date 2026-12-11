@@ -121,6 +121,7 @@
           <div class="panel-heading map-heading">
             <div><h2 id="map-title">Bản đồ công viên</h2><p id="map-summary"></p></div>
             <div class="map-controls">
+              <button id="map-to-timeline" type="button" class="button">Mở tab Lịch trình</button>
               <button id="gps-toggle" type="button" class="button gps-toggle" aria-pressed="false">
                 <svg class="icon" aria-hidden="true"><use href="#i-gps"></use></svg> <span>Bật GPS</span>
               </button>
@@ -178,7 +179,7 @@
 
         <section id="timeline-view" class="panel timeline-panel" aria-labelledby="timeline-title" hidden>
           <div class="panel-heading">
-            <div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div>
+            <div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-current" class="data-source"></p><p id="timeline-summary"></p></div>
             <div class="timeline-actions">
               <button id="open-wishlist" class="button route-button" type="button">Trò muốn chơi</button>
             </div>
@@ -227,7 +228,7 @@
             <p id="alternatives-source" class="data-source"></p>
             <div id="alternatives-list"></div>
             <details class="reference-list">
-              <summary>Cảm giác mạnh — bỏ qua</summary>
+              <summary>Trò cảm giác mạnh</summary>
               <ul id="skipped-rides" class="activity-list"></ul>
             </details>
             <details class="reference-list">
@@ -263,7 +264,7 @@
                 <h3 id="stats-heatmap-title">Giờ chờ theo khung</h3>
                 <button type="button" class="chip" id="stats-all" aria-pressed="false">Xem tất cả trò</button>
               </div>
-              <p class="data-source stats-legend">🎫 Khung vé Express · ★ Giờ chờ thấp hơn thường lệ · — Chưa có mẫu</p>
+              <p class="data-source stats-legend">Số lớn = hàng thường · 🎫 ~X′ = Express (ước tính) · ★ Giờ chờ thấp hơn thường lệ · — Chưa có mẫu</p>
               <p id="stats-empty" class="data-source" hidden></p>
               <table id="stats-table" aria-labelledby="stats-heatmap-title"></table>
               <details id="stats-hourly">
@@ -316,10 +317,10 @@
           </div>
           <div id="next-stop" class="next-stop"></div>
           <div id="next-actions" class="quick-actions" hidden>
-            <button id="quick-arrive" type="button" class="button">Đã tới</button>
-            <button id="quick-complete" type="button" class="button route-button">Đã xong</button>
             <button id="next-map" type="button" class="button next-map-button"><span aria-hidden="true">🧭</span> Dẫn đường</button>
+            <button id="quick-complete" type="button" class="button route-button">Đã xong</button>
           </div>
+          <button id="quick-arrive" type="button" class="time-link" hidden>Đã tới</button>
           <div id="quick-clock-controls" class="quick-clock-controls" hidden>
             <p id="quick-clock-note" class="data-source"></p>
             <button id="quick-clock-toggle" type="button" class="time-link">Dùng giờ Nhật hiện tại</button>
@@ -342,6 +343,7 @@
         <section class="panel live-panel" aria-labelledby="live-title">
           <h2 id="live-title">Giờ chờ trong công viên</h2>
           <p id="wait-progress" class="wait-progress" role="status"></p>
+          <p id="wait-current" class="data-source"></p>
           <p id="live-summary" class="data-source" role="status"></p>
           <p id="crowd-estimate" hidden></p>
           <p class="data-source">Tick trò đã chơi. Số Express là ước tính, số còn lại là hàng thường.</p>
@@ -352,6 +354,7 @@
             <button type="button" class="chip" data-wait-filter="played" aria-pressed="false">Đã chơi</button>
           </div>
           <p id="wait-empty" class="data-source" hidden></p>
+          <div id="wait-ranking" class="wait-ranking" hidden><h3 id="wait-ranking-title">Top 10 trò chờ lâu nhất</h3><button id="wait-all" type="button" class="chip" aria-pressed="false">Xem tất cả</button></div>
           <ul id="wait-chart" class="wait-chart" aria-label="Giờ chờ theo thứ tự lịch trình" hidden></ul>
         </section>
 
@@ -386,7 +389,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.9.3</span>
+        <span id="app-version">v3.9.4</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -425,9 +428,10 @@
       <label id="record-time-label" for="complete-time">Giờ hoàn thành (giờ Nhật)</label>
       <div class="time-stepper">
         <button type="button" class="button" data-time-step="-5" aria-label="Lùi 5 phút">−5′</button>
-        <input id="complete-time" type="text" inputmode="numeric" placeholder="11:00" maxlength="5" required aria-describedby="complete-time-help">
+        <input id="complete-time" type="text" inputmode="numeric" placeholder="11:00" maxlength="5" required aria-describedby="complete-time-confirm complete-time-help">
         <button type="button" class="button" data-time-step="5" aria-label="Thêm 5 phút">+5′</button>
       </div>
+      <p id="complete-time-confirm" class="data-source" hidden></p>
       <p id="complete-time-help" class="data-source">Dùng giờ 24 tiếng. Nhập 1100 hoặc 11:00.</p>
       <div class="time-shortcuts">
         <button id="complete-now" type="button" class="button">Giờ Nhật hiện tại</button>
@@ -479,13 +483,24 @@
     </form>
   </dialog>
 
+  <dialog id="skip-express-dialog" class="sheet" aria-labelledby="skip-express-title">
+    <h2 id="skip-express-title"></h2>
+    <form method="dialog" class="sheet-actions">
+      <button type="submit" class="button" value="cancel" autofocus>Quay lại</button>
+      <button type="submit" class="button route-button" value="skip">Bỏ qua</button>
+    </form>
+  </dialog>
+
   <dialog id="ride-dialog" class="sheet" aria-labelledby="ride-name">
     <div class="sheet-header">
       <h2 id="ride-name"></h2>
       <form method="dialog"><button class="button close-button" aria-label="Đóng thông tin trò" autofocus>×</button></form>
     </div>
     <ul id="ride-info" class="activity-list"></ul>
-    <button id="ride-guide" type="button" class="button route-button"><span aria-hidden="true">🧭</span> Dẫn đường tới đây</button>
+    <div class="sheet-actions">
+      <button id="ride-guide" type="button" class="button route-button"><span aria-hidden="true">🧭</span> Dẫn đường tới đây</button>
+      <button id="ride-insert" type="button" class="button" hidden>+ Thêm vào lịch</button>
+    </div>
   </dialog>
 
   <dialog id="amenity-dialog" class="sheet" aria-labelledby="amenity-title">
@@ -600,10 +615,10 @@
     <button id="toast-undo" class="button" type="button" hidden>Hoàn tác</button>
   </div>
   <footer class="status-bar" aria-label="Trạng thái chuyến đi">
+    <button id="express-chip" type="button" class="express-chip" hidden><span aria-hidden="true">🎫</span> <span id="bar-express-name"></span><span id="bar-express-time"></span></button>
     <div class="status-line">
       <span id="bar-clock">Giờ Nhật --:--</span>
       <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
-      <button id="express-chip" type="button" class="express-chip" hidden><span aria-hidden="true">🎫</span> <span id="bar-express-name"></span><span id="bar-express-time"></span></button>
       <span id="bar-done"></span>
       <span id="bar-gps">GPS: OFF</span>
       <span id="bar-plan">Phương án A</span>

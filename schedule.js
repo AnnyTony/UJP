@@ -21,6 +21,18 @@ const Schedule = (() => {
     return Math.max(low, Math.min(high, value));
   }
 
+  function reservedWindows(visits) {
+    return visits.flatMap(visit => {
+      const start = visit.eventStart ?? minutes(visit.timedStart);
+      const end = visit.timedEnd ? minutes(visit.timedEnd) : start + visit.dwellMinutes;
+      return Number.isFinite(start) && end > start ? [{ key: visit.key, start, end }] : [];
+    });
+  }
+
+  function overlapsWindow(start, end, windows, key) {
+    return windows.some(slot => slot.key !== key && start < slot.end && end > slot.start);
+  }
+
   function standbyMinutes(keys, waits, fallback = 0) {
     const available = (keys ?? []).map(key => waits[key]).filter(Number.isFinite);
     return available.length ? Math.min(...available) : fallback;
@@ -113,6 +125,7 @@ const Schedule = (() => {
           rows.push({ ...row, excluded: true, reason: "late" });
           breaches++;
           totalLate += row.late;
+          if (Number.isFinite(visit.eventStart) && !visit.extra) now = Math.max(now, info.open + info.dwell);
           continue;
         }
         start = Math.max(start, info.open);
@@ -124,6 +137,10 @@ const Schedule = (() => {
       row.gap = Math.max(0, start - arrival);
       row.start = start;
       row.end = start + row.gateQueue + row.dwell + row.express + row.standby;
+      if (visit.extra && overlapsWindow(arrival, row.end, request.windows ?? [], visit.key)) {
+        rows.push({ ...row, excluded: true, reason: "window" });
+        continue;
+      }
       const softShow = (visit.softShows ?? []).flatMap(key => config.shows[key] ?? [])
         .filter(slot => {
           const detour = Walkways.minutes(visit, slot.place, config.crowded);
@@ -242,7 +259,7 @@ const Schedule = (() => {
     return best;
   }
 
-  function gapOptions({ origin, anchor, now, deadline, crowded, candidates }) {
+  function gapOptions({ origin, anchor, now, deadline, crowded, candidates, windows = [] }) {
     const due = deadline - 5;
     const ranked = candidates.filter(place => place.kind !== "wc").flatMap(place => {
       const outbound = Walkways.minutes(origin, place, crowded);
@@ -252,7 +269,8 @@ const Schedule = (() => {
       const fits = slots.map(slot => ({
         place, outbound, back, arrival, starts: slot.start, dwell: slot.dwell, wait: slot.start - arrival,
         returns: slot.start + slot.dwell + back
-      })).filter(option => option.returns <= due && option.wait >= (place.slots ? 5 : 0));
+      })).filter(option => option.returns <= due && option.wait >= (place.slots ? 5 : 0)
+        && !overlapsWindow(option.arrival, option.starts + option.dwell, windows, place.key));
       return fits.length ? [fits.at(-1)] : [];
     }).sort((a, b) => b.returns - a.returns || a.outbound + a.back - b.outbound - b.back || a.wait - b.wait);
     const top = ranked.slice(0, 3);
@@ -269,21 +287,29 @@ const Schedule = (() => {
     let start = Math.max(opening, request.start + request.rest);
     let entries = [];
     for (const row of rows) {
-      if (row.excluded) continue;
       const place = places.get(row.key);
+      if (row.excluded) {
+        if (Number.isFinite(place.eventStart) && !place.extra) {
+          buckets.push({ origin, start, entries, end: null, deadline: row.meetBy, boundary: row, windows: request.windows });
+          origin = places.get(row.previousKey) ?? origin;
+          start = Math.max(start, entries.at(-1)?.row.end ?? 0, place.eventStart + place.dwellMinutes);
+          entries = [];
+        }
+        continue;
+      }
       if (row.anchor || place.id === 1 || row.key === request.inProgress) {
         if (place.id !== 1 && row.key !== request.inProgress) {
-          const meet = Math.min(row.start - (place.id === 3 ? 10 : 0), row.meetBy ?? row.start);
-          buckets.push({ origin, start, entries, end: place, deadline: Math.max(meet, row.arrival), boundary: row });
+          const deadline = Math.min(row.anchorStart - (place.id === 3 ? 10 : 0), row.meetBy ?? row.start);
+          buckets.push({ origin, start, entries, end: place, deadline, boundary: row, windows: request.windows });
         }
         origin = place;
-        start = Math.max(opening, row.end);
+        start = Math.max(opening, row.end, minutes(place.timedEnd) || 0);
         entries = [];
       } else {
         entries.push({ place, row });
       }
     }
-    buckets.push({ origin, start, entries, end: null, deadline: PARK_END });
+    buckets.push({ origin, start, entries, end: null, deadline: PARK_END, windows: request.windows });
     return buckets;
   }
 
@@ -301,6 +327,8 @@ const Schedule = (() => {
       const start = row ? Math.max(arrival, row.start) : slot?.start ?? arrival;
       const dwell = slot?.dwell ?? row?.dwell ?? place.dwell;
       const end = row ? start + row.end - row.start : slot ? start + dwell : start + standby + dwell;
+      if (place.extra && overlapsWindow(arrival, end, bucket.windows ?? [], place.key)) return null;
+      if (place.urgent && !place.kind && (slot?.start ?? arrival + standby) > PARK_END - 15) return null;
       idle = Math.max(idle, start - arrival - (slot ? 5 : 0));
       if (render) {
         const times = { walk: travel, arrival, start, end, previousKey: previous?.key ?? "", gap: start - arrival };
@@ -319,7 +347,7 @@ const Schedule = (() => {
 
   function reorderWishlist(bucket, walk) {
     const entries = bucket.entries;
-    const indices = entries.flatMap((entry, index) => !entry.row && !entry.slot ? [index] : []).slice(0, 4);
+    const indices = entries.flatMap((entry, index) => !entry.row && !entry.slot && !entry.place.urgent ? [index] : []).slice(0, 4);
     if (indices.length < 2) return;
     const options = indices.map(index => entries[index]);
     let best = entries.slice();
@@ -356,10 +384,11 @@ const Schedule = (() => {
       let openSlots = 0;
       let largest = 0;
       for (const bucket of buckets) {
-        const insideNintendo = bucket.origin?.restrictedArea === "nintendo" && bucket.end?.restrictedArea === "nintendo";
+        const insideNintendo = bucket.origin?.restrictedArea === "nintendo";
         if (Boolean(place.restrictedArea) !== insideNintendo) continue;
         const entries = bucket.entries;
         const current = wishlistLayout(bucket, entries, walk);
+        if (!current) continue;
         largest = Math.max(largest, current.idle, bucket.deadline - 5 - current.reaches);
         const slots = place.slots?.filter(slot => slot.start >= bucket.start + 5 && slot.start + slot.dwell <= bucket.deadline - 5) ?? [null];
         for (const slot of slots) {
@@ -370,12 +399,14 @@ const Schedule = (() => {
             const next = entries[index]?.place ?? bucket.end;
             const deltaWalk = walk(previous, place) + (next ? walk(place, next) - walk(previous, next) : 0);
             const trial = [...entries.slice(0, index), entry, ...entries.slice(index)];
-            const checked = wishlistLayout(bucket, trial, walk);
+            const checked = wishlistLayout(bucket, trial, walk, place.urgent);
             if (!checked || checked.reaches > bucket.deadline - 5) continue;
             fits = true;
             const score = 1.5 * deltaWalk + (slot ? 0 : place.wait) - (rain && place.indoor ? 20 : 0);
-            if (!best || score < best.score || (score === best.score && checked.reaches < best.reaches)) {
-              best = { bucket, trial, score, reaches: checked.reaches };
+            const starts = place.urgent ? checked.rows.find(row => row.key === place.key).start : 0;
+            if (!best || starts < best.starts || (starts === best.starts
+                && (score < best.score || (score === best.score && checked.reaches < best.reaches)))) {
+              best = { bucket, trial, score, reaches: checked.reaches, starts };
             }
           }
           if (fits) openSlots++;
@@ -390,12 +421,13 @@ const Schedule = (() => {
         placed.set(place.key, best.bucket);
       } else {
         unplaced[place.key] = place.slots ? (place.slots.length ? "Suất diễn không vừa trước mốc kế tiếp." : "Chưa có suất ngày 25/12.")
-          : "Cần " + (place.wait + place.dwell) + "′ chờ và chơi. Khoảng trống còn nhiều nhất " + largest + "′.";
+          : "Chưa xếp vừa do chờ " + place.wait + "′ (khoang trống lớn nhất " + largest + "′).";
       }
     }
 
-    let shows = candidates.filter(place => place.slots);
-    let flex = candidates.filter(place => !place.slots);
+    for (const place of candidates.filter(item => item.urgent)) commit(insertion(place));
+    let shows = candidates.filter(place => !place.urgent && place.slots);
+    let flex = candidates.filter(place => !place.urgent && !place.slots);
     while (shows.length) {
       const choices = shows.map(insertion).sort((a, b) => a.openSlots - b.openSlots);
       for (const choice of choices.filter(item => !item.best)) commit(choice);
@@ -431,7 +463,7 @@ const Schedule = (() => {
         }
       }
       if (bucket.boundary) {
-        rows.set(bucket.boundary.key, { ...bucket.boundary, walk: layout.onward,
+        if (!bucket.boundary.excluded) rows.set(bucket.boundary.key, { ...bucket.boundary, walk: layout.onward,
           arrival: layout.reaches, gap: bucket.boundary.start - layout.reaches, previousKey: layout.previous.key });
         if (added.length) before.set(bucket.boundary.key, added);
       } else trailing = added;
@@ -440,5 +472,6 @@ const Schedule = (() => {
     return { ...result, rows: merged, unplaced, walk: merged.reduce((sum, row) => sum + (row.excluded ? 0 : row.walk), 0) };
   }
 
-  return { optimize, planWishlist, gapOptions, minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
+  return { optimize, planWishlist, gapOptions, reservedWindows, overlapsWindow,
+    minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
 })();

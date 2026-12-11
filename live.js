@@ -124,7 +124,7 @@ const Live = (() => {
   function wait(activity) {
     const item = entity(activity);
     const time = item?.queue?.STANDBY?.waitTime;
-    const minutes = item?.status === "OPERATING" && Number.isFinite(time) && time >= 0 ? time : null;
+    const minutes = !activity.noQueue && item?.status === "OPERATING" && Number.isFinite(time) && time >= 0 ? time : null;
     return { minutes, status: item?.status, label: statusLabels[item?.status] ?? "Chưa có dữ liệu" };
   }
 
@@ -151,6 +151,7 @@ const Live = (() => {
       }
       return badge("Đang đóng", "Đóng", "Kiểm tra giờ mở lại trong app USJ.");
     }
+    if (activity.noQueue) return badge("Tham quan · Không có số giờ chờ", "", "");
     return badge(show && data.status === "OPERATING" ? "Có diễn" : data.label, "", "");
   }
 

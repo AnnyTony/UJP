@@ -1,5 +1,12 @@
 // Lối công cộng đối chiếu với OpenStreetMap và bản đồ USJ. Điểm uốn nằm trên từng lối đi.
 const WALKWAY_NODES = {
+  snoopyAce: [34.667321, 135.432326],
+  freezeRay: [34.66333694, 135.4325806],
+  castleWalk: [34.668686, 135.431678],
+  creaturesMeet: [34.66740175, 135.4313099],
+  snoopyPhoto: [34.66699, 135.432285],
+  bluesBash: [34.664932, 135.433901],
+  studioStarsMeet: [34.665044, 135.434312],
   gate: [34.667315, 135.435185],
   entry: [34.666975, 135.435096],
   lockers: [34.667015, 135.434726],
@@ -44,6 +51,9 @@ const WALKWAY_NODES = {
 };
 
 const WALKWAY_EDGES = [
+  ["snoopy", "snoopyAce"], ["minionWC", "freezeRay"], ["castle", "castleWalk"],
+  ["hogsmeade", "creaturesMeet"], ["snoopy", "snoopyPhoto"], ["hollywoodSouth", "bluesBash"],
+  ["hollywoodSouth", "studioStarsMeet"],
   ["gate", "entry"],
   ["entry", "lockers", [34.667003, 135.434948]],
   ["entry", "beverly", [34.666546, 135.435048]],

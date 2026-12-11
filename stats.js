@@ -161,7 +161,7 @@ const WaitStats = (() => {
     return visit?.timedStart ? [Schedule.minutes(visit.timedStart), Schedule.minutes(visit.timedEnd)] : null;
   }
 
-  function drawTable(id, columns, rides, value, showGolden) {
+  function drawTable(id, columns, rides, value, showGolden, view, ratio) {
     const head = node("thead");
     const headings = node("tr");
     const hourly = id === "stats-hour-table";
@@ -169,6 +169,7 @@ const WaitStats = (() => {
     for (const column of columns) {
       const th = node("th", column.label);
       th.scope = "col";
+      th.classList.toggle("stats-past", view.mode === "forecast" && column.end * 60 <= view.today.minute);
       if (!hourly) th.append(node("span", column.start + "–" + column.end + "h"));
       headings.append(th);
     }
@@ -190,15 +191,18 @@ const WaitStats = (() => {
         const minutes = value(ride, column);
         const ticket = express && express[0] < column.end * 60 && express[1] > column.start * 60;
         const golden = minutes !== null && showGolden(ride, column);
+        const expressWait = ticket && minutes !== null ? Schedule.estimateExpress(minutes, ratio) : null;
         const cell = node("td");
+        cell.classList.toggle("stats-past", view.mode === "forecast" && column.end * 60 <= view.today.minute);
         const heat = minutes === null ? "empty" : minutes < 30 ? "low" : minutes < 60 ? "medium" : minutes < 100 ? "high" : "peak";
         cell.dataset.heat = heat;
-        const marks = node("span", (ticket ? "🎫" : "") + (golden ? "★" : ""));
+        const marks = node("span", (ticket ? "🎫" + (expressWait === null ? "" : " ~" + expressWait + "′") : "") + (golden ? " ★" : ""));
         marks.className = "stats-marks";
         marks.setAttribute("aria-hidden", "true");
         marks.hidden = !ticket && !golden;
-        cell.setAttribute("aria-label", column.label + (minutes === null ? ", chưa có mẫu" : ", " + minutes + " phút")
-          + (ticket ? ", có khung vé Express" : "") + (golden ? ", giờ chờ thấp hơn thường lệ" : ""));
+        cell.setAttribute("aria-label", column.label + (minutes === null ? ", chưa có mẫu" : ", " + minutes + " phút hàng thường")
+          + (ticket ? ", có khung vé Express" : "") + (expressWait === null ? "" : ", Express ước tính " + expressWait + " phút")
+          + (golden ? ", giờ chờ thấp hơn thường lệ" : ""));
         cell.append(node("span", minutes === null ? "—" : minutes + "′"), marks);
         row.append(cell);
       }
@@ -266,7 +270,8 @@ const WaitStats = (() => {
             if (wait === null || (view.mode === "forecast" && place.liveDown && hour === Math.floor(view.today.minute / 60))) continue;
             const saved = worst - wait;
             const cost = walk + wait + place.dwell;
-            if (arrival + wait + place.dwell + onward > end || saved <= 0) continue;
+            if (arrival + wait + place.dwell + onward > end || saved <= 0
+                || Schedule.overlapsWindow(arrival, arrival + wait + place.dwell, trip.windows)) continue;
             const option = { ride, window, arrival, outbound, onward, saved, cost, origin: gap.origin.shortName,
               score: saved - Math.max(0, walk - straight) };
             const prior = best.get(place.key);
@@ -362,7 +367,7 @@ const WaitStats = (() => {
       if (button.dataset.statsMode === "forecast") button.disabled = !view.today;
     }
     byId("stats-mode-note").textContent = view.mode === "forecast"
-      ? "Hôm nay khoảng " + number.format(view.factor) + "× mức tham chiếu. Hiện từ khung giờ hiện tại."
+      ? "Hôm nay khoảng " + number.format(view.factor) + "× mức tham chiếu. Dự báo các khung còn lại từ giờ hiện tại."
       : view.mode === "usual" ? "Trung vị có trọng số của các ngày đã lấy mẫu."
         : "P75 là mức chờ phía cao trong mẫu. " + (view.today ? "" : "Dự báo cần giờ chờ trực tiếp và mẫu của giờ hiện tại.");
     const toggle = byId("stats-all");
@@ -375,11 +380,11 @@ const WaitStats = (() => {
     byId("stats-table").hidden = !rows.length;
     byId("stats-hourly").hidden = !rows.length;
     drawTable("stats-table", BLOCKS, rows, (ride, block) => blockValue(ride, block, view),
-      (ride, block) => ride.blocks[block.key]?.golden);
+      (ride, block) => ride.blocks[block.key]?.golden, view, trip.ratio);
     if (byId("stats-hourly").open) {
       const columns = HOURS.map(hour => ({ label: hourLabel(hour), start: hour, end: hour + 1 }));
-      drawTable("stats-hour-table", columns, rows, (ride, column) => fitted(ride.hours[code(column.start)], view, column.start), () => false);
-    }
+      drawTable("stats-hour-table", columns, rows, (ride, column) => fitted(ride.hours[code(column.start)], view, column.start), () => false, view, trip.ratio);
+    } else byId("stats-hour-table").replaceChildren();
     renderQuick(trip, view);
   }
 

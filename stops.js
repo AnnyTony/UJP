@@ -133,6 +133,13 @@ const PLAN_ROUTES = {
 
 // UUID theo bảng 8c. Chỉ hai mục Elmo được tra bằng tên.
 const ATTRACTIONS = {
+  snoopyAce: { name: "Snoopy’s Flying Ace Adventure", id: "1a01f6d5-7149-41a6-a4d8-ba0a37a8a22e", kind: "ride", thrill: "Vừa" },
+  freezeRay: { name: "Freeze Ray Sliders", id: "9d976da6-2881-401b-b660-c691698cf912", kind: "ride", thrill: "Vừa" },
+  castleWalk: { name: "Hogwarts Castle Walk", id: "b2e5384d-bcc6-4767-94f3-ecc6baf0d4d7", kind: "walk", noQueue: true },
+  magicalCreatures: { name: "Meet the Hogsmeade Magical Creatures", id: "27790def-5c8b-4c65-9533-44a7931ce3f9", kind: "meet" },
+  snoopyPhoto: { name: "Snoopy Photo Opportunity", id: "2701c63a-aa77-4825-8a7b-579d05f1ecbd", kind: "meet" },
+  bluesBash: { name: "The Ultimate Blues Bash", id: "1ddf10c6-762c-4a72-8e52-7442f9ecca8f", kind: "show" },
+  studioStarsMeet: { name: "Studio Stars Restaurant Character Meet and Greet", id: "7e2563cb-e384-4235-a039-2526fa4ff03f", kind: "meet" },
   mario: { name: "Mario Kart: Koopa’s Challenge", id: "50b48b8f-975f-480e-9c77-0cb8d8d85dda", thrill: "Vừa", dwell: 20, description: "Đua xe tương tác bằng kính AR, xe có đoạn xoay." },
   yoshi: { name: "Yoshi’s Adventure", id: "dfce9bc6-a057-4589-b694-8015a858e9a8", thrill: "Nhẹ", dwell: 15, description: "Cưỡi Yoshi đi chậm quanh khu Nintendo và tìm trứng." },
   mine: { name: "Mine Cart Madness", id: "e1bee688-c11a-477a-bec3-866037d2601d", thrill: "Vừa", description: "Tàu lượn gia đình có đoạn lao dốc và cua gắt." },
@@ -180,6 +187,9 @@ const CROWD_SAMPLE = ["mario", "mine", "yoshi", "dream", "dinosaur"];
 
 // Điểm tiếp cận theo khu diễn. Thời lượng dùng để dự trù khi API chỉ có giờ bắt đầu.
 const OUTDOOR_SHOWS = {
+  magicalCreatures: { walkNode: "creaturesMeet", dwell: 12 },
+  bluesBash: { walkNode: "bluesBash", dwell: 15 },
+  studioStarsMeet: { walkNode: "studioStarsMeet", dwell: 12 },
   wonderlandSmile: { walkNode: "wonderland", dwell: 15 },
   triwizard: { walkNode: "hogsmeade", dwell: 15 },
   magicalLesson: { walkNode: "hogsmeade", dwell: 15 },
@@ -204,6 +214,13 @@ const LIGHT_RIDES = {
 };
 
 const WISHLIST = {
+  snoopyAce: { walkNode: "snoopyAce", dwell: 10, defaultWait: 35, area: "Wonderland", description: "Tàu lượn Snoopy dành cho gia đình. Từ 92 cm, trẻ dưới 122 cm đi cùng người giám hộ." },
+  freezeRay: { walkNode: "freezeRay", dwell: 8, defaultWait: 25, area: "Minion Park", description: "Xe trượt xoay với hiệu ứng nước. Từ 92 cm, trẻ dưới 122 cm đi cùng người giám hộ." },
+  castleWalk: { walkNode: "castleWalk", dwell: 15, defaultWait: 0, indoor: true, area: "Harry Potter", description: "Đi bộ tham quan nội thất lâu đài Hogwarts. Xác nhận lối vào với nhân viên." },
+  magicalCreatures: { walkNode: "creaturesMeet", dwell: 12, area: "Harry Potter", description: "Gặp các sinh vật phép thuật ở quảng trường cạnh ga Hogsmeade." },
+  snoopyPhoto: { walkNode: "snoopyPhoto", dwell: 10, defaultWait: 10, area: "Wonderland", description: "Chụp ảnh lưu niệm cùng Snoopy. Dịch vụ chụp ảnh có phí." },
+  bluesBash: { walkNode: "bluesBash", dwell: 15, area: "New York", description: "Xem ban nhạc blues biểu diễn ngoài trời." },
+  studioStarsMeet: { walkNode: "studioStarsMeet", dwell: 12, area: "Hollywood", description: "Gặp nhân vật tại Studio Stars Restaurant. Xác nhận suất và điều kiện vào với nhân viên." },
   snoopy: { parentStopId: 2, dwell: 10, area: "Wonderland", description: "Máy bay Snoopy bay thành vòng thấp." },
   bubble: { parentStopId: 2, dwell: 10, area: "Wonderland", description: "Thuyền nhỏ trôi qua thế giới Elmo trong nhà." },
   cupcake: { parentStopId: 2, dwell: 10, area: "Wonderland", description: "Ngồi trong tách trà và tự xoay nhẹ." },
@@ -225,7 +242,7 @@ const WISHLIST = {
   hogwartsNights: { area: "Harry Potter", description: "Chiếu ánh sáng mùa đông lên lâu đài Hogwarts." },
   minionsWinter: { area: "Minion Park", description: "Chào và chụp ảnh với Minions trong trang phục mùa đông." },
   // Lối tiếp cận theo sơ đồ khu Hollywood và Jurassic Park của USJ.
-  dream: { walkNode: "hollywoodWest", dwell: 10, defaultWait: 55, thrill: true, area: "Hollywood", description: "Tàu lượn ngoài trời tốc độ cao." },
+  dream: { walkNode: "hollywoodWest", dwell: 10, defaultWait: 55, thrill: true, area: "Hollywood", description: "Tàu lượn ngoài trời tốc độ cao. Backdrop là biến thể đi lùi." },
   dinosaur: { walkNode: "bridge", dwell: 10, defaultWait: 60, thrill: true, area: "Jurassic Park", description: "Tàu lượn tư thế nằm sấp với nhiều vòng lộn." },
   jurassicRide: { walkNode: "jurassic", dwell: 12, defaultWait: 40, thrill: true, caution: "Ướt người · lạnh", area: "Jurassic Park", description: "Đi thuyền qua khu khủng long rồi lao xuống nước." },
   cinema: { walkNode: "beverly", dwell: 25, scheduled: true, indoor: true, area: "Hollywood", description: "Rạp phim 4-D trong nhà. Kiểm tra suất Sailor Moon / Chainsaw Man trên app USJ." }
