@@ -743,7 +743,6 @@ function renderWaitChart() {
     const past = routeFilter && isPassed(row.visit);
     item.classList.toggle("is-played", checked);
     item.classList.toggle("is-past", past);
-    const express = row.visit && EXPRESS_KEYS.has(row.key) && (!row.status || row.status === "OPERATING");
     button.addEventListener("click", () => row.external ? openLiveRide(row.activity) : openRide(row.key, row.visit, button));
     const header = element("span", "wait-row-label");
     const title = element("strong", "", row.activity.name);
@@ -759,8 +758,11 @@ function renderWaitChart() {
       const normal = waitMetric("Hàng thường", row.minutes == null ? "—" : row.minutes + " phút", "wait-normal");
       normal.dataset.tone = level?.tone ?? "empty";
       minutes.append(normal);
+      const express = row.visit && EXPRESS_KEYS.has(row.key) && (!row.status || row.status === "OPERATING");
+      minutes.append(express
+        ? waitMetric("Express (ước tính)", "~" + Schedule.estimateExpress(row.minutes, ratio) + " phút", "wait-express")
+        : waitMetric("Express", "—", "wait-express-empty"));
     }
-    if (express) minutes.append(waitMetric("Express (ước tính)", "~" + Schedule.estimateExpress(row.minutes, ratio) + " phút", "wait-express"));
     const statusText = row.label === "Đang mở" ? "Đang mở" : row.label;
     const status = element("span", "wait-row-status", row.listLabel || (row.status || row.next != null ? statusText : "Chưa có số liệu"));
     status.dataset.status = statusText === "Đang mở" ? "open" : row.status ?? "unknown";
@@ -888,7 +890,7 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
 
 function renderWaitScale() {
   $("wait-scale").replaceChildren(...CROWD_LEVELS.map(level => {
-    const item = element("li", "", level.range);
+    const item = element("li", "", level.range + " · " + level.label);
     item.dataset.tone = level.tone;
     return item;
   }));
