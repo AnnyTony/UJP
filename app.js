@@ -43,7 +43,7 @@ const PLAN_TEXT = {
   B: "Show trong nhà ở Hollywood → vé Minion → JAWS nếu mở → show Giáng sinh."
 };
 const PLANNED_EVENTS = { parade: "14:00", christmas: "17:30" };
-const VIEWS = ["map", "timeline", "prepare"];
+const VIEWS = ["map", "timeline", "prepare", "stats"];
 const CLOCK = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Tokyo", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit"
 });
@@ -926,6 +926,7 @@ function renderLive() {
   renderAlternatives();
   renderDetailLive();
   if ($("wishlist-dialog").open) renderWishlist();
+  WaitStats.update();
 }
 
 function liveInputs() {
@@ -1971,7 +1972,9 @@ function closeDetail() {
 }
 
 function showView(view, fromTab = false) {
+  const previous = currentView;
   currentView = view;
+  document.querySelector(".layout").dataset.view = view;
   for (const name of VIEWS) {
     $(name + "-view").hidden = view !== name;
     $("tab-" + name).setAttribute("aria-pressed", view === name);
@@ -1985,9 +1988,31 @@ function showView(view, fromTab = false) {
     hasAutoScrolledTimeline = true;
     centerTimeline();
   });
-  if (fromTab && matchMedia("(max-width: 780px)").matches) {
-    scrollBelowTabs(document.querySelector(".workspace"));
+  if (view === "stats" && previous !== "stats") WaitStats.open(statsContext);
+  if (fromTab && (view === "stats" || matchMedia("(max-width: 780px)").matches)) {
+    scrollBelowTabs(view === "stats" ? $("stats-view") : document.querySelector(".workspace"));
   }
+}
+
+function statsContext() {
+  const schedule = state.adjustment ?? baselineSchedule();
+  const starts = progressMinute(schedule);
+  const gate = knownVisit("1");
+  const origin = completedAnchor(visits, starts)
+    ?? (schedule.rescue ? knownVisit(schedule.fromKey) : null) ?? gate;
+  const itinerary = visits.filter(visit => !isSkipped(visit));
+  const remaining = itinerary.filter(visit => isPending(visit) && visit.forecast && !visit.forecast.excluded);
+  const candidates = Object.entries(WISHLIST).flatMap(([key, config]) => {
+    if (config.thrill === true || activityKind(key) !== "Trò chơi" || state.playedRides.includes(key)
+        || state.unpickedRides.includes(key) || state.skipped.includes(String(config.parentStopId))
+        || (key === "ollivanders" && state.skipOllivanders)) return [];
+    const parent = itinerary.find(visit => visit.activities?.includes(key)) ?? BY_ID.get(config.parentStopId);
+    const place = LIGHT_RIDES[key] ?? parent ?? config;
+    if (!place.walkNode || !config.dwell) return [];
+    return [{ key, walkNode: place.walkNode, dwell: config.dwell, restrictedArea: place.restrictedArea ?? parent?.restrictedArea ?? "",
+      liveDown: Live.wait(ATTRACTIONS[key]).status === "DOWN" }];
+  });
+  return { starts, origin, gate, visits: itinerary, remaining, candidates, picked: state.pickedRides, walkFactor: walkFactor() };
 }
 
 function scrollBelowTabs(target) {
@@ -2151,6 +2176,7 @@ function tick() {
   updateParade(now.getTime());
   updateQuickTimes();
   updateTimelineClock();
+  WaitStats.update(true);
 }
 
 function loadScript(url, { integrity, timeout } = {}) {

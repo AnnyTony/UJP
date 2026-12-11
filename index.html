@@ -11,12 +11,14 @@
   <link rel="apple-touch-icon" href="./icons/usj-192.png">
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./stats.css">
   <link rel="preload" href="./vendor/leaflet.js" as="script">
   <link rel="preload" href="./map/usj.webp" as="image">
   <script defer src="./stops.js"></script>
   <script defer src="./walkways.js"></script>
   <script defer src="./live.js"></script>
   <script defer src="./schedule.js"></script>
+  <script defer src="./stats.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -30,6 +32,7 @@
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10z"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 4v16h16M9 15v-4m5 4V7m5 8V4"/></symbol>
   </svg>
 
   <header class="masthead">
@@ -63,6 +66,9 @@
           </button>
           <button id="tab-prepare" type="button" aria-controls="prepare-view" aria-pressed="false">
             <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Chuẩn bị
+          </button>
+          <button id="tab-stats" type="button" aria-controls="stats-view" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-stats"></use></svg> Thống kê
           </button>
         </div>
         <span id="connection" class="connection" role="status" hidden></span>
@@ -231,6 +237,45 @@
           </section>
         </section>
 
+        <section id="stats-view" class="panel stats-panel" aria-labelledby="stats-title" hidden>
+          <header>
+            <h2 id="stats-title">Thống kê giờ chờ</h2>
+            <p class="stats-holiday">25/12 là Giáng sinh, thứ Sáu và có thể đông hơn ngày thường. Số liệu thu thập <span id="stats-date-range">trong tháng 12</span> chỉ dùng để so sánh khung giờ. Ngày đi, hãy ưu tiên giờ chờ trực tiếp ở tab Lịch trình.</p>
+            <p class="data-source">Dữ liệu: <a href="https://themeparks.wiki/" target="_blank" rel="noopener">ThemeParks.wiki</a> · Hàng thường · Giờ Nhật</p>
+          </header>
+          <div class="stats-status">
+            <p id="stats-status" class="data-source" role="status"></p>
+            <button type="button" class="button" id="stats-retry" hidden>Tải lại</button>
+          </div>
+          <div id="stats-content" hidden>
+            <div id="stats-modes" class="stats-modes" role="group" aria-label="Cách tính giờ chờ">
+              <button type="button" class="chip" data-stats-mode="holiday" aria-pressed="true">Kịch bản lễ (P75)</button>
+              <button type="button" class="chip" data-stats-mode="usual" aria-pressed="false">Phổ biến</button>
+              <button type="button" class="chip" data-stats-mode="forecast" aria-pressed="false">Dự báo hôm nay</button>
+            </div>
+            <p id="stats-mode-note" class="data-source"></p>
+            <section class="stats-quick" aria-labelledby="stats-quick-title">
+              <h3 id="stats-quick-title">Đọc nhanh 10 giây</h3>
+              <div id="stats-quick"></div>
+            </section>
+            <section class="stats-heatmap" aria-labelledby="stats-heatmap-title">
+              <div class="stats-heatmap-heading">
+                <h3 id="stats-heatmap-title">Giờ chờ theo khung</h3>
+                <button type="button" class="chip" id="stats-all" aria-pressed="false">Xem tất cả trò</button>
+              </div>
+              <p class="data-source stats-legend">🎫 Khung vé Express · ★ Giờ chờ thấp hơn thường lệ · — Chưa có mẫu</p>
+              <p id="stats-empty" class="data-source" hidden></p>
+              <table id="stats-table" aria-labelledby="stats-heatmap-title"></table>
+              <details id="stats-hourly">
+                <summary>Xem bảng chi tiết từng tiếng (08:00–21:00)</summary>
+                <div class="stats-hour-scroll" tabindex="0" role="region" aria-label="Bảng theo từng tiếng, cuộn ngang">
+                  <table id="stats-hour-table" aria-label="Giờ chờ theo từng tiếng"></table>
+                </div>
+              </details>
+            </section>
+          </div>
+        </section>
+
         <section id="prepare-view" class="panel prepare-panel" aria-labelledby="prepare-title" hidden>
           <div class="panel-heading"><div><h2 id="prepare-title">Chuẩn bị trước khi đi</h2><p id="prepare-count"></p></div></div>
           <div class="prepare-content">
@@ -341,7 +386,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.9.2</span>
+        <span id="app-version">v3.9.3</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>

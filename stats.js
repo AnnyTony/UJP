@@ -1,0 +1,413 @@
+"use strict";
+
+const WaitStats = (() => {
+  const URL = "https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json";
+  const CACHE = "ujp_wait_history_v1";
+  const MINIMUM_DAYS = 3;
+  const HOURS = Array.from({ length: 14 }, (_, index) => index + 8);
+  const BLOCKS = [
+    { key: "morning", label: "Sáng", start: 8, end: 10 },
+    { key: "midday", label: "Trưa", start: 10, end: 14 },
+    { key: "afternoon", label: "Chiều", start: 14, end: 17 },
+    { key: "evening", label: "Tối", start: 17, end: 22 }
+  ];
+  const WINDOWS = [
+    { label: "Sáng", start: 480, end: 630 },
+    { label: "Trưa", start: 720, end: 825 },
+    { label: "Chiều", start: 960, end: 1035 },
+    { label: "Tối", start: 1080, end: 1290 }
+  ];
+  const byId = id => document.getElementById(id);
+  const code = hour => String(hour).padStart(2, "0");
+  const hourLabel = hour => code(hour) + ":00";
+  const dateLabel = date => date.slice(8, 10) + "/" + date.slice(5, 7);
+  const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
+  let context;
+  let data;
+  let modeChoice = "";
+  let showAll = false;
+  let loading = false;
+  let initialized = false;
+  let lastClock = "";
+
+  function node(tag, text) {
+    const item = document.createElement(tag);
+    if (text !== undefined) item.textContent = text;
+    return item;
+  }
+
+  function waitMinutes(value) {
+    return Number.isFinite(value) && value >= 0 && value <= 1440 ? value : null;
+  }
+
+  function pairs(source, keys, hour = false) {
+    return Object.fromEntries(keys.flatMap(key => {
+      const row = source?.[key];
+      const wMedian = waitMinutes(row?.wMedian);
+      const p75 = waitMinutes(row?.p75);
+      if (wMedian === null || p75 === null || p75 < wMedian) return [];
+      const downRate = row.downRate >= 0 && row.downRate <= 1 && Number.isFinite(row.downRate) ? row.downRate : null;
+      return [[key, { wMedian, p75, golden: row.golden === true, downRate: hour ? downRate : null }]];
+    }));
+  }
+
+  function parse(payload) {
+    const stamp = Date.parse(payload?.updatedAt);
+    if (payload?.version !== 1 || !Number.isFinite(stamp) || !Number.isInteger(payload.daysCollected)
+        || payload.daysCollected < 0 || !payload.rides || typeof payload.rides !== "object") return null;
+    const dateRange = Array.isArray(payload.dateRange) ? payload.dateRange : [];
+    if (payload.daysCollected && (dateRange.length !== 2 || dateRange[0] > dateRange[1]
+        || dateRange.some(date => typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)))) return null;
+    const hourKeys = HOURS.map(code);
+    const restoreKey = new Map(Object.entries(ATTRACTIONS).filter(([, ride]) => ride.id).map(([key, ride]) => [ride.id, key]));
+    const normalized = name => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const fallback = new Map(Object.entries(ATTRACTIONS).filter(([, ride]) => ride.fallbackName)
+      .map(([key, ride]) => [normalized(ride.fallbackName), key]));
+    const rides = Object.entries(payload.rides).flatMap(([id, ride]) => {
+      if (typeof ride?.name !== "string" || !ride.name.trim()) return [];
+      const key = (Object.hasOwn(ATTRACTIONS, ride.key) ? ride.key : null) ?? restoreKey.get(id)
+        ?? fallback.get(normalized(ride.name));
+      const hours = pairs(ride.hours, hourKeys, true);
+      const blocks = pairs(ride.blocks, BLOCKS.map(block => block.key));
+      return Object.keys(hours).length ? [{ key, name: key ? ATTRACTIONS[key].name : ride.name, hours, blocks }] : [];
+    });
+    return { days: payload.daysCollected, stamp, dateRange, rides, parkCurve: pairs(payload.parkCurve, hourKeys) };
+  }
+
+  function readCache() {
+    try {
+      return parse(JSON.parse(localStorage.getItem(CACHE)));
+    } catch {
+      return null;
+    }
+  }
+
+  function setStatus(text, retry = false) {
+    byId("stats-status").textContent = text;
+    byId("stats-retry").hidden = !retry;
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    setStatus("Đang tải thống kê…");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(URL, { signal: controller.signal, cache: "no-cache" });
+      if (!response.ok) throw new Error("Không lấy được thống kê");
+      const payload = await response.json();
+      const result = parse(payload);
+      if (!result) throw new Error("Dữ liệu thống kê chưa đúng định dạng");
+      if (!data || result.stamp >= data.stamp) {
+        data = result;
+        try { localStorage.setItem(CACHE, JSON.stringify(payload)); } catch { /* Dùng dữ liệu trong phiên này. */ }
+        setStatus(sourceText());
+      } else setStatus("Đang xem bản đã lưu · " + sourceText(), true);
+    } catch {
+      data ??= readCache();
+      setStatus(data ? "Đang xem bản đã lưu · " + sourceText() : "Chưa tải được thống kê. Mở lại khi có mạng.", true);
+    } finally {
+      clearTimeout(timeout);
+      loading = false;
+      if (!byId("stats-view").hidden) render();
+    }
+  }
+
+  function sourceText() {
+    const date = Live.jstDate(data.stamp);
+    return data.days + " ngày có mẫu · Cập nhật " + dateLabel(date) + " lúc " + Live.jstTime(data.stamp) + " JST";
+  }
+
+  function forecast(now) {
+    const minute = Schedule.minutes(Live.jstTime(now));
+    const reference = data.parkCurve[code(Math.floor(minute / 60))]?.wMedian;
+    if (!(reference > 0) || !Live.isFresh(now) || !Live.parkIsOpen(now)) return null;
+    const waits = CROWD_SAMPLE.map(key => Live.wait(ATTRACTIONS[key]).minutes).filter(Number.isFinite);
+    if (!waits.length) return null;
+    const average = waits.reduce((total, wait) => total + wait, 0) / waits.length;
+    const closes = Schedule.minutes(Live.closing(Live.jstDate(now))) || PARK_TIMES.last;
+    return { minute, closes, factor: Math.min(1.8, Math.max(0.6, average / reference)) };
+  }
+
+  function settings(now) {
+    const today = forecast(now);
+    const requested = modeChoice || (Live.jstDate(now) >= TRIP_DATE && today ? "forecast" : "holiday");
+    const mode = requested === "forecast" && !today ? "holiday" : requested;
+    return { mode, field: mode === "holiday" ? "p75" : "wMedian", today, factor: mode === "forecast" ? today.factor : 1 };
+  }
+
+  function fitted(row, view, hour) {
+    if (!row || (view.mode === "forecast" && (hour < Math.floor(view.today.minute / 60) || hour * 60 >= view.today.closes))) return null;
+    return Math.round(row[view.field] * view.factor);
+  }
+
+  function median(values) {
+    const sorted = values.slice().sort((a, b) => a - b);
+    const center = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[center] : Math.round((sorted[center - 1] + sorted[center]) / 2);
+  }
+
+  function blockValue(ride, block, view) {
+    const { key, start, end } = block;
+    if (view.mode !== "forecast") return fitted(ride.blocks[key], view);
+    const values = HOURS.filter(hour => start <= hour && hour < end)
+      .map(hour => fitted(ride.hours[code(hour)], view, hour)).filter(value => value !== null);
+    return values.length ? median(values) : null;
+  }
+
+  function expressTimes(visit) {
+    return visit?.timedStart ? [Schedule.minutes(visit.timedStart), Schedule.minutes(visit.timedEnd)] : null;
+  }
+
+  function drawTable(id, columns, rides, value, showGolden) {
+    const head = node("thead");
+    const headings = node("tr");
+    const hourly = id === "stats-hour-table";
+    if (hourly) headings.append(node("th", "Trò"));
+    for (const column of columns) {
+      const th = node("th", column.label);
+      th.scope = "col";
+      if (!hourly) th.append(node("span", column.start + "–" + column.end + "h"));
+      headings.append(th);
+    }
+    head.append(headings);
+    const bodies = rides.map(({ ride, express }) => {
+      const body = node("tbody");
+      const row = node("tr");
+      const name = node("th", ride.name);
+      name.scope = hourly ? "row" : "rowgroup";
+      if (hourly) row.append(name);
+      else {
+        const title = node("tr");
+        title.className = "stats-ride-name";
+        name.colSpan = columns.length;
+        title.append(name);
+        body.append(title);
+      }
+      for (const column of columns) {
+        const minutes = value(ride, column);
+        const ticket = express && express[0] < column.end * 60 && express[1] > column.start * 60;
+        const golden = minutes !== null && showGolden(ride, column);
+        const cell = node("td");
+        const heat = minutes === null ? "empty" : minutes < 30 ? "low" : minutes < 60 ? "medium" : minutes < 100 ? "high" : "peak";
+        cell.dataset.heat = heat;
+        const marks = node("span", (ticket ? "🎫" : "") + (golden ? "★" : ""));
+        marks.className = "stats-marks";
+        marks.setAttribute("aria-hidden", "true");
+        marks.hidden = !ticket && !golden;
+        cell.setAttribute("aria-label", column.label + (minutes === null ? ", chưa có mẫu" : ", " + minutes + " phút")
+          + (ticket ? ", có khung vé Express" : "") + (golden ? ", giờ chờ thấp hơn thường lệ" : ""));
+        cell.append(node("span", minutes === null ? "—" : minutes + "′"), marks);
+        row.append(cell);
+      }
+      body.append(row);
+      return body;
+    });
+    byId(id).replaceChildren(head, ...bodies);
+  }
+
+  function getRows(trip) {
+    const route = new Map();
+    const express = new Map();
+    for (const visit of trip.visits) {
+      for (const key of visit.activities ?? []) route.set(key, visit);
+      for (const key of Schedule.EXPRESS_RIDES[visit.id] ?? []) express.set(key, visit);
+    }
+    const selected = new Set(trip.picked);
+    const rows = data.rides.map(ride => {
+      const visit = express.get(ride.key);
+      return { ride, express: expressTimes(visit), priority: visit ? 0
+        : Object.hasOwn(WISHLIST, ride.key) && (route.has(ride.key) || selected.has(ride.key)) ? 1 : 2 };
+    });
+    return rows.filter(row => showAll || row.priority < 2)
+      .sort((a, b) => a.priority - b.priority || a.ride.name.localeCompare(b.ride.name, "vi"));
+  }
+
+  function freeTime(trip, now) {
+    const gaps = [];
+    let origin = trip.origin;
+    let ends = Math.max(trip.starts, now);
+    for (const visit of trip.remaining) {
+      const row = visit.forecast;
+      const deadline = Math.min(row.start, row.meetBy ?? row.start);
+      if (deadline > ends) gaps.push({ origin, next: visit, start: ends, end: deadline });
+      origin = visit;
+      ends = Math.max(ends, row.end);
+    }
+    if (ends < PARK_TIMES.last) gaps.push({ origin, next: trip.gate, start: ends, end: PARK_TIMES.last });
+    return gaps;
+  }
+
+  function opportunities(trip, view) {
+    const firstMinute = view.mode === "forecast" ? view.today.minute : PARK_TIMES.first;
+    const gaps = freeTime(trip, firstMinute);
+    const rides = new Map(data.rides.map(ride => [ride.key, ride]));
+    const candidates = trip.candidates.filter(place => rides.has(place.key));
+    return WINDOWS.map(window => {
+      const best = new Map();
+      for (const gap of gaps) {
+        const start = Math.max(gap.start, window.start);
+        const end = Math.min(gap.end, window.end, view.mode === "forecast" ? view.today.closes : PARK_TIMES.last);
+        if (end <= start) continue;
+        const straight = Walkways.minutes(gap.origin, gap.next, trip.walkFactor);
+        for (const place of candidates) {
+          if (place.restrictedArea !== (gap.origin.restrictedArea ?? "")) continue;
+          const ride = rides.get(place.key);
+          const worst = Math.max(...Object.values(ride.hours).map(row => Math.round(row[view.field] * view.factor)));
+          const outbound = Walkways.minutes(gap.origin, place, trip.walkFactor);
+          const onward = Walkways.minutes(place, gap.next, trip.walkFactor);
+          const walk = outbound + onward;
+          for (const hour of HOURS) {
+            const arrival = Math.max(hour * 60, start + outbound);
+            if (arrival >= (hour + 1) * 60 || arrival >= end) continue;
+            const wait = fitted(ride.hours[code(hour)], view, hour);
+            if (wait === null || (view.mode === "forecast" && place.liveDown && hour === Math.floor(view.today.minute / 60))) continue;
+            const saved = worst - wait;
+            const cost = walk + wait + place.dwell;
+            if (arrival + wait + place.dwell + onward > end || saved <= 0) continue;
+            const option = { ride, window, arrival, outbound, onward, saved, cost, origin: gap.origin.shortName,
+              score: saved - Math.max(0, walk - straight) };
+            const prior = best.get(place.key);
+            if (option.score > 0 && (!prior || compareOptions(option, prior) < 0)) best.set(place.key, option);
+          }
+        }
+      }
+      return { window, options: [...best.values()].sort(compareOptions).slice(0, 2) };
+    });
+  }
+
+  function compareOptions(a, b) {
+    return b.score - a.score || a.cost - b.cost || a.arrival - b.arrival;
+  }
+
+  function suggestion(option) {
+    const item = node("li");
+    const { window, ride, arrival, outbound, onward, saved, origin } = option;
+    const from = outbound ? "Đi bộ " + outbound + " phút từ " + origin : "Ngay tại " + origin;
+    item.append(node("strong", window.label + " · " + Schedule.clock(arrival) + " · " + ride.name));
+    item.append(node("p", "Ít hơn khoảng " + saved + " phút chờ so với giờ đông nhất. " + from
+      + (onward ? ", thêm " + onward + " phút đi bộ tới chặng kế." : ".")));
+    return item;
+  }
+
+  function risks(trip) {
+    const byKey = new Map(data.rides.map(ride => [ride.key, ride]));
+    return trip.visits.flatMap(visit => {
+      const start = Schedule.minutes(visit.timedStart) || visit.forecast?.start || Schedule.minutes(visit.time);
+      const end = Schedule.minutes(visit.timedEnd) || start + 1;
+      if (!Number.isFinite(start)) return [];
+      return (visit.activities ?? []).flatMap(key => {
+        const ride = byKey.get(key);
+        const current = HOURS.filter(hour => hour * 60 < end && (hour + 1) * 60 > start)
+          .map(hour => ({ hour, rate: ride?.hours[code(hour)]?.downRate }))
+          .filter(({ rate }) => rate >= 0.25).sort((a, b) => b.rate - a.rate)[0];
+        return current ? [{ ride, visit, ...current }] : [];
+      });
+    }).sort((a, b) => b.rate - a.rate).slice(0, 2);
+  }
+
+  function renderQuick(trip, view) {
+    const parent = byId("stats-quick");
+    const detailsOpen = parent.querySelector("details")?.open ?? false;
+    parent.replaceChildren();
+    if (data.days < MINIMUM_DAYS) {
+      parent.append(node("p", "Mới có " + data.days + " ngày có mẫu. Khi đủ ít nhất 3 ngày, app sẽ so sánh giờ đông và gợi ý theo lịch nhà mình."));
+      return;
+    }
+    const curve = HOURS.map(hour => ({ hour, wait: fitted(data.parkCurve[code(hour)], view, hour) }))
+      .filter(item => item.wait !== null).sort((a, b) => a.wait - b.wait);
+    const best = curve[0];
+    const busiest = curve.at(-1);
+    const summary = node("p", curve.length < 2 ? "Chưa đủ khung có mẫu để so sánh mức đông."
+      : best.wait === busiest.wait ? "Các khung có mẫu đang tương đương nhau."
+        : "Đỡ đông nhất khoảng " + hourLabel(best.hour) + " · Đông nhất khoảng " + hourLabel(busiest.hour) + ".");
+    parent.append(summary);
+
+    const groups = opportunities(trip, view).filter(group => group.options.length);
+    const picks = groups.map(group => group.options[0]).sort(compareOptions);
+    const list = node("ul");
+    list.append(...picks.slice(0, 3).map(suggestion));
+    if (picks.length) parent.append(list);
+    else parent.append(node("p", "Chưa có gợi ý vừa khoảng trống và khớp các mốc trong lịch."));
+    if (groups.length > 3 || groups.some(group => group.options.length > 1)) {
+      const details = node("details");
+      details.open = detailsOpen;
+      details.append(node("summary", "Xem gợi ý theo từng khoảng trống"));
+      const all = node("ul");
+      all.append(...groups.flatMap(group => group.options.map(suggestion)));
+      details.append(all);
+      parent.append(details);
+    }
+    for (const { ride, visit, hour, rate } of risks(trip)) {
+      const warning = node("p", ride.name + " từng tạm dừng ở khung " + hourLabel(hour) + " trong "
+        + Math.round(rate * 100) + "% số ngày có quan sát. "
+        + (visit.timedStart ? "Kiểm tra giờ chờ trực tiếp trước đầu khung vé " + visit.timedStart + "."
+          : "Kiểm tra trạng thái trong tab Lịch trình trước khi đi."));
+      warning.className = "stats-risk";
+      parent.append(warning);
+    }
+  }
+
+  function render() {
+    const available = Boolean(data?.days);
+    byId("stats-content").hidden = !available;
+    if (!available) return;
+    const [start, end] = data.dateRange;
+    byId("stats-date-range").textContent = start === end ? "ngày " + dateLabel(start) : "từ " + dateLabel(start) + " đến " + dateLabel(end);
+    const view = settings(Date.now());
+    for (const button of document.querySelectorAll("[data-stats-mode]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.statsMode === view.mode));
+      if (button.dataset.statsMode === "forecast") button.disabled = !view.today;
+    }
+    byId("stats-mode-note").textContent = view.mode === "forecast"
+      ? "Hôm nay khoảng " + number.format(view.factor) + "× mức tham chiếu. Hiện từ khung giờ hiện tại."
+      : view.mode === "usual" ? "Trung vị có trọng số của các ngày đã lấy mẫu."
+        : "P75 là mức chờ phía cao trong mẫu. " + (view.today ? "" : "Dự báo cần giờ chờ trực tiếp và mẫu của giờ hiện tại.");
+    const toggle = byId("stats-all");
+    toggle.setAttribute("aria-pressed", String(showAll));
+    toggle.textContent = showAll ? "Chỉ trò nhà mình" : "Xem tất cả trò";
+    const trip = context();
+    const rows = getRows(trip);
+    byId("stats-empty").hidden = rows.length > 0;
+    byId("stats-empty").textContent = "Chưa có mẫu cho các trò trong tuyến.";
+    byId("stats-table").hidden = !rows.length;
+    byId("stats-hourly").hidden = !rows.length;
+    drawTable("stats-table", BLOCKS, rows, (ride, block) => blockValue(ride, block, view),
+      (ride, block) => ride.blocks[block.key]?.golden);
+    if (byId("stats-hourly").open) {
+      const columns = HOURS.map(hour => ({ label: hourLabel(hour), start: hour, end: hour + 1 }));
+      drawTable("stats-hour-table", columns, rows, (ride, column) => fitted(ride.hours[code(column.start)], view, column.start), () => false);
+    }
+    renderQuick(trip, view);
+  }
+
+  function open(getContext) {
+    context = getContext;
+    if (!initialized) {
+      initialized = true;
+      byId("stats-retry").addEventListener("click", load);
+      byId("stats-all").addEventListener("click", () => { showAll = !showAll; render(); });
+      byId("stats-hourly").addEventListener("toggle", () => { if (byId("stats-hourly").open) render(); });
+      byId("stats-modes").addEventListener("click", event => {
+        const button = event.target.closest("[data-stats-mode]");
+        if (button && !button.disabled) {
+          modeChoice = button.dataset.statsMode;
+          render();
+        }
+      });
+    }
+    load();
+  }
+
+  function update(clockOnly = false) {
+    if (!initialized || byId("stats-view").hidden || !data) return;
+    const time = Live.jstTime(Date.now()).slice(0, 5);
+    if (clockOnly && lastClock === time) return;
+    lastClock = time;
+    render();
+  }
+
+  return { open, update };
+})();

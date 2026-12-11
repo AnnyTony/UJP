@@ -101,6 +101,21 @@ const Live = (() => {
     return Number.isFinite(opens) && jstDate(opens) === date ? jstTime(opens) : "";
   }
 
+  function parkIsOpen(now = Date.now()) {
+    const hours = parkHours(jstDate(now));
+    const opens = Date.parse(hours?.openingTime);
+    const closes = Date.parse(hours?.closingTime);
+    if (Number.isFinite(opens) && now < opens) return false;
+    if (Number.isFinite(closes) && now >= closes) return false;
+    const hour = Number(jstTime(now).slice(0, 2));
+    return hour >= 8 && hour < 22;
+  }
+
+  function closing(date) {
+    const closes = Date.parse(parkHours(date)?.closingTime);
+    return Number.isFinite(closes) && jstDate(closes) === date ? jstTime(closes) : "";
+  }
+
   function isFresh(now = Date.now()) {
     return !failure && Boolean(cache.fetchedAt)
       && now - cache.fetchedAt < interval && jstDate(now) === jstDate(cache.fetchedAt);
@@ -257,6 +272,6 @@ const Live = (() => {
     poll();
   }
 
-  return { start, wait, describe, performances, showtimes, opening, jstTime, jstDate, isFresh, summary,
+  return { start, wait, describe, performances, showtimes, opening, closing, parkIsOpen, jstTime, jstDate, isFresh, summary,
     fetchedAt: () => cache.fetchedAt ?? 0, offline: () => failure === "Mất kết nối mạng" };
 })();
