@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-11T23:42:19.600Z",
+ "updatedAt": "2026-12-11T23:57:25.997Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-12"
@@ -33,8 +33,8 @@
    "p75": 25
   },
   "08": {
-   "wMedian": 50,
-   "p75": 50
+   "wMedian": 60,
+   "p75": 60
   }
  },
  "rides": {
@@ -46,8 +46,8 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 20,
-     "p75": 20,
+     "wMedian": 33,
+     "p75": 33,
      "golden": true
     },
     "midday": {
@@ -99,12 +99,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 20,
-     "p75": 20,
-     "min": 20,
-     "max": 20,
+     "wMedian": 33,
+     "p75": 33,
+     "min": 32.5,
+     "max": 32.5,
      "days": 1,
-     "relRatio": 0.44,
+     "relRatio": 0.73,
      "downRate": 0
     }
    }
@@ -117,8 +117,8 @@
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 10,
-     "p75": 10,
+     "wMedian": 20,
+     "p75": 20,
      "golden": true
     },
     "midday": {
@@ -193,12 +193,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 10,
-     "p75": 10,
-     "min": 10,
-     "max": 10,
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
      "days": 1,
-     "relRatio": 0.15,
+     "relRatio": 0.31,
      "downRate": 0
     }
    }
@@ -211,8 +211,8 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 30,
-     "p75": 30,
+     "wMedian": 25,
+     "p75": 25,
      "golden": false
     },
     "midday": {
@@ -287,12 +287,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 30,
-     "p75": 30,
-     "min": 30,
-     "max": 30,
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
      "days": 1,
-     "relRatio": 1.2,
+     "relRatio": 1,
      "downRate": 0
     }
    }
@@ -376,8 +376,8 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 100,
-     "p75": 100,
+     "wMedian": 135,
+     "p75": 135,
      "golden": false
     },
     "midday": {
@@ -443,12 +443,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 100,
-     "p75": 100,
-     "min": 100,
-     "max": 100,
+     "wMedian": 135,
+     "p75": 135,
+     "min": 135,
+     "max": 135,
      "days": 1,
-     "relRatio": 0.77,
+     "relRatio": 1.04,
      "downRate": 0
     }
    }
@@ -527,13 +527,13 @@
   "568847eb-f470-44c8-bd67-33bd95bf205f": {
    "key": "dream",
    "name": "Hollywood Dream - The Ride",
-   "dayMedian": 60,
+   "dayMedian": 65,
    "bestHour": "12",
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 50,
-     "p75": 50,
+     "wMedian": 60,
+     "p75": 60,
      "golden": false
     },
     "midday": {
@@ -559,7 +559,7 @@
      "min": 50,
      "max": 50,
      "days": 1,
-     "relRatio": 0.83,
+     "relRatio": 0.77,
      "downRate": 0
     },
     "13": {
@@ -568,7 +568,7 @@
      "min": 50,
      "max": 50,
      "days": 1,
-     "relRatio": 0.83,
+     "relRatio": 0.77,
      "downRate": 0
     },
     "15": {
@@ -577,7 +577,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.17,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "16": {
@@ -586,7 +586,7 @@
      "min": 85,
      "max": 85,
      "days": 1,
-     "relRatio": 1.42,
+     "relRatio": 1.31,
      "downRate": 0
     },
     "17": {
@@ -595,16 +595,16 @@
      "min": 90,
      "max": 90,
      "days": 1,
-     "relRatio": 1.5,
+     "relRatio": 1.38,
      "downRate": 0
     },
     "08": {
-     "wMedian": 50,
-     "p75": 50,
-     "min": 50,
-     "max": 50,
+     "wMedian": 60,
+     "p75": 60,
+     "min": 60,
+     "max": 60,
      "days": 1,
-     "relRatio": 0.83,
+     "relRatio": 0.92,
      "downRate": 0
     }
    }
@@ -612,13 +612,13 @@
   "644bb2aa-6882-488b-b8c7-d758be2dde45": {
    "key": null,
    "name": "Hollywood Dream - The Ride: Backdrop",
-   "dayMedian": 75,
+   "dayMedian": 78,
    "bestHour": "12",
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 70,
-     "p75": 70,
+     "wMedian": 75,
+     "p75": 75,
      "golden": false
     },
     "midday": {
@@ -644,7 +644,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.87,
+     "relRatio": 0.84,
      "downRate": 0
     },
     "13": {
@@ -653,7 +653,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.87,
+     "relRatio": 0.84,
      "downRate": 0
     },
     "15": {
@@ -662,7 +662,7 @@
      "min": 80,
      "max": 80,
      "days": 1,
-     "relRatio": 1.07,
+     "relRatio": 1.03,
      "downRate": 0
     },
     "16": {
@@ -671,7 +671,7 @@
      "min": 90,
      "max": 90,
      "days": 1,
-     "relRatio": 1.2,
+     "relRatio": 1.16,
      "downRate": 0
     },
     "17": {
@@ -680,16 +680,16 @@
      "min": 105,
      "max": 105,
      "days": 1,
-     "relRatio": 1.4,
+     "relRatio": 1.35,
      "downRate": 0
     },
     "08": {
-     "wMedian": 70,
-     "p75": 70,
-     "min": 70,
-     "max": 70,
+     "wMedian": 75,
+     "p75": 75,
+     "min": 75,
+     "max": 75,
      "days": 1,
-     "relRatio": 0.93,
+     "relRatio": 0.97,
      "downRate": 0
     }
    }
@@ -881,9 +881,9 @@
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 20,
-     "p75": 20,
-     "golden": false
+     "wMedian": 18,
+     "p75": 18,
+     "golden": true
     },
     "midday": {
      "wMedian": 15,
@@ -957,12 +957,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 20,
-     "p75": 20,
-     "min": 20,
-     "max": 20,
+     "wMedian": 18,
+     "p75": 18,
+     "min": 17.5,
+     "max": 17.5,
      "days": 1,
-     "relRatio": 0.8,
+     "relRatio": 0.72,
      "downRate": 0
     }
    }
@@ -970,19 +970,19 @@
   "8a494b8b-1d33-4c90-acaf-df3d30df5060": {
    "key": "cupcake",
    "name": "Hello Kitty's Cupcake Dream",
-   "dayMedian": 25,
+   "dayMedian": 15,
    "bestHour": "12",
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 25,
-     "p75": 25,
+     "wMedian": 15,
+     "p75": 15,
      "golden": false
     },
     "midday": {
      "wMedian": 15,
      "p75": 15,
-     "golden": true
+     "golden": false
     },
     "afternoon": {
      "wMedian": 28,
@@ -1002,7 +1002,7 @@
      "min": 15,
      "max": 15,
      "days": 1,
-     "relRatio": 0.6,
+     "relRatio": 1,
      "downRate": 0
     },
     "13": {
@@ -1011,7 +1011,7 @@
      "min": 15,
      "max": 15,
      "days": 1,
-     "relRatio": 0.6,
+     "relRatio": 1,
      "downRate": 0
     },
     "15": {
@@ -1020,7 +1020,7 @@
      "min": 30,
      "max": 30,
      "days": 1,
-     "relRatio": 1.2,
+     "relRatio": 2,
      "downRate": 0
     },
     "16": {
@@ -1029,7 +1029,7 @@
      "min": 25,
      "max": 25,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 1.67,
      "downRate": 0
     },
     "17": {
@@ -1038,7 +1038,7 @@
      "min": 35,
      "max": 35,
      "days": 1,
-     "relRatio": 1.4,
+     "relRatio": 2.33,
      "downRate": 0
     },
     "18": {
@@ -1047,14 +1047,14 @@
      "min": 15,
      "max": 15,
      "days": 1,
-     "relRatio": 0.6,
+     "relRatio": 1,
      "downRate": 0
     },
     "08": {
-     "wMedian": 25,
-     "p75": 25,
-     "min": 25,
-     "max": 25,
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
      "days": 1,
      "relRatio": 1,
      "downRate": 0
@@ -1243,8 +1243,8 @@
    "worstHour": "13",
    "blocks": {
     "morning": {
-     "wMedian": 35,
-     "p75": 35,
+     "wMedian": 33,
+     "p75": 33,
      "golden": true
     },
     "midday": {
@@ -1319,12 +1319,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 35,
-     "p75": 35,
-     "min": 35,
-     "max": 35,
+     "wMedian": 33,
+     "p75": 33,
+     "min": 32.5,
+     "max": 32.5,
      "days": 1,
-     "relRatio": 0.64,
+     "relRatio": 0.6,
      "downRate": 0
     }
    }
@@ -1337,8 +1337,8 @@
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 20,
-     "p75": 20,
+     "wMedian": 25,
+     "p75": 25,
      "golden": true
     },
     "midday": {
@@ -1413,12 +1413,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 20,
-     "p75": 20,
-     "min": 20,
-     "max": 20,
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
      "days": 1,
-     "relRatio": 0.44,
+     "relRatio": 0.56,
      "downRate": 0
     }
    }
@@ -1431,8 +1431,8 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 15,
-     "p75": 15,
+     "wMedian": 33,
+     "p75": 33,
      "golden": true
     },
     "midday": {
@@ -1507,12 +1507,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 15,
-     "p75": 15,
-     "min": 15,
-     "max": 15,
+     "wMedian": 33,
+     "p75": 33,
+     "min": 32.5,
+     "max": 32.5,
      "days": 1,
-     "relRatio": 0.2,
+     "relRatio": 0.44,
      "downRate": 0
     }
    }
@@ -1699,8 +1699,8 @@
    "worstHour": "13",
    "blocks": {
     "morning": {
-     "wMedian": 40,
-     "p75": 40,
+     "wMedian": 60,
+     "p75": 60,
      "golden": true
     },
     "midday": {
@@ -1766,12 +1766,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 40,
-     "p75": 40,
-     "min": 40,
-     "max": 40,
+     "wMedian": 60,
+     "p75": 60,
+     "min": 60,
+     "max": 60,
      "days": 1,
-     "relRatio": 0.36,
+     "relRatio": 0.55,
      "downRate": 0
     }
    }
@@ -1784,8 +1784,8 @@
    "worstHour": "08",
    "blocks": {
     "morning": {
-     "wMedian": 280,
-     "p75": 280,
+     "wMedian": 285,
+     "p75": 285,
      "golden": false
     },
     "midday": {
@@ -1851,12 +1851,12 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 280,
-     "p75": 280,
-     "min": 280,
-     "max": 280,
+     "wMedian": 285,
+     "p75": 285,
+     "min": 285,
+     "max": 285,
      "days": 1,
-     "relRatio": 1.7,
+     "relRatio": 1.73,
      "downRate": 0
     }
    }
@@ -1868,6 +1868,11 @@
    "bestHour": "15",
    "worstHour": "18",
    "blocks": {
+    "morning": {
+     "wMedian": 15,
+     "p75": 15,
+     "golden": true
+    },
     "midday": {
      "wMedian": 20,
      "p75": 20,
@@ -1937,6 +1942,15 @@
      "max": 20,
      "days": 1,
      "relRatio": 1,
+     "downRate": 0
+    },
+    "08": {
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
+     "days": 1,
+     "relRatio": 0.75,
      "downRate": 0
     }
    }
