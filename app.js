@@ -48,6 +48,12 @@ const CLOCK = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Tokyo", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit"
 });
 const DISTANCE_FORMAT = new Intl.NumberFormat("vi-VN");
+const CROWD_LEVELS = [
+  { upper: 30, label: "Thưa", tone: "low", range: "Dưới 30′" },
+  { upper: 60, label: "Vừa", tone: "medium", range: "30–59′" },
+  { upper: 100, label: "Đông", tone: "high", range: "60–99′" },
+  { upper: Infinity, label: "Rất đông", tone: "peak", range: "Từ 100′" }
+];
 
 let toastTimer;
 let undoToast;
@@ -577,10 +583,7 @@ function passedLabel(visit) {
 }
 
 function crowdLevel(minutes) {
-  if (minutes < 30) return { label: "Thưa", tone: "low" };
-  if (minutes < 60) return { label: "Vừa", tone: "medium" };
-  if (minutes < 100) return { label: "Đông", tone: "high" };
-  return { label: "Rất đông", tone: "peak" };
+  return CROWD_LEVELS.find(level => minutes < level.upper) ?? CROWD_LEVELS.at(-1);
 }
 
 function crowdEstimate() {
@@ -740,16 +743,16 @@ function renderWaitChart() {
     const past = routeFilter && isPassed(row.visit);
     item.classList.toggle("is-played", checked);
     item.classList.toggle("is-past", past);
-    const name = row.activity.name + (row.visit ? " · #" + row.visit.number + " " + row.visit.shortName : "");
     const express = row.visit && EXPRESS_KEYS.has(row.key) && (!row.status || row.status === "OPERATING");
     button.addEventListener("click", () => row.external ? openLiveRide(row.activity) : openRide(row.key, row.visit, button));
     const header = element("span", "wait-row-label");
     const title = element("strong", "", row.activity.name);
     header.append(title);
-    const kind = row.external ? "Chưa có trong danh mục" : rideInfo(row.key).intensity + " · " + activityKind(row.key);
-    const context = row.visit ? "#" + row.visit.number + " " + row.visit.shortName + " · " + kind : kind;
-    header.append(element("span", "wait-ride-stop", context));
-    const summary = element("span", "wait-row-summary");
+    const kind = row.external ? "Ngoài danh mục" : activityKind(row.key);
+    const context = row.visit ? ["#" + row.visit.number + " " + row.visit.shortName] : row.external ? [] : ["Ngoài tuyến"];
+    context.push(kind === "Trò chơi" ? rideInfo(row.key).intensity : kind);
+    const meta = element("span", "wait-ride-stop");
+    meta.append(element("span", "", context.join(" · ")));
     const level = row.minutes == null ? null : crowdLevel(row.minutes);
     const minutes = element("span", "wait-metrics");
     if (row.minutes != null || (!SHOW_KEYS.has(row.key) && !MEET_KEYS.has(row.key) && !row.activity.noQueue)) {
@@ -758,15 +761,14 @@ function renderWaitChart() {
       minutes.append(normal);
     }
     if (express) minutes.append(waitMetric("Express (ước tính)", "~" + Schedule.estimateExpress(row.minutes, ratio) + " phút", "wait-express"));
-    const statusText = row.label === "Đang mở" ? "Trò đang mở" : row.label;
+    const statusText = row.label === "Đang mở" ? "Đang mở" : row.label;
     const status = element("span", "wait-row-status", row.listLabel || (row.status || row.next != null ? statusText : "Chưa có số liệu"));
-    status.dataset.tone = level?.tone ?? "down";
+    status.dataset.status = statusText === "Đang mở" ? "open" : row.status ?? "unknown";
     if (row.reason) status.title = row.reason;
-    summary.append(status);
-    if (!row.visit && !row.external) summary.append(element("span", "data-source", "Ngoài tuyến"));
+    meta.append(status);
+    header.append(meta);
     button.append(header);
     if (minutes.childElementCount) button.append(minutes);
-    button.append(summary);
     if (!row.external && (SHOW_KEYS.has(row.key) || (row.visit?.timedStart && EXPRESS_KEYS.has(row.key)))) {
       const timing = element("span", "wait-row-countdown");
       timing.hidden = true;
@@ -804,12 +806,33 @@ function visitTimeSlot(visit) {
 
 function timeSlotLabel(slot, now, date) {
   const ticket = slot.type === "ticket";
-  const onDate = Live.jstDate(slot.start) !== date ? " " + Live.jstDate(slot.start).slice(8) + "/"
-    + Live.jstDate(slot.start).slice(5, 7) : "";
+  const slotDate = Live.jstDate(slot.start);
+  const onDate = slotDate !== date ? " " + slotDate.slice(8) + "/" + slotDate.slice(5, 7) : "";
   const clock = Live.jstTime(slot.start) + onDate;
+  if (slot.type === "planned") return "Dự kiến " + clock + " · " + durationText(slot.start - now);
   if (now >= slot.end) return ticket ? "Đã hết khung vé" : "Đã qua giờ diễn";
   if (now >= slot.start) return ticket ? "Đang mở vé · " + durationText(slot.end - now) + " để vào" : "Đang diễn · Từ " + clock;
   return (ticket ? "Mở vé " : "Diễn ") + clock + " · " + durationText(slot.start - now);
+}
+
+function agendaSlots(now) {
+  const fixed = [];
+  const planned = [];
+  for (const visit of visits) {
+    if (!isPending(visit)) continue;
+    const slot = visitTimeSlot(visit);
+    if (slot) {
+      if (slot.end > now) fixed.push({ ...slot, visit });
+      continue;
+    }
+    if (visit.forecast?.excluded || !Number.isFinite(visit.forecast?.start)) continue;
+    const start = atJapanTime(Schedule.clock(visit.forecast.start));
+    if (start > now) planned.push({ type: "planned", start, visit });
+  }
+  const byStart = (a, b) => a.start - b.start;
+  const next = fixed.sort(byStart).slice(0, 3);
+  next.push(...planned.sort(byStart).slice(0, 3 - next.length));
+  return next.sort(byStart);
 }
 
 function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
@@ -818,10 +841,7 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
   if (clockOnly && waitClockMinute === minute) return;
   waitClockMinute = minute;
   const date = Live.jstDate(now);
-  const slots = visits.flatMap(visit => {
-    const slot = isPending(visit) ? visitTimeSlot(visit) : null;
-    return slot && slot.end > now ? [{ ...slot, visit }] : [];
-  }).sort((a, b) => a.start - b.start).slice(0, 3);
+  const slots = agendaSlots(now);
   const list = $("wait-milestones");
   const keys = slots.map(slot => [slot.visit.key, slot.type, slot.start, slot.end, slot.visit.shortName].join(":")).join("|");
   if (keys !== waitScheduleKey) {
@@ -831,7 +851,7 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
       step.dataset.kind = slot.type;
       const mark = element("span", "wait-time-icon");
       mark.setAttribute("aria-hidden", "true");
-      mark.append(icon(slot.type === "ticket" ? "ticket" : "spark"));
+      mark.append(icon(slot.type === "ticket" ? "ticket" : slot.type === "show" ? "spark" : "pin"));
       const button = routeAction("", () => {
         const visit = visits.find(item => item.key === slot.visit.key);
         if (visit) openDetail(visit, button);
@@ -864,6 +884,14 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
     if (timing.textContent !== text) timing.textContent = text;
     timing.dataset.kind = slot?.type ?? "";
   }
+}
+
+function renderWaitScale() {
+  $("wait-scale").replaceChildren(...CROWD_LEVELS.map(level => {
+    const item = element("li", "", level.range);
+    item.dataset.tone = level.tone;
+    return item;
+  }));
 }
 
 function openLiveRide(activity) {
@@ -4035,6 +4063,7 @@ async function registerOffline() {
 }
 
 bindEvents();
+renderWaitScale();
 showView("map");
 const createInitialBaseline = state.baselineSchedule?.model !== 10;
 if (createInitialBaseline) state.baselineSchedule = makeBaseline();

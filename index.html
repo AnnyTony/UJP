@@ -343,10 +343,12 @@
         </section>
 
         <section class="panel live-panel" aria-labelledby="live-title">
-          <h2 id="live-title">Giờ chờ trong công viên</h2>
-          <p id="wait-progress" class="wait-progress" role="status"></p>
-          <p id="live-summary" class="data-source" role="status"></p>
-          <p id="crowd-estimate" hidden></p>
+          <header class="wait-heading">
+            <h2 id="live-title">Giờ chờ trong công viên</h2>
+            <p id="wait-progress" class="wait-progress" role="status"></p>
+            <p id="live-summary" class="data-source" role="status"></p>
+            <p id="crowd-estimate" hidden></p>
+          </header>
           <div class="wait-agenda" aria-label="Mốc giờ sắp tới">
             <div id="wait-current" class="wait-now">
               <span class="wait-time-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
@@ -354,7 +356,10 @@
             </div>
             <ol id="wait-milestones" class="wait-milestones" hidden></ol>
           </div>
-          <p class="data-source wait-legend"><strong>Hàng thường</strong> là số được báo · <strong>Express</strong> là ước tính.</p>
+          <div class="wait-legend">
+            <span>Màu hàng thường</span>
+            <ul id="wait-scale" aria-label="Ngưỡng màu theo phút chờ"></ul>
+          </div>
           <div class="wait-filters" role="group" aria-label="Lọc giờ chờ">
             <button type="button" class="chip" data-wait-filter="route" aria-pressed="true">Trong tuyến hôm nay</button>
             <button type="button" class="chip" data-wait-filter="busy" aria-pressed="false">Đông nhất</button>
@@ -394,7 +399,7 @@
     </div>
 
     <footer class="page-footer">
-        <span id="app-version">v3.9.7</span>
+        <span id="app-version">v3.9.8</span>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>
