@@ -1,0 +1,281 @@
+{
+ "date": "2026-12-11",
+ "rides": {
+  "1158df36-8506-4d7c-97ff-143194d71060": {
+   "name": "JAWS",
+   "key": "jaws",
+   "hours": {
+    "12": {
+     "samples": [
+      45
+     ],
+     "down": false
+    }
+   }
+  },
+  "1a01f6d5-7149-41a6-a4d8-ba0a37a8a22e": {
+   "name": "Snoopy's Flying Ace Adventure",
+   "key": null,
+   "hours": {
+    "12": {
+     "samples": [
+      65
+     ],
+     "down": false
+    }
+   }
+  },
+  "2cffef69-0e7c-4eb5-92bb-cd7610ce2544": {
+   "name": "Jurassic Park - The Ride",
+   "key": "jurassicRide",
+   "hours": {
+    "12": {
+     "samples": [
+      25
+     ],
+     "down": false
+    }
+   }
+  },
+  "413fc496-091b-42d2-9802-97b58d60ce84": {
+   "name": "SING on Tour",
+   "key": "sing",
+   "hours": {
+    "12": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "50b48b8f-975f-480e-9c77-0cb8d8d85dda": {
+   "name": "Mario Kart: Koopa's Challenge™",
+   "key": "mario",
+   "hours": {
+    "12": {
+     "samples": [
+      130
+     ],
+     "down": false
+    }
+   }
+  },
+  "515ead6c-5ed1-4d51-8187-593ee1fdec30": {
+   "name": "Playing with Curious George™",
+   "key": "george",
+   "hours": {
+    "12": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "568847eb-f470-44c8-bd67-33bd95bf205f": {
+   "name": "Hollywood Dream - The Ride",
+   "key": "dream",
+   "hours": {
+    "12": {
+     "samples": [
+      50
+     ],
+     "down": false
+    }
+   }
+  },
+  "644bb2aa-6882-488b-b8c7-d758be2dde45": {
+   "name": "Hollywood Dream - The Ride: Backdrop",
+   "key": null,
+   "hours": {
+    "12": {
+     "samples": [
+      65
+     ],
+     "down": false
+    }
+   }
+  },
+  "7c98a4dd-cc2a-4c0b-8d70-e825a33dc55b": {
+   "name": "Flight of the Hippogriff™",
+   "key": "hippogriff",
+   "hours": {
+    "12": {
+     "samples": [
+      75
+     ],
+     "down": false
+    }
+   }
+  },
+  "7fb500a9-0716-4b1b-b905-0b3b0e3b174a": {
+   "name": "Harry Potter and the Forbidden Journey™",
+   "key": "forbidden",
+   "hours": {
+    "12": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "860ccdb4-6b56-4274-b79e-b66945faaa61": {
+   "name": "SADAKO'S CURSE: DARK HORROR RIDE",
+   "key": null,
+   "hours": {
+    "12": {
+     "samples": [
+      15
+     ],
+     "down": false
+    }
+   }
+  },
+  "8a494b8b-1d33-4c90-acaf-df3d30df5060": {
+   "name": "Hello Kitty's Cupcake Dream",
+   "key": "cupcake",
+   "hours": {
+    "12": {
+     "samples": [
+      15
+     ],
+     "down": false
+    }
+   }
+  },
+  "8a917001-0510-4fab-93bb-908997efe8f5": {
+   "name": "Ollivanders™",
+   "key": "ollivanders",
+   "hours": {
+    "12": {
+     "samples": [
+      15
+     ],
+     "down": false
+    }
+   }
+  },
+  "9d976da6-2881-401b-b660-c691698cf912": {
+   "name": "Freeze Ray Sliders",
+   "key": null,
+   "hours": {
+    "12": {
+     "samples": [
+      55
+     ],
+     "down": false
+    }
+   }
+  },
+  "9fcbfbff-3212-42d4-83ce-02912477037d": {
+   "name": "The Flying Dinosaur",
+   "key": "dinosaur",
+   "hours": {
+    "12": {
+     "samples": [
+      70
+     ],
+     "down": false
+    }
+   }
+  },
+  "a5fd26f6-ef34-4606-9c70-e23355d8a9b9": {
+   "name": "Despicable Me: Minion Mayhem",
+   "key": "mayhem",
+   "hours": {
+    "12": {
+     "samples": [
+      45
+     ],
+     "down": false
+    }
+   }
+  },
+  "b0b9b5b7-dabf-4f1f-a56d-39c9842f4ecb": {
+   "name": "The Flying Snoopy",
+   "key": "snoopy",
+   "hours": {
+    "12": {
+     "samples": [
+      75
+     ],
+     "down": false
+    }
+   }
+  },
+  "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306": {
+   "name": "Illumination’s Villain-Con Minion Blast",
+   "key": "blast",
+   "hours": {
+    "12": {
+     "samples": [
+      45
+     ],
+     "down": false
+    }
+   }
+  },
+  "d3c43748-0d52-4446-9231-c9f815901364": {
+   "name": "Hello Kitty's Ribbon Collection",
+   "key": null,
+   "hours": {
+    "12": {
+     "samples": [
+      45
+     ],
+     "down": false
+    }
+   }
+  },
+  "dfce9bc6-a057-4589-b694-8015a858e9a8": {
+   "name": "Yoshi's Adventure™",
+   "key": "yoshi",
+   "hours": {
+    "12": {
+     "samples": [
+      135
+     ],
+     "down": false
+    }
+   }
+  },
+  "e1bee688-c11a-477a-bec3-866037d2601d": {
+   "name": "Mine Cart Madness™",
+   "key": "mine",
+   "hours": {
+    "12": {
+     "samples": [
+      170
+     ],
+     "down": false
+    }
+   }
+  },
+  "ebccdedb-aec3-4ed7-85c0-4f66ed136af2": {
+   "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
+   "key": null,
+   "hours": {
+    "12": {
+     "samples": [
+      20
+     ],
+     "down": false
+    }
+   }
+  },
+  "fa2f7e51-5e6b-4743-b0af-fd9a7bc4fb84": {
+   "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
+   "key": null,
+   "hours": {
+    "12": {
+     "samples": [
+      35
+     ],
+     "down": false
+    }
+   }
+  }
+ }
+}

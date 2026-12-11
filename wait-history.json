@@ -1,0 +1,593 @@
+{
+ "version": 1,
+ "updatedAt": "2026-12-11T03:56:56.280Z",
+ "dateRange": [
+  "2026-12-11",
+  "2026-12-11"
+ ],
+ "daysCollected": 1,
+ "weekendHolidayDays": 1,
+ "parkCurve": {
+  "12": {
+   "wMedian": 130,
+   "p75": 130
+  }
+ },
+ "rides": {
+  "1158df36-8506-4d7c-97ff-143194d71060": {
+   "key": "jaws",
+   "name": "JAWS",
+   "dayMedian": 45,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 45,
+     "p75": 45,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 45,
+     "p75": 45,
+     "min": 45,
+     "max": 45,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "1a01f6d5-7149-41a6-a4d8-ba0a37a8a22e": {
+   "key": null,
+   "name": "Snoopy's Flying Ace Adventure",
+   "dayMedian": 65,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 65,
+     "p75": 65,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "2cffef69-0e7c-4eb5-92bb-cd7610ce2544": {
+   "key": "jurassicRide",
+   "name": "Jurassic Park - The Ride",
+   "dayMedian": 25,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 25,
+     "p75": 25,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "413fc496-091b-42d2-9802-97b58d60ce84": {
+   "key": "sing",
+   "name": "SING on Tour",
+   "dayMedian": 30,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 30,
+     "p75": 30,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "50b48b8f-975f-480e-9c77-0cb8d8d85dda": {
+   "key": "mario",
+   "name": "Mario Kart: Koopa's Challenge™",
+   "dayMedian": 130,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 130,
+     "p75": 130,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 130,
+     "p75": 130,
+     "min": 130,
+     "max": 130,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "515ead6c-5ed1-4d51-8187-593ee1fdec30": {
+   "key": "george",
+   "name": "Playing with Curious George™",
+   "dayMedian": 30,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 30,
+     "p75": 30,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "568847eb-f470-44c8-bd67-33bd95bf205f": {
+   "key": "dream",
+   "name": "Hollywood Dream - The Ride",
+   "dayMedian": 50,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 50,
+     "p75": 50,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "644bb2aa-6882-488b-b8c7-d758be2dde45": {
+   "key": null,
+   "name": "Hollywood Dream - The Ride: Backdrop",
+   "dayMedian": 65,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 65,
+     "p75": 65,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "7c98a4dd-cc2a-4c0b-8d70-e825a33dc55b": {
+   "key": "hippogriff",
+   "name": "Flight of the Hippogriff™",
+   "dayMedian": 75,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 75,
+     "p75": 75,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 75,
+     "p75": 75,
+     "min": 75,
+     "max": 75,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "7fb500a9-0716-4b1b-b905-0b3b0e3b174a": {
+   "key": "forbidden",
+   "name": "Harry Potter and the Forbidden Journey™",
+   "dayMedian": 30,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 30,
+     "p75": 30,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "860ccdb4-6b56-4274-b79e-b66945faaa61": {
+   "key": null,
+   "name": "SADAKO'S CURSE: DARK HORROR RIDE",
+   "dayMedian": 15,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 15,
+     "p75": 15,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "8a494b8b-1d33-4c90-acaf-df3d30df5060": {
+   "key": "cupcake",
+   "name": "Hello Kitty's Cupcake Dream",
+   "dayMedian": 15,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 15,
+     "p75": 15,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "8a917001-0510-4fab-93bb-908997efe8f5": {
+   "key": "ollivanders",
+   "name": "Ollivanders™",
+   "dayMedian": 15,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 15,
+     "p75": 15,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "9d976da6-2881-401b-b660-c691698cf912": {
+   "key": null,
+   "name": "Freeze Ray Sliders",
+   "dayMedian": 55,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 55,
+     "p75": 55,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 55,
+     "p75": 55,
+     "min": 55,
+     "max": 55,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "9fcbfbff-3212-42d4-83ce-02912477037d": {
+   "key": "dinosaur",
+   "name": "The Flying Dinosaur",
+   "dayMedian": 70,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 70,
+     "p75": 70,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 70,
+     "p75": 70,
+     "min": 70,
+     "max": 70,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "a5fd26f6-ef34-4606-9c70-e23355d8a9b9": {
+   "key": "mayhem",
+   "name": "Despicable Me: Minion Mayhem",
+   "dayMedian": 45,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 45,
+     "p75": 45,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 45,
+     "p75": 45,
+     "min": 45,
+     "max": 45,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "b0b9b5b7-dabf-4f1f-a56d-39c9842f4ecb": {
+   "key": "snoopy",
+   "name": "The Flying Snoopy",
+   "dayMedian": 75,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 75,
+     "p75": 75,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 75,
+     "p75": 75,
+     "min": 75,
+     "max": 75,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306": {
+   "key": "blast",
+   "name": "Illumination’s Villain-Con Minion Blast",
+   "dayMedian": 45,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 45,
+     "p75": 45,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 45,
+     "p75": 45,
+     "min": 45,
+     "max": 45,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "d3c43748-0d52-4446-9231-c9f815901364": {
+   "key": null,
+   "name": "Hello Kitty's Ribbon Collection",
+   "dayMedian": 45,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 45,
+     "p75": 45,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 45,
+     "p75": 45,
+     "min": 45,
+     "max": 45,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "dfce9bc6-a057-4589-b694-8015a858e9a8": {
+   "key": "yoshi",
+   "name": "Yoshi's Adventure™",
+   "dayMedian": 135,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 135,
+     "p75": 135,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 135,
+     "p75": 135,
+     "min": 135,
+     "max": 135,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "e1bee688-c11a-477a-bec3-866037d2601d": {
+   "key": "mine",
+   "name": "Mine Cart Madness™",
+   "dayMedian": 170,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 170,
+     "p75": 170,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 170,
+     "p75": 170,
+     "min": 170,
+     "max": 170,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "ebccdedb-aec3-4ed7-85c0-4f66ed136af2": {
+   "key": null,
+   "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
+   "dayMedian": 20,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 20,
+     "p75": 20,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  },
+  "fa2f7e51-5e6b-4743-b0af-fd9a7bc4fb84": {
+   "key": null,
+   "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
+   "dayMedian": 35,
+   "bestHour": "12",
+   "worstHour": "12",
+   "blocks": {
+    "midday": {
+     "wMedian": 35,
+     "p75": 35,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 35,
+     "p75": 35,
+     "min": 35,
+     "max": 35,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    }
+   }
+  }
+ }
+}
