@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./styles.css">
   <link rel="preload" href="./vendor/leaflet.js" as="script">
+  <link rel="preload" href="./map/usj.webp" as="image">
   <script defer src="./stops.js"></script>
   <script defer src="./walkways.js"></script>
   <script defer src="./live.js"></script>
@@ -78,6 +79,14 @@
       </section>
     </div>
 
+    <section class="park-search" aria-label="Tìm trong công viên">
+      <label class="visually-hidden" for="park-search">Tìm trò, show hoặc điểm dừng</label>
+      <input id="park-search" type="search" placeholder="Tìm trò, show hoặc điểm dừng" autocomplete="off" aria-controls="search-results">
+      <div class="search-results" id="search-results" hidden>
+        <p class="data-source" id="search-empty" role="status" hidden>Chưa tìm thấy. Thử tên khác.</p>
+        <ul id="search-list"></ul>
+      </div>
+    </section>
     <div class="dashboard">
       <div class="workspace">
         <section id="live-proposal" class="panel replan-banner" aria-labelledby="live-proposal-title" hidden>
@@ -106,13 +115,13 @@
           <div class="panel-heading map-heading">
             <div><h2 id="map-title">Bản đồ công viên</h2><p id="map-summary"></p></div>
             <div class="map-controls">
-              <button id="map-return" type="button" class="button">Về lịch trình</button>
               <button id="gps-toggle" type="button" class="button gps-toggle" aria-pressed="false">
                 <svg class="icon" aria-hidden="true"><use href="#i-gps"></use></svg> <span>Bật GPS</span>
               </button>
               <button id="recenter" type="button" class="button recenter-button" aria-label="Về vị trí tôi" title="Về vị trí tôi" disabled>
                 <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg> <span>Về vị trí tôi</span>
               </button>
+              <button id="closest-wc" type="button" class="button map-wc"><span aria-hidden="true">🚻</span> WC gần nhất</button>
             </div>
           </div>
           <p id="gps-message" class="map-gps-status" role="status" hidden></p>
@@ -135,18 +144,23 @@
           </div>
           <div class="map-frame">
             <div id="map" aria-label="Bản đồ các điểm dừng">
-              <p id="map-loading" class="map-message" role="status">Đang mở bản đồ…</p>
+              <img id="map-placeholder" src="./map/usj.webp" alt="" fetchpriority="high">
+              <p id="map-loading" class="map-message" role="status">Đang tải bản đồ…</p>
             </div>
             <div class="map-filters" role="group" aria-label="Lọc ghim trên bản đồ">
               <button type="button" class="chip" data-map-filter="itinerary" aria-pressed="true">Lịch trình</button>
               <button type="button" class="chip" data-map-filter="wc" aria-pressed="false">WC</button>
               <button type="button" class="chip" data-map-filter="food" aria-pressed="false">Ăn uống</button>
             </div>
-            <button id="closest-wc" type="button" class="button map-wc"><span aria-hidden="true">🚻</span> WC gần nhất</button>
-            <span id="map-background-status" class="map-tile-notice" role="status" hidden></span>
             <button id="copy-stops" type="button" class="button calibration-button" hidden>Sao chép JSON của stops.js</button>
           </div>
           <div class="map-footer">
+            <p id="map-background-status" class="map-tile-notice" role="status" hidden></p>
+            <div class="map-attribution" aria-label="Nguồn bản đồ">
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+              <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a>
+              <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a>
+            </div>
             <ul class="legend" aria-label="Chú giải bản đồ">
               <li><span class="legend-dot express-timed"></span> Express hẹn giờ</li>
               <li><span class="legend-dot express-anytime"></span> Express linh hoạt</li>
@@ -161,30 +175,34 @@
             <div><h2 id="timeline-title">Lịch trình 25/12</h2><p id="timeline-summary"></p></div>
             <div class="timeline-actions">
               <button id="open-wishlist" class="button route-button" type="button">Trò muốn chơi</button>
-              <button id="replan" class="button" type="button">Cứu hộ lịch</button>
             </div>
           </div>
           <section class="timeline-tools" aria-label="Giờ tới cổng và các mốc trong ngày">
-            <form id="gate-form" class="gate-control">
-              <label for="gate-arrival">Tới cổng lúc (giờ Nhật)</label>
-              <div class="time-stepper">
-                <button type="button" class="button" data-gate-step="-5" aria-label="Tới cổng sớm hơn 5 phút">−5′</button>
-                <input id="gate-arrival" type="text" inputmode="numeric" maxlength="5" required aria-describedby="gate-hotel">
-                <button type="button" class="button" data-gate-step="5" aria-label="Tới cổng muộn hơn 5 phút">+5′</button>
-              </div>
-              <div class="time-shortcuts">
-                <button id="gate-default" type="button" class="button">Giờ dự kiến 08:00–08:15</button>
-                <button id="gate-now" type="button" class="button route-button">Đã tới cổng</button>
-                <button type="submit" class="button">Lưu giờ tới cổng</button>
-              </div>
-              <p id="gate-hotel" class="data-source"></p>
-              <details>
-                <summary>Giờ mở cổng thực tế</summary>
-                <label for="gate-open">Giờ bắt đầu cho khách vào (nếu đã biết)</label>
-                <input id="gate-open" type="time" aria-describedby="gate-hotel">
-                <button id="gate-open-now" type="button" class="button">Ghi giờ mở cổng</button>
-              </details>
-            </form>
+            <details id="advanced-tools" class="advanced-tools">
+              <summary>Tùy chỉnh nâng cao</summary>
+              <form id="gate-form" class="gate-control">
+                <label for="gate-arrival">Tới cổng lúc (giờ Nhật)</label>
+                <div class="time-stepper">
+                  <button type="button" class="button" data-gate-step="-5" aria-label="Tới cổng sớm hơn 5 phút">−5′</button>
+                  <input id="gate-arrival" type="text" inputmode="numeric" maxlength="5" required aria-describedby="gate-hotel">
+                  <button type="button" class="button" data-gate-step="5" aria-label="Tới cổng muộn hơn 5 phút">+5′</button>
+                </div>
+                <div class="time-shortcuts">
+                  <button id="gate-default" type="button" class="button">Giờ dự kiến 08:00–08:15</button>
+                  <button id="gate-now" type="button" class="button route-button">Đã tới cổng</button>
+                  <button type="submit" class="button">Lưu giờ tới cổng</button>
+                </div>
+                <p id="gate-hotel" class="data-source"></p>
+                <details>
+                  <summary>Giờ mở cổng thực tế</summary>
+                  <label for="gate-open">Giờ bắt đầu cho khách vào (nếu đã biết)</label>
+                  <input id="gate-open" type="time" aria-describedby="gate-hotel gate-open-confirm">
+                  <p id="gate-open-confirm" class="data-source" hidden></p>
+                  <button id="gate-open-now" type="button" class="button">Ghi giờ mở cổng</button>
+                </details>
+              </form>
+              <button id="replan" class="button" type="button">Cứu hộ lịch và giả lập giờ</button>
+            </details>
             <div class="day-heading">
               <h3>Các mốc trong ngày</h3>
               <p id="day-upcoming" class="data-source" aria-live="off"></p>
@@ -303,11 +321,16 @@
           <details class="quick-times" id="quick-times">
             <summary><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Chỉnh giờ vé và show</summary>
             <label for="evening-time">Giờ vào Nintendo buổi tối</label>
-            <div class="time-field"><input id="evening-time" type="time" aria-describedby="time-help"><button id="clear-evening" type="button" class="button clear-time" aria-label="Xóa giờ Nintendo tối">Xóa</button></div>
-            <label for="parade-time">Giờ diễu hành thực tế <span id="parade-source" class="data-source"></span></label>
-            <div class="time-field"><input id="parade-time" type="time" aria-describedby="time-help"><button id="clear-parade" type="button" class="button clear-time" aria-label="Khôi phục giờ diễu hành mặc định">Mặc định</button></div>
+            <div class="time-field"><input id="evening-time" type="time" aria-describedby="evening-confirm time-help"><button id="clear-evening" type="button" class="button clear-time" aria-label="Xóa giờ Nintendo tối">Xóa</button></div>
+            <p id="evening-confirm" class="data-source" hidden></p>
+            <div id="parade-time-field">
+              <label for="parade-time">Giờ diễu hành thực tế <span id="parade-source" class="data-source"></span></label>
+              <div class="time-field"><input id="parade-time" type="time" aria-describedby="parade-confirm time-help"><button id="clear-parade" type="button" class="button clear-time" aria-label="Khôi phục giờ diễu hành mặc định">Mặc định</button></div>
+              <p id="parade-confirm" class="data-source" hidden></p>
+            </div>
             <label for="christmas-time">Giờ show Giáng sinh <span id="christmas-source" class="data-source"></span></label>
-            <div class="time-field"><input id="christmas-time" type="time" aria-describedby="time-help"><button id="clear-christmas" type="button" class="button clear-time" aria-label="Khôi phục giờ Giáng sinh mặc định">Mặc định</button></div>
+            <div class="time-field"><input id="christmas-time" type="time" aria-describedby="christmas-confirm time-help"><button id="clear-christmas" type="button" class="button clear-time" aria-label="Khôi phục giờ Giáng sinh mặc định">Mặc định</button></div>
+            <p id="christmas-confirm" class="data-source" hidden></p>
             <p id="time-help">Dùng giờ Nhật. Giờ nhập tay được ưu tiên. Web chỉ xem giờ chờ và lịch diễn. Tự lấy vé vào Nintendo tối trong ứng dụng USJ.</p>
           </details>
         </section>
@@ -315,14 +338,14 @@
     </div>
 
     <footer class="page-footer">
-      <p class="install-help">Cài trên iPhone bằng Safari → Chia sẻ → Thêm vào Màn hình chính.</p>
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.9.1</span>
+        <span id="app-version">v3.9.2</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
+      <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>
       <button id="reset" type="button" class="button">Đặt lại ngày mới</button>
     </footer>
     <noscript>Bật JavaScript để xem bản đồ và lịch trình.</noscript>
@@ -406,7 +429,7 @@
     <ul id="confirm-express-windows"></ul>
     <form method="dialog" class="sheet-actions">
       <button type="submit" class="button route-button" value="keep" id="confirm-express-keep"></button>
-      <button type="submit" class="button" value="skip" id="confirm-express-skip">Lưu và bỏ qua vé</button>
+      <button type="submit" class="button" value="skip" id="confirm-express-skip">Bỏ qua</button>
       <button type="submit" class="button" value="cancel" autofocus>Quay lại</button>
     </form>
   </dialog>
@@ -427,6 +450,7 @@
     </div>
     <p id="amenity-summary" class="data-source"></p>
     <button id="amenity-guide" type="button" class="button route-button"><span aria-hidden="true">🧭</span> Dẫn đường</button>
+    <button id="amenity-insert" type="button" class="button" hidden>+ Thêm vào lịch</button>
   </dialog>
 
   <dialog id="nearby-dialog" class="sheet nearby-sheet" aria-labelledby="nearby-title">
@@ -497,6 +521,14 @@
     <textarea id="share-url" rows="3" readonly aria-label="Link chia sẻ lịch"></textarea>
   </dialog>
 
+  <dialog id="install-ios-dialog" class="sheet" aria-labelledby="install-ios-title">
+    <div class="sheet-header"><h2 id="install-ios-title">Thêm UJP vào màn hình chính</h2><form method="dialog"><button class="button close-button" aria-label="Đóng hướng dẫn">×</button></form></div>
+    <ol class="install-steps">
+      <li>Trong Safari, bấm biểu tượng <strong>Chia sẻ <span aria-hidden="true">⬆</span></strong>.</li>
+      <li>Cuộn menu, chọn <strong>Thêm vào Màn hình chính</strong> rồi bấm <strong>Thêm</strong>.</li>
+    </ol>
+  </dialog>
+
   <dialog id="import-dialog" class="sheet" aria-labelledby="import-title">
     <h2 id="import-title">Mở lịch từ máy kia?</h2>
     <p>Áp dụng phương án, giờ và tiến độ từ link. Ghi chú và checklist của máy này vẫn được lưu.</p>
@@ -523,10 +555,10 @@
     <button id="toast-undo" class="button" type="button" hidden>Hoàn tác</button>
   </div>
   <footer class="status-bar" aria-label="Trạng thái chuyến đi">
-    <button id="express-chip" type="button" class="express-chip" hidden></button>
     <div class="status-line">
       <span id="bar-clock">Giờ Nhật --:--</span>
       <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
+      <button id="express-chip" type="button" class="express-chip" hidden><span aria-hidden="true">🎫</span> <span id="bar-express-name"></span><span id="bar-express-time"></span></button>
       <span id="bar-done"></span>
       <span id="bar-gps">GPS: OFF</span>
       <span id="bar-plan">Phương án A</span>

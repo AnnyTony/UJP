@@ -48,7 +48,7 @@ const Schedule = (() => {
     const dwell = Math.max(0, visit.dwellMinutes ?? 15);
     const anchor = Number.isFinite(open);
     const meetAhead = visit.event === "parade" || visit.event === "christmas" ? 15 : visit.showExtra ? 5 : 0;
-    const deadline = visit.timedEnd ? minutes(visit.timedEnd) - 1
+    const deadline = visit.timedEnd ? minutes(visit.timedEnd)
       : open - (visit.event === "christmas" ? 0 : meetAhead);
     return {
       planStart, dwell, minDwell: Math.min(dwell, visit.minDwell ?? dwell), open, anchor, deadline,
@@ -244,7 +244,7 @@ const Schedule = (() => {
 
   function gapOptions({ origin, anchor, now, deadline, crowded, candidates }) {
     const due = deadline - 5;
-    return candidates.flatMap(place => {
+    const ranked = candidates.filter(place => place.kind !== "wc").flatMap(place => {
       const outbound = Walkways.minutes(origin, place, crowded);
       const back = Walkways.minutes(place, anchor, crowded);
       const arrival = now + outbound;
@@ -254,8 +254,13 @@ const Schedule = (() => {
         returns: slot.start + slot.dwell + back
       })).filter(option => option.returns <= due && option.wait >= (place.slots ? 5 : 0));
       return fits.length ? [fits.at(-1)] : [];
-    }).sort((a, b) => b.returns - a.returns || a.outbound + a.back - b.outbound - b.back || a.wait - b.wait)
-      .slice(0, 3);
+    }).sort((a, b) => b.returns - a.returns || a.outbound + a.back - b.outbound - b.back || a.wait - b.wait);
+    const top = ranked.slice(0, 3);
+    if (deadline - now >= 25 && !top.some(option => option.place.kind === "food")) {
+      const meal = ranked.find(option => option.place.kind === "food");
+      if (meal) top.splice(2, 1, meal);
+    }
+    return top;
   }
 
   function wishlistBuckets(rows, places, request, opening) {

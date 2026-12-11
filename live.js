@@ -23,6 +23,7 @@ const Live = (() => {
   let byName = new Map();
   let controller = null;
   let failure = "";
+  let connectionCheck = 0;
   let lastNotice = "";
   let onChange = () => {};
   indexData();
@@ -101,7 +102,7 @@ const Live = (() => {
   }
 
   function isFresh(now = Date.now()) {
-    return navigator.onLine && !failure && Boolean(cache.fetchedAt)
+    return !failure && Boolean(cache.fetchedAt)
       && now - cache.fetchedAt < interval && jstDate(now) === jstDate(cache.fetchedAt);
   }
 
@@ -143,9 +144,9 @@ const Live = (() => {
       const date = jstDate(cache.fetchedAt);
       const day = date === TRIP_DATE ? "" : " " + date.slice(8) + "/" + date.slice(5, 7);
       if (isFresh()) return "Cập nhật lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
-      return "Dữ liệu cũ lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
+      const saved = "Giờ chờ đã lưu lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
+      return failure ? failure + " · " + saved : saved;
     }
-    if (!navigator.onLine) return "Ngoại tuyến · Chưa có giờ chờ đã lưu";
     return failure || "Đang lấy giờ chờ công viên…";
   }
 
@@ -161,12 +162,14 @@ const Live = (() => {
     return Number.isFinite(date) ? date : now + interval;
   }
 
-  async function refresh() {
+  async function refresh(connectionChanged) {
     syncCache();
     if (summary() !== lastNotice) notify();
     const now = Date.now();
-    if (!navigator.onLine || document.hidden || controller
-        || now < Math.max((cache.attemptedAt ?? 0) + interval, cache.retryUntil ?? 0)) return;
+    const retryConnection = connectionChanged && now - connectionCheck >= 30000;
+    if (document.hidden || controller || now < (cache.retryUntil ?? 0)
+        || (!retryConnection && now - (cache.attemptedAt ?? 0) < interval)) return;
+    if (retryConnection) connectionCheck = now;
 
     const request = new AbortController();
     controller = request;
@@ -181,7 +184,7 @@ const Live = (() => {
           cache.retryUntil = retryDeadline(retry, Date.now());
           saveCache();
         }
-        failure = response.status === 429 ? "Nguồn giờ chờ đang giới hạn yêu cầu" : "Chưa tải được giờ chờ";
+        failure = "Chưa tải được giờ chờ từ USJ";
       } else {
         const payload = await response.json();
         if (!Array.isArray(payload?.liveData) || !payload.liveData.some(item => item?.id && item.status)) {
@@ -193,7 +196,7 @@ const Live = (() => {
         saveCache();
       }
     } catch {
-      if (!document.hidden && navigator.onLine) failure = "Chưa tải được giờ chờ";
+      if (!document.hidden) failure = navigator.onLine ? "Chưa tải được giờ chờ từ USJ" : "Mất kết nối mạng";
     } finally {
       clearTimeout(timeout);
       controller = null;
@@ -208,7 +211,7 @@ const Live = (() => {
       hoursCache = stored;
       if (hoursCache.days) notify();
     }
-    if (!navigator.onLine || document.hidden || loadingHours || jstDate(now) === jstDate(hoursCache.fetchedAt ?? 0)
+    if (document.hidden || loadingHours || jstDate(now) === jstDate(hoursCache.fetchedAt ?? 0)
         || now - (hoursCache.attemptedAt ?? 0) < 60 * 60 * 1000) return;
     hoursCache.attemptedAt = now;
     loadingHours = true;
@@ -230,9 +233,9 @@ const Live = (() => {
     }
   }
 
-  function poll() {
-    const update = () => Promise.all([refresh(), refreshHours()]);
-    if (navigator.locks && navigator.onLine && !document.hidden) {
+  function poll(connectionChanged = false) {
+    const update = () => Promise.all([refresh(connectionChanged === true), refreshHours()]);
+    if (navigator.locks && !document.hidden) {
       return navigator.locks.request(key, { ifAvailable: true }, lock => lock ? update() : undefined)
         .catch(update);
     }
@@ -242,8 +245,8 @@ const Live = (() => {
   function start(render) {
     onChange = render;
     setInterval(poll, 15000);
-    window.addEventListener("online", poll);
-    window.addEventListener("offline", () => { controller?.abort(); notify(); });
+    window.addEventListener("online", () => poll(true));
+    window.addEventListener("offline", () => poll(true));
     window.addEventListener("pagehide", () => controller?.abort());
     window.addEventListener("pageshow", poll);
     window.addEventListener("storage", event => { if (event.key === key || event.key === hoursKey) poll(); });
@@ -255,5 +258,5 @@ const Live = (() => {
   }
 
   return { start, wait, describe, performances, showtimes, opening, jstTime, jstDate, isFresh, summary,
-    fetchedAt: () => cache.fetchedAt ?? 0 };
+    fetchedAt: () => cache.fetchedAt ?? 0, offline: () => failure === "Mất kết nối mạng" };
 })();
