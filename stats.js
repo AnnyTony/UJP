@@ -2,7 +2,7 @@
 
 const WaitStats = (() => {
   const URL = "https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json";
-  const CACHE = "ujp_wait_history_v1";
+  const CACHE = "ujp_wait_history_v2";
   const MINIMUM_DAYS = 3;
   const HOURS = Array.from({ length: 14 }, (_, index) => index + 8);
   const EXPRESS_ACTIVITIES = new Set(Object.values(Schedule.EXPRESS_RIDES).flat());
@@ -22,6 +22,7 @@ const WaitStats = (() => {
   const code = hour => String(hour).padStart(2, "0");
   const hourLabel = hour => code(hour) + ":00";
   const dateLabel = date => date.slice(8, 10) + "/" + date.slice(5, 7);
+  const dateFull = date => dateLabel(date) + "/" + date.slice(0, 4);
   const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
   let context;
@@ -78,14 +79,16 @@ const WaitStats = (() => {
 
   function readCache() {
     try {
-      return parse(JSON.parse(localStorage.getItem(CACHE)));
+      const stored = JSON.parse(localStorage.getItem(CACHE));
+      return stored?.source === URL ? parse(stored.payload) : null;
     } catch {
       return null;
     }
   }
 
-  function setStatus(text, retry = false) {
+  function setStatus(text, retry = false, cached = false) {
     byId("stats-status").textContent = text;
+    byId("stats-status").dataset.cached = String(cached);
     byId("stats-retry").hidden = !retry;
   }
 
@@ -101,14 +104,12 @@ const WaitStats = (() => {
       const payload = await response.json();
       const result = parse(payload);
       if (!result) throw new Error("Dữ liệu thống kê chưa đúng định dạng");
-      if (!data || result.stamp >= data.stamp) {
-        data = result;
-        try { localStorage.setItem(CACHE, JSON.stringify(payload)); } catch { /* Dùng dữ liệu trong phiên này. */ }
-        setStatus(sourceText());
-      } else setStatus("Đang xem bản đã lưu · " + sourceText(), true);
+      data = result;
+      try { localStorage.setItem(CACHE, JSON.stringify({ source: URL, payload })); } catch { /* Dùng dữ liệu trong phiên này. */ }
+      setStatus(sourceText());
     } catch {
       data ??= readCache();
-      setStatus(data ? "Đang xem bản đã lưu · " + sourceText() : "Chưa tải được thống kê. Mở lại khi có mạng.", true);
+      setStatus(data ? "Đang xem bản đã lưu · " + sourceText() : "Chưa tải được thống kê. Mở lại khi có mạng.", true, Boolean(data));
     } finally {
       clearTimeout(timeout);
       loading = false;
@@ -118,7 +119,9 @@ const WaitStats = (() => {
 
   function sourceText() {
     const date = Live.jstDate(data.stamp);
-    return data.days + " ngày có mẫu · Cập nhật " + dateLabel(date) + " lúc " + Live.jstTime(data.stamp) + " JST";
+    const [first, last] = data.dateRange;
+    const period = !data.days ? "" : (first === last ? dateFull(first) : dateFull(first) + "–" + dateFull(last)) + " · ";
+    return period + data.days + " ngày có mẫu · Cập nhật " + dateFull(date) + " lúc " + Live.jstTime(data.stamp) + " giờ Nhật";
   }
 
   function forecast(now) {
@@ -377,7 +380,10 @@ const WaitStats = (() => {
   function render() {
     const available = Boolean(data?.days);
     byId("stats-content").hidden = !available;
-    if (!available) return;
+    if (!available) {
+      byId("stats-date-range").textContent = "trong tháng 12";
+      return;
+    }
     const [start, end] = data.dateRange;
     byId("stats-date-range").textContent = start === end ? "ngày " + dateLabel(start) : "từ " + dateLabel(start) + " đến " + dateLabel(end);
     const now = Date.now();

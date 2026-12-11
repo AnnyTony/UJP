@@ -6,6 +6,7 @@
 .stats-holiday { margin-block: 8px 6px; padding: 9px 11px; border: 1px solid #ebd2a5; border-radius: 9px; background: #fff5df; color: #5c391a; font-size: .9rem; }
 .stats-status { margin-block: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .stats-status .button { flex: none; }
+#stats-status[data-cached="true"] { color: #703917; background: #fff0d7; border: 1px solid #ebca9a; border-radius: 8px; padding: 5px 8px; font-weight: 720; }
 .stats-modes { display: grid; grid-template-columns: 1.12fr .86fr 1.18fr; gap: 4px; padding: 4px; border-radius: 13px; background: #f2ebe8; }
 .stats-modes .chip { justify-content: center; min-width: 0; border-radius: 9px; padding: 5px 4px; line-height: 1.22; }
 #stats-mode-note { margin-block: 5px 10px; min-height: 1.4em; }

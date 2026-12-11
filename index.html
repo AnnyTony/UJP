@@ -26,6 +26,7 @@
     <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6zm12 1v2m0 2v2m0 2v2"/></symbol>
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
     <symbol id="i-gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
     <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-5 1-6m4 11-1-5-3-3m-5 1 2-4 3-2 4 4 3 1"/></symbol>
@@ -160,6 +161,7 @@
               <button type="button" class="chip" data-map-filter="food" aria-pressed="false">Ăn uống</button>
             </div>
             <button id="copy-stops" type="button" class="button calibration-button" hidden>Sao chép JSON của stops.js</button>
+            <p id="map-zoom-hint" class="map-zoom-hint" hidden>Đã ở mức rộng nhất</p>
           </div>
           <div class="map-footer">
             <p id="map-background-status" class="map-tile-notice" role="status" hidden></p>
@@ -343,10 +345,16 @@
         <section class="panel live-panel" aria-labelledby="live-title">
           <h2 id="live-title">Giờ chờ trong công viên</h2>
           <p id="wait-progress" class="wait-progress" role="status"></p>
-          <p id="wait-current" class="data-source"></p>
           <p id="live-summary" class="data-source" role="status"></p>
           <p id="crowd-estimate" hidden></p>
-          <p class="data-source">Tick trò đã chơi. Số Express là ước tính, số còn lại là hàng thường.</p>
+          <div class="wait-agenda" aria-label="Mốc giờ sắp tới">
+            <div id="wait-current" class="wait-now">
+              <span class="wait-time-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+              <span><span id="wait-clock-kind">Giờ hiện tại:</span> <time id="wait-clock">--:--</time> <span class="wait-clock-zone">giờ Nhật</span></span>
+            </div>
+            <ol id="wait-milestones" class="wait-milestones" hidden></ol>
+          </div>
+          <p class="data-source wait-legend"><strong>Hàng thường</strong> là số được báo · <strong>Express</strong> là ước tính.</p>
           <div class="wait-filters" role="group" aria-label="Lọc giờ chờ">
             <button type="button" class="chip" data-wait-filter="route" aria-pressed="true">Trong tuyến hôm nay</button>
             <button type="button" class="chip" data-wait-filter="busy" aria-pressed="false">Đông nhất</button>
@@ -386,7 +394,7 @@
     </div>
 
     <footer class="page-footer">
-      <span id="app-version">v3.9.6</span>
+        <span id="app-version">v3.9.7</span>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>
@@ -424,7 +432,7 @@
       <label id="record-time-label" for="complete-time">Giờ hoàn thành (giờ Nhật)</label>
       <div class="time-stepper">
         <button type="button" class="button" data-time-step="-5" aria-label="Lùi 5 phút">−5′</button>
-        <input id="complete-time" type="text" inputmode="numeric" placeholder="11:00" maxlength="5" required aria-describedby="complete-time-confirm complete-time-help">
+        <input id="complete-time" type="text" inputmode="numeric" placeholder="HH:MM" maxlength="5" required aria-describedby="complete-time-confirm complete-time-help">
         <button type="button" class="button" data-time-step="5" aria-label="Thêm 5 phút">+5′</button>
       </div>
       <p id="complete-time-confirm" class="data-source" hidden></p>
