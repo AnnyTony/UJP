@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.9.10 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.9.11 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,7 +10,7 @@ PWA tiếng Việt v3.9.10 cho chuyến đi Universal Studios Japan ngày **25/1
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.9.10** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.9.11** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B đi Hollywood xem show trong nhà trước Minion, sau đó ghé JAWS nếu mở và xem show Giáng sinh. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
 4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. **Đã qua** có bộ đếm riêng. Nếu giờ xong vượt qua khung Express, app nêu rõ vé nào đã hết hạn và cho giữ vé còn hạn. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
@@ -34,7 +34,7 @@ PWA tiếng Việt v3.9.10 cho chuyến đi Universal Studios Japan ngày **25/1
 
 ## Giờ chờ và các mốc trong ngày
 
-Khung **Giờ chờ trong công viên** hiện giờ Nhật, ba mốc sắp tới, ưu tiên vé và suất diễn và đếm ngược ngay dưới các trò có giờ cố định. Màu của **Hàng thường** theo bốn ngưỡng dưới 30, 30–59, 60–99 và từ 100 phút. Ô màu tím là **Express (ước tính)**.
+Khung **Giờ chờ trong công viên** hiện giờ Nhật và tối đa ba mốc sắp tới, ưu tiên vé và suất diễn. Ở mỗi trò có giờ cố định, đồng hồ nằm cạnh khung vé hoặc giờ diễn và ghi rõ ngày hoặc trạng thái của mốc. Màu của **Hàng thường** theo bốn ngưỡng dưới 30, 30–59, 60–99 và từ 100 phút. Ô màu tím là **Express (ước tính)**.
 
 ## Thống kê giờ chờ
 

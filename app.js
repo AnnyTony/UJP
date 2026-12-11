@@ -68,7 +68,7 @@ let pendingCompletion = null;
 let pendingRescue = null;
 let pendingSkip = "";
 let waitShowAll = false;
-let waitCounters = [];
+let waitTimingRows = [];
 let waitScheduleKey = "";
 let waitClockMinute = -1;
 let expressStop = null;
@@ -720,7 +720,7 @@ function renderWaitChart() {
       || a.activity.name.localeCompare(b.activity.name, "vi")).slice(0, waitShowAll ? undefined : WAIT_CHART_MAX)
     : routeFilter ? rows.sort((a, b) => Number(isPassed(a.visit)) - Number(isPassed(b.visit))) : rows;
   const ratio = Schedule.waitRatio(state.finished);
-  waitCounters = [];
+  waitTimingRows = [];
   const focus = document.activeElement;
   const focusKey = focus.dataset.playedRide ?? focus.dataset.openRide;
   setText("wait-progress", "Đã chơi " + played + "/" + totalRides + " trò · còn " + remainingRides + " ở chặng sắp tới"
@@ -772,9 +772,18 @@ function renderWaitChart() {
     button.append(header);
     if (minutes.childElementCount) button.append(minutes);
     if (!row.external && (SHOW_KEYS.has(row.key) || (row.visit?.timedStart && EXPRESS_KEYS.has(row.key)))) {
-      const timing = element("span", "wait-row-countdown");
+      const timing = element("span", "wait-row-timing");
       timing.hidden = true;
-      waitCounters.push({ row, timing });
+      const clock = element("time", "");
+      const clockKind = element("span", "wait-timing-caption");
+      const current = element("span", "wait-timing-clock");
+      current.append(icon("clock"), clock, clockKind);
+      const label = element("strong", "");
+      const detail = element("span", "wait-timing-caption");
+      const schedule = element("span", "wait-timing-window");
+      schedule.append(label, detail);
+      timing.append(current, schedule);
+      waitTimingRows.push({ row, timing, clock, clockKind, label, detail });
       button.append(timing);
     }
     if (!row.external && trackableRide(row.key)) item.append(playedToggle(row.key));
@@ -806,15 +815,18 @@ function visitTimeSlot(visit) {
   return { type: "show", start: atJapanTime(Schedule.clock(time)), end: atJapanTime(Schedule.clock(time + visit.dwellMinutes)) };
 }
 
-function timeSlotLabel(slot, now, date) {
-  const ticket = slot.type === "ticket";
+function waitSlotDetails(slot, now, date) {
   const slotDate = Live.jstDate(slot.start);
-  const onDate = slotDate !== date ? " " + slotDate.slice(8) + "/" + slotDate.slice(5, 7) : "";
-  const clock = Live.jstTime(slot.start) + onDate;
-  if (slot.type === "planned") return "Dự kiến " + clock + " · " + durationText(slot.start - now);
-  if (now >= slot.end) return ticket ? "Đã hết khung vé" : "Đã qua giờ diễn";
-  if (now >= slot.start) return ticket ? "Đang mở vé · " + durationText(slot.end - now) + " để vào" : "Đang diễn · Từ " + clock;
-  return (ticket ? "Mở vé " : "Diễn ") + clock + " · " + durationText(slot.start - now);
+  const day = slotDate === date ? "" : slotDate.slice(8) + "/" + slotDate.slice(5, 7);
+  const start = Live.jstTime(slot.start);
+  if (slot.type === "planned") return { label: "Dự kiến " + start, detail: day, phase: "upcoming" };
+
+  const ticket = slot.type === "ticket";
+  const label = ticket ? "Vé " + start + "–" + Live.jstTime(slot.end - 60000) : "Diễn " + start;
+  if (now < slot.start) return { label, detail: day || "Chưa tới giờ", phase: "upcoming" };
+  if (now < slot.end) return { label, detail: ticket ? "Trong khung vé" : "Đang diễn", phase: "active" };
+  const ended = ticket ? "Đã qua khung vé" : (slot.end > slot.start ? "Đã qua giờ diễn" : "Đã tới giờ diễn");
+  return { label, detail: day ? day + " · " + ended : ended, phase: "past" };
 }
 
 function agendaSlots(now) {
@@ -843,6 +855,8 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
   if (clockOnly && waitClockMinute === minute) return;
   waitClockMinute = minute;
   const date = Live.jstDate(now);
+  const time = Live.jstTime(now);
+  const dateTime = new Date(now).toISOString();
   const slots = agendaSlots(now);
   const list = $("wait-milestones");
   const keys = slots.map(slot => [slot.visit.key, slot.type, slot.start, slot.end, slot.visit.shortName].join(":")).join("|");
@@ -866,25 +880,32 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
   }
   list.hidden = !slots.length;
   $("wait-clock-kind").textContent = state.simulatedTime ? "Giả lập:" : "Giờ hiện tại:";
-  setText("wait-clock", Live.jstTime(now));
-  $("wait-clock").dateTime = new Date(now).toISOString();
+  setText("wait-clock", time);
+  $("wait-clock").dateTime = dateTime;
   [...list.children].forEach((item, index) => {
-    const slot = slots[index];
-    const label = item.querySelector(".wait-milestone-time");
-    const text = timeSlotLabel(slot, now, date);
-    if (label.textContent !== text) label.textContent = text;
-    item.dataset.active = String(now >= slot.start);
+    const { label, detail, phase } = waitSlotDetails(slots[index], now, date);
+    const target = item.querySelector(".wait-milestone-time");
+    const text = detail ? label + " · " + detail : label;
+    if (target.textContent !== text) target.textContent = text;
+    item.dataset.phase = phase;
   });
-  for (const { row, timing } of waitCounters) {
-    const scheduled = row.visit && (row.visit.event || row.visit.showExtra
+  for (const { row, timing, clock, clockKind, label, detail } of waitTimingRows) {
+    let slot = row.visit && (row.visit.event || row.visit.showExtra
       || (row.visit.timedStart && EXPRESS_KEYS.has(row.key))) ? visitTimeSlot(row.visit) : null;
-    const activity = row.activity;
-    const performance = !scheduled && Live.performances(activity, date).find(slot => (slot.end || slot.start) > now);
-    const slot = scheduled ?? (performance ? { ...performance, type: "show" } : null);
-    const text = slot ? timeSlotLabel(slot, now, date) : "";
-    timing.hidden = !text;
-    if (timing.textContent !== text) timing.textContent = text;
-    timing.dataset.kind = slot?.type ?? "";
+    if (!slot) {
+      const performances = Live.performances(row.activity, date);
+      const performance = performances.find(show => Math.max(show.end || show.start, show.start) > now) ?? performances.at(-1);
+      if (performance) slot = { ...performance, type: "show" };
+    }
+    timing.hidden = !slot;
+    if (!slot) continue;
+    const display = waitSlotDetails(slot, now, date);
+    timing.dataset.phase = display.phase;
+    clock.dateTime = dateTime;
+    clock.textContent = time;
+    clockKind.textContent = state.simulatedTime ? "Giả lập" : "Giờ Nhật";
+    label.textContent = display.label;
+    detail.textContent = display.detail;
   }
 }
 
