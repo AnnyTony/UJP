@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-11T06:21:55.282Z",
+ "updatedAt": "2026-12-11T06:52:01.866Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-11"
@@ -131,8 +131,8 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 38,
-     "p75": 38,
+     "wMedian": 35,
+     "p75": 35,
      "golden": false
     }
    },
@@ -156,12 +156,12 @@
      "downRate": 0
     },
     "15": {
-     "wMedian": 38,
-     "p75": 38,
-     "min": 37.5,
-     "max": 37.5,
+     "wMedian": 35,
+     "p75": 35,
+     "min": 35,
+     "max": 35,
      "days": 1,
-     "relRatio": 1.52,
+     "relRatio": 1.4,
      "downRate": 0
     }
    }
@@ -179,8 +179,8 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 40,
-     "p75": 40,
+     "wMedian": 35,
+     "p75": 35,
      "golden": false
     }
    },
@@ -204,12 +204,12 @@
      "downRate": 0
     },
     "15": {
-     "wMedian": 40,
-     "p75": 40,
-     "min": 40,
-     "max": 40,
+     "wMedian": 35,
+     "p75": 35,
+     "min": 35,
+     "max": 35,
      "days": 1,
-     "relRatio": 1.33,
+     "relRatio": 1.17,
      "downRate": 0
     }
    }
@@ -275,8 +275,8 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 45,
-     "p75": 45,
+     "wMedian": 40,
+     "p75": 40,
      "golden": false
     }
    },
@@ -300,12 +300,12 @@
      "downRate": 0
     },
     "15": {
-     "wMedian": 45,
-     "p75": 45,
-     "min": 45,
-     "max": 45,
+     "wMedian": 40,
+     "p75": 40,
+     "min": 40,
+     "max": 40,
      "days": 1,
-     "relRatio": 1.5,
+     "relRatio": 1.33,
      "downRate": 0
     }
    }
@@ -371,8 +371,8 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 78,
-     "p75": 78,
+     "wMedian": 80,
+     "p75": 80,
      "golden": false
     }
    },
@@ -396,12 +396,12 @@
      "downRate": 0
     },
     "15": {
-     "wMedian": 78,
-     "p75": 78,
-     "min": 77.5,
-     "max": 77.5,
+     "wMedian": 80,
+     "p75": 80,
+     "min": 80,
+     "max": 80,
      "days": 1,
-     "relRatio": 1.2,
+     "relRatio": 1.23,
      "downRate": 0
     }
    }
@@ -467,8 +467,8 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 45,
-     "p75": 45,
+     "wMedian": 50,
+     "p75": 50,
      "golden": false
     }
    },
@@ -492,12 +492,12 @@
      "downRate": 0
     },
     "15": {
-     "wMedian": 45,
-     "p75": 45,
-     "min": 45,
-     "max": 45,
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
      "days": 1,
-     "relRatio": 1.13,
+     "relRatio": 1.25,
      "downRate": 0
     }
    }
@@ -563,8 +563,8 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 28,
-     "p75": 28,
+     "wMedian": 30,
+     "p75": 30,
      "golden": false
     }
    },
@@ -588,12 +588,12 @@
      "downRate": 0
     },
     "15": {
-     "wMedian": 28,
-     "p75": 28,
-     "min": 27.5,
-     "max": 27.5,
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
      "days": 1,
-     "relRatio": 1.87,
+     "relRatio": 2,
      "downRate": 0
     }
    }
