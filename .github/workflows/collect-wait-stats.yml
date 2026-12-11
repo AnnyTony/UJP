@@ -4,11 +4,9 @@ on:
   schedule:
     - cron: '7,22,37,52 8-21 11-24 12 *'
       timezone: 'Asia/Tokyo'
-    # Temporary activation check on Dec 12 JST. The collector skips outside its sampling hours.
-    - cron: '5,10 1 12 12 *'
-      timezone: 'Asia/Tokyo'
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/collect-wait-stats.yml'
       - 'scripts/collect-wait-stats.mjs'

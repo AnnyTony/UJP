@@ -33,8 +33,8 @@ function jstNow() {
   const now = new Date(Date.now() + 9 * 60 * 60 * 1000); // shift to JST, read UTC fields
   const date = now.toISOString().slice(0, 10);
   const hour = now.getUTCHours();
-  const dayOfWeek = now.getUTCDay();
-  return { date, hour, dayOfWeek };
+  const minute = now.getUTCMinutes();
+  return { date, hour, minute };
 }
 function weightFor(dateStr, dayOfWeek) {
   if (NEAR_HOLIDAY.has(dateStr)) return 3.0;
@@ -190,8 +190,9 @@ function aggregate(dataDir) {
 
 // ---- main ----
 async function main() {
-  const { date, hour } = jstNow();
+  const { date, hour, minute } = jstNow();
   const hourStr = String(hour).padStart(2, "0");
+  const slot = hourStr + ":" + String(Math.floor(minute / 15) * 15).padStart(2, "0");
   log(`JST now: ${date} ${hourStr}:xx (run)`);
   if (date < FIRST_SAMPLE_DAY || date > LAST_SAMPLE_DAY) {
     log("Outside the sample dates (2026-12-11 to 2026-12-24 JST). Nothing to do.");
@@ -199,38 +200,54 @@ async function main() {
   }
   if (hour < 8 || hour > 21) { log("Outside collection window (08-21 JST). Nothing to do."); return; }
 
-  const live = await fetchLive();
-  log(`Live items: ${live.length}`);
-
-  const keyMap = loadKeyMap();
   // Prepare a worktree of the data branch (create orphan branch on first run).
   git(["fetch", "--prune", "origin"]);
   const dataRef = "refs/remotes/origin/" + DATA_BRANCH;
   const result = spawnSync("git", ["show-ref", "--verify", "--quiet", dataRef]);
   if (result.status !== 0 && result.status !== 1) throw result.error ?? new Error("Could not check the data branch");
-  const branchExists = result.status === 0;
+  const base = result.status === 0 ? git(["rev-parse", dataRef]).trim() : "";
+  if (base && hasSampleSlot(base, date, slot)) {
+    log("Slot " + slot + " already has a wait sample.");
+    return;
+  }
+  const live = await fetchLive();
+  log(`Live items: ${live.length}`);
+  const keyMap = loadKeyMap();
   const workDir = mkdtempSync(join(tmpdir(), "ujp-stats-"));
   const wt = join(workDir, "data");
   let attached = false;
   try {
-    git(["worktree", "add", "--detach", wt, branchExists ? dataRef : "HEAD"]);
+    git(["worktree", "add", "--detach", wt, base || "HEAD"]);
     attached = true;
-    if (!branchExists) {
+    if (!base) {
       git(["switch", "--orphan", DATA_BRANCH], wt);
       writeFileSync(join(wt, "README.md"), "# UJP wait-time stats\n\n`daily/` holds samples by JST day. `wait-history.json` holds the aggregate used in UJP.\n");
     }
-    collectInto(wt, live, keyMap, date, hourStr);
+    if (!collectInto(wt, live, keyMap, date, hourStr, slot)) {
+      // A second collector may have published the same interval while this one was running.
+      git(["fetch", "origin"]);
+      if (!hasSampleSlot(dataRef, date, slot)) throw new Error("Could not publish stats-data");
+      log("Another collector already published slot " + slot + ".");
+    }
   } finally {
     if (attached) git(["worktree", "remove", "--force", wt]);
     rmdirSync(workDir);
   }
 }
 
-function collectInto(wt, live, keyMap, date, hourStr) {
+function hasSampleSlot(ref, date, slot) {
+  const entry = ref + ":daily/" + date + ".json";
+  const exists = spawnSync("git", ["cat-file", "-e", entry], { stdio: "ignore" });
+  if (exists.error) throw exists.error;
+  if (exists.status !== 0) return false;
+  return Boolean(JSON.parse(git(["show", entry])).sampleSlots?.[slot]);
+}
+
+function collectInto(wt, live, keyMap, date, hourStr, slot) {
   const dailyDir = join(wt, "daily");
   mkdirSync(dailyDir, { recursive: true });
   const dailyPath = join(dailyDir, `${date}.json`);
-  const doc = readJson(dailyPath) ?? { date, rides: {} };
+  const doc = existsSync(dailyPath) ? JSON.parse(readFileSync(dailyPath, "utf8")) : { date, rides: {} };
   const previous = JSON.stringify(doc);
   doc.date = date;
   let added = 0, downs = 0;
@@ -246,19 +263,20 @@ function collectInto(wt, live, keyMap, date, hourStr) {
     const cell = (doc.rides[uuid] ??= { name, key: keyMap.get(uuid) ?? null, hours: {} });
     if (name) cell.name = name;
     if (keyMap.get(uuid)) cell.key = keyMap.get(uuid);
-    const slot = (cell.hours[hourStr] ??= { samples: [], down: false });
+    const hour = (cell.hours[hourStr] ??= { samples: [], down: false });
     if (isSample) {
-      slot.samples.push(wait);
-      if (slot.samples.length > 8) slot.samples = slot.samples.slice(-8); // cap: retries/manual runs must not grow the hour unboundedly
+      hour.samples.push(wait);
+      if (hour.samples.length > 8) hour.samples = hour.samples.slice(-8);
       added++;
-    } else if (!slot.down) {
-      slot.down = true;
+    } else if (!hour.down) {
+      hour.down = true;
       downs++;
     }
   }
+  if (added) (doc.sampleSlots ??= {})[slot] = new Date().toISOString();
   if (JSON.stringify(doc) === previous) {
     log("No new observations. The published data and its timestamp stay as they are.");
-    return;
+    return true;
   }
   writeFileSync(dailyPath, JSON.stringify(doc, null, 1) + "\n");
   log(`Merged: +${added} samples, ${downs} DOWN flags into daily/${date}.json (hour ${hourStr})`);
@@ -268,11 +286,14 @@ function collectInto(wt, live, keyMap, date, hourStr) {
   writeFileSync(join(wt, "wait-history.json"), JSON.stringify(history, null, 1) + "\n");
   log(`wait-history.json: ${Object.keys(history.rides).length} rides, ${history.daysCollected} day(s), range ${history.dateRange.join("..") || "-"}`);
 
-  if (dryRun) { log("Dry run — no commit or push."); return; }
+  if (dryRun) { log("Dry run — no commit or push."); return true; }
   git(["add", "-A"], wt);
   git(["-c", "user.name=UJP Stats Bot", "-c", "user.email=stats-bot@users.noreply.github.com", "commit", "-m", `stats: collect ${date} ${hourStr}:xx JST`], wt);
-  git(["push", "origin", "HEAD:refs/heads/" + DATA_BRANCH], wt);
-  log("Pushed to stats-data.");
+  const pushed = spawnSync("git", ["push", "origin", "HEAD:refs/heads/" + DATA_BRANCH], { cwd: wt, stdio: "inherit" });
+  if (pushed.error) throw pushed.error;
+  if (pushed.status !== 0) return false;
+  log("Pushed to stats-data, slot " + slot + ".");
+  return true;
 }
 
 main().catch(e => { console.error("[collect] fatal:", e); process.exitCode = 1; });
