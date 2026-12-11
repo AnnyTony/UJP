@@ -2,8 +2,11 @@ name: Collect USJ wait stats
 
 on:
   schedule:
-    - cron: '7,22,37,52 0-13 * * *'
-    - cron: '7,22,37,52 23 * * *'
+    - cron: '7,22,37,52 8-21 11-24 12 *'
+      timezone: 'Asia/Tokyo'
+    # Temporary activation check on Dec 12 JST. The collector skips outside its sampling hours.
+    - cron: '5,10 1 12 12 *'
+      timezone: 'Asia/Tokyo'
   workflow_dispatch:
   push:
     paths:
@@ -20,6 +23,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,7 +33,3 @@ jobs:
           node-version: '20'
       - name: Collect wait times and update stats-data
         run: node scripts/collect-wait-stats.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-# Re-saved 11/12 to re-register the schedule

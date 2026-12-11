@@ -1,4 +1,4 @@
-// Collect USJ wait times (ThemeParks.wiki) and aggregate into stats/wait-history.json.
+// Collect USJ wait times (ThemeParks.wiki) and aggregate into wait-history.json.
 // Runs in GitHub Actions (schedule + workflow_dispatch + push to this script/workflow).
 // Data lives on the orphan branch `stats-data` (never on main):
 //   daily/YYYY-MM-DD.json  - raw valid samples per ride x JST hour (+ hadDown flag)
@@ -7,10 +7,10 @@
 //   - Only record waitTime when status === "OPERATING" and typeof waitTime === "number".
 //     NEVER write 0 for DOWN / CLOSED / null / network error.
 //   - Record hadDown=true when a ride returns status === "DOWN" at least once in that hour.
-//   - Exit 0 on API failure (log it); the next run covers the gap.
+//   - Surface API and Git errors in GitHub Actions while keeping the last good data.
 //   - JST has no DST, so UTC+9 is exact.
-import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -23,13 +23,11 @@ const NEAR_HOLIDAY = new Set(["2026-12-22", "2026-12-23", "2026-12-24"]);
 const HOURS = Array.from({ length: 14 }, (_, i) => String(8 + i).padStart(2, "0")); // "08".."21"
 const BLOCKS = { morning: ["08", "09"], midday: ["10", "11", "12", "13"], afternoon: ["14", "15", "16"], evening: ["17", "18", "19", "20", "21"] };
 
-const repo = process.env.GITHUB_REPOSITORY || "AnnyTony/UJP";
-const token = process.env.GITHUB_TOKEN || "";
 const dryRun = process.argv.includes("--dry-run");
 
 function log(...args) { console.log("[collect]", ...args); }
-function run(cmd, cwd, opts = {}) {
-  return execSync(cmd, { cwd, stdio: opts.quiet ? "pipe" : "inherit", encoding: "utf8" });
+function git(args, cwd = process.cwd()) {
+  return execFileSync("git", args, { cwd, encoding: "utf8" });
 }
 function jstNow() {
   const now = new Date(Date.now() + 9 * 60 * 60 * 1000); // shift to JST, read UTC fields
@@ -84,7 +82,8 @@ async function fetchLive() {
     const res = await fetch(API_URL, { signal: ctrl.signal, headers: { "User-Agent": "UJP-stats-collector/1.0" } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    return data.liveData ?? [];
+    if (!Array.isArray(data.liveData) || !data.liveData.length) throw new Error("No USJ live data in the API response");
+    return data.liveData;
   } finally { clearTimeout(timer); }
 }
 
@@ -104,21 +103,25 @@ function aggregate(dataDir) {
     const dateStr = file.slice(0, 10);
     const doc = readJson(join(dailyDir, file));
     if (!doc?.rides) continue;
-    days.push(dateStr);
     const dow = new Date(dateStr + "T12:00:00+09:00").getUTCDay();
     const w = weightFor(dateStr, dow);
-    if (w >= 2.0) weekendHolidayDays++;
+    let hasWaits = false;
     for (const [uuid, ride] of Object.entries(doc.rides)) {
       if (!rides.has(uuid)) rides.set(uuid, { name: ride.name ?? null, key: ride.key ?? null, hours: {} });
       const target = rides.get(uuid);
       if (ride.name && !target.name) target.name = ride.name;
       if (ride.key && !target.key) target.key = ride.key;
       for (const [hh, cell] of Object.entries(ride.hours ?? {})) {
-        const samples = Array.isArray(cell.samples) ? cell.samples.filter(n => typeof n === "number") : [];
+        const samples = Array.isArray(cell.samples) ? cell.samples.filter(n => Number.isFinite(n) && n >= 0) : [];
         const down = cell.down === true;
         if (!samples.length && !down) continue;
+        if (samples.length) hasWaits = true;
         (target.hours[hh] ??= []).push({ date: dateStr, median: samples.length ? median(samples) : null, weight: w, down, observed: true });
       }
+    }
+    if (hasWaits) {
+      days.push(dateStr);
+      if (w >= 2.0) weekendHolidayDays++;
     }
   }
   const out = {
@@ -196,38 +199,39 @@ async function main() {
   }
   if (hour < 8 || hour > 21) { log("Outside collection window (08-21 JST). Nothing to do."); return; }
 
-  let live;
-  try { live = await fetchLive(); }
-  catch (e) { log("API fetch failed:", e.message, "— exiting 0, next run covers the gap."); return; }
+  const live = await fetchLive();
   log(`Live items: ${live.length}`);
 
   const keyMap = loadKeyMap();
   // Prepare a worktree of the data branch (create orphan branch on first run).
-  const workDir = join(tmpdir(), `ujp-stats-${Date.now()}`);
-  mkdirSync(workDir, { recursive: true });
-  const repoRoot = process.cwd();
-  run("git fetch origin stats-data || true", repoRoot, { quiet: true });
-  let branchExists = false;
-  try { execSync("git show-ref --verify refs/remotes/origin/stats-data", { cwd: repoRoot, stdio: "pipe" }); branchExists = true; } catch { branchExists = false; }
+  git(["fetch", "--prune", "origin"]);
+  const dataRef = "refs/remotes/origin/" + DATA_BRANCH;
+  const result = spawnSync("git", ["show-ref", "--verify", "--quiet", dataRef]);
+  if (result.status !== 0 && result.status !== 1) throw result.error ?? new Error("Could not check the data branch");
+  const branchExists = result.status === 0;
+  const workDir = mkdtempSync(join(tmpdir(), "ujp-stats-"));
   const wt = join(workDir, "data");
-  if (branchExists) {
-    run(`git worktree add "${wt}" stats-data`, repoRoot);
-  } else {
-    run(`git worktree add --detach "${wt}"`, repoRoot);
-    run("git checkout --orphan stats-data", wt);
-    run("git rm -rf .", wt, { quiet: true });
-    run(`git -C "${wt}" config user.name "UJP Stats Bot"`, repoRoot);
-    run(`git -C "${wt}" config user.email "stats-bot@users.noreply.github.com"`, repoRoot);
-    writeFileSync(join(wt, "README.md"), "# UJP wait-time stats\n\nAuto-collected by `.github/workflows/collect-wait-stats.yml` (Muse, Part 1 of the Statistics tab plan).\n\n- `daily/YYYY-MM-DD.json` — raw valid wait-time samples per ride x JST hour.\n- `wait-history.json` — aggregated stats read by the UJP app (lazy-load).\n\nNever edit by hand; the Action rewrites these files every 15 minutes during park hours (08:00-22:00 JST).\n");
+  let attached = false;
+  try {
+    git(["worktree", "add", "--detach", wt, branchExists ? dataRef : "HEAD"]);
+    attached = true;
+    if (!branchExists) {
+      git(["switch", "--orphan", DATA_BRANCH], wt);
+      writeFileSync(join(wt, "README.md"), "# UJP wait-time stats\n\n`daily/` holds samples by JST day. `wait-history.json` holds the aggregate used in UJP.\n");
+    }
+    collectInto(wt, live, keyMap, date, hourStr);
+  } finally {
+    if (attached) git(["worktree", "remove", "--force", wt]);
+    rmdirSync(workDir);
   }
-  run(`git -C "${wt}" config user.name "UJP Stats Bot"`, repoRoot);
-  run(`git -C "${wt}" config user.email "stats-bot@users.noreply.github.com"`, repoRoot);
+}
 
-  // Merge today's samples into daily/<date>.json
+function collectInto(wt, live, keyMap, date, hourStr) {
   const dailyDir = join(wt, "daily");
   mkdirSync(dailyDir, { recursive: true });
   const dailyPath = join(dailyDir, `${date}.json`);
   const doc = readJson(dailyPath) ?? { date, rides: {} };
+  const previous = JSON.stringify(doc);
   doc.date = date;
   let added = 0, downs = 0;
   for (const item of live) {
@@ -235,7 +239,8 @@ async function main() {
     const name = item?.name;
     if (!uuid || !name) continue;
     const status = item.status;
-    const isSample = status === "OPERATING" && typeof item.queue?.STANDBY?.waitTime === "number";
+    const wait = item.queue?.STANDBY?.waitTime;
+    const isSample = status === "OPERATING" && Number.isFinite(wait) && wait >= 0;
     const isDown = status === "DOWN";
     if (!isSample && !isDown) continue; // CLOSED / no queue / null waitTime: record nothing, never write 0
     const cell = (doc.rides[uuid] ??= { name, key: keyMap.get(uuid) ?? null, hours: {} });
@@ -243,15 +248,19 @@ async function main() {
     if (keyMap.get(uuid)) cell.key = keyMap.get(uuid);
     const slot = (cell.hours[hourStr] ??= { samples: [], down: false });
     if (isSample) {
-      slot.samples.push(item.queue.STANDBY.waitTime);
+      slot.samples.push(wait);
       if (slot.samples.length > 8) slot.samples = slot.samples.slice(-8); // cap: retries/manual runs must not grow the hour unboundedly
       added++;
-    } else if (isDown) {
+    } else if (!slot.down) {
       slot.down = true;
       downs++;
     }
   }
-  if (added || downs) writeFileSync(dailyPath, JSON.stringify(doc, null, 1) + "\n");
+  if (JSON.stringify(doc) === previous) {
+    log("No new observations. The published data and its timestamp stay as they are.");
+    return;
+  }
+  writeFileSync(dailyPath, JSON.stringify(doc, null, 1) + "\n");
   log(`Merged: +${added} samples, ${downs} DOWN flags into daily/${date}.json (hour ${hourStr})`);
 
   // Re-aggregate everything into wait-history.json
@@ -259,14 +268,11 @@ async function main() {
   writeFileSync(join(wt, "wait-history.json"), JSON.stringify(history, null, 1) + "\n");
   log(`wait-history.json: ${Object.keys(history.rides).length} rides, ${history.daysCollected} day(s), range ${history.dateRange.join("..") || "-"}`);
 
-  if (dryRun) { log("Dry run — not committing."); run(`git worktree remove --force "${wt}"`, repoRoot); return; }
-  const status = execSync(`git -C "${wt}" status --porcelain`, { encoding: "utf8" }).trim();
-  if (!status) { log("No changes to commit."); run(`git worktree remove --force "${wt}"`, repoRoot); return; }
-  run(`git -C "${wt}" add -A`, repoRoot);
-  run(`git -C "${wt}" commit -m "stats: collect ${date} ${hourStr}:xx JST"`, repoRoot);
-  run(`git -C "${wt}" push origin stats-data`, repoRoot);
+  if (dryRun) { log("Dry run — no commit or push."); return; }
+  git(["add", "-A"], wt);
+  git(["-c", "user.name=UJP Stats Bot", "-c", "user.email=stats-bot@users.noreply.github.com", "commit", "-m", `stats: collect ${date} ${hourStr}:xx JST`], wt);
+  git(["push", "origin", "HEAD:refs/heads/" + DATA_BRANCH], wt);
   log("Pushed to stats-data.");
-  run(`git worktree remove --force "${wt}"`, repoRoot);
 }
 
-main().catch(e => { console.error("[collect] fatal:", e); process.exit(0); }); // never fail the Action on collector errors
+main().catch(e => { console.error("[collect] fatal:", e); process.exitCode = 1; });
