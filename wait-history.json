@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-11T07:28:29.787Z",
+ "updatedAt": "2026-12-11T14:05:31.053Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-11"
@@ -23,6 +23,14 @@
   "16": {
    "wMedian": 120,
    "p75": 120
+  },
+  "17": {
+   "wMedian": 90,
+   "p75": 90
+  },
+  "18": {
+   "wMedian": 25,
+   "p75": 25
   }
  },
  "rides": {
@@ -86,8 +94,8 @@
   "1a01f6d5-7149-41a6-a4d8-ba0a37a8a22e": {
    "key": "snoopyAce",
    "name": "Snoopy's Flying Ace Adventure",
-   "dayMedian": 68,
-   "bestHour": "12",
+   "dayMedian": 65,
+   "bestHour": "18",
    "worstHour": "16",
    "blocks": {
     "midday": {
@@ -99,6 +107,11 @@
      "wMedian": 70,
      "p75": 70,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 45,
+     "p75": 45,
+     "golden": true
     }
    },
    "hours": {
@@ -108,7 +121,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.96,
+     "relRatio": 1,
      "downRate": 0
     },
     "13": {
@@ -117,7 +130,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.96,
+     "relRatio": 1,
      "downRate": 0
     },
     "15": {
@@ -126,7 +139,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.04,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "16": {
@@ -135,7 +148,25 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.04,
+     "relRatio": 1.08,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 60,
+     "p75": 60,
+     "min": 60,
+     "max": 60,
+     "days": 1,
+     "relRatio": 0.92,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 0.46,
      "downRate": 0
     }
    }
@@ -144,7 +175,7 @@
    "key": "jurassicRide",
    "name": "Jurassic Park - The Ride",
    "dayMedian": 25,
-   "bestHour": "12",
+   "bestHour": "18",
    "worstHour": "15",
    "blocks": {
     "midday": {
@@ -156,6 +187,11 @@
      "wMedian": 30,
      "p75": 30,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 15,
+     "p75": 15,
+     "golden": true
     }
    },
    "hours": {
@@ -194,15 +230,33 @@
      "days": 1,
      "relRatio": 1,
      "downRate": 0
+    },
+    "17": {
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
+     "days": 1,
+     "relRatio": 0.8,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 10,
+     "p75": 10,
+     "min": 10,
+     "max": 10,
+     "days": 1,
+     "relRatio": 0.4,
+     "downRate": 0
     }
    }
   },
   "413fc496-091b-42d2-9802-97b58d60ce84": {
    "key": "sing",
    "name": "SING on Tour",
-   "dayMedian": 33,
+   "dayMedian": 35,
    "bestHour": "12",
-   "worstHour": "16",
+   "worstHour": "17",
    "blocks": {
     "midday": {
      "wMedian": 30,
@@ -210,6 +264,11 @@
      "golden": false
     },
     "afternoon": {
+     "wMedian": 35,
+     "p75": 35,
+     "golden": false
+    },
+    "evening": {
      "wMedian": 35,
      "p75": 35,
      "golden": false
@@ -222,7 +281,7 @@
      "min": 30,
      "max": 30,
      "days": 1,
-     "relRatio": 0.92,
+     "relRatio": 0.86,
      "downRate": 0
     },
     "13": {
@@ -231,7 +290,7 @@
      "min": 30,
      "max": 30,
      "days": 1,
-     "relRatio": 0.92,
+     "relRatio": 0.86,
      "downRate": 0
     },
     "15": {
@@ -240,7 +299,7 @@
      "min": 35,
      "max": 35,
      "days": 1,
-     "relRatio": 1.08,
+     "relRatio": 1,
      "downRate": 0
     },
     "16": {
@@ -249,7 +308,16 @@
      "min": 35,
      "max": 35,
      "days": 1,
-     "relRatio": 1.08,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 35,
+     "p75": 35,
+     "min": 35,
+     "max": 35,
+     "days": 1,
+     "relRatio": 1,
      "downRate": 0
     }
    }
@@ -257,8 +325,8 @@
   "50b48b8f-975f-480e-9c77-0cb8d8d85dda": {
    "key": "mario",
    "name": "Mario Kart: Koopa's Challenge™",
-   "dayMedian": 145,
-   "bestHour": "12",
+   "dayMedian": 130,
+   "bestHour": "17",
    "worstHour": "15",
    "blocks": {
     "midday": {
@@ -267,9 +335,14 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 170,
-     "p75": 170,
+     "wMedian": 155,
+     "p75": 155,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 90,
+     "p75": 90,
+     "golden": true
     }
    },
    "hours": {
@@ -279,7 +352,7 @@
      "min": 130,
      "max": 130,
      "days": 1,
-     "relRatio": 0.9,
+     "relRatio": 1,
      "downRate": 0
     },
     "13": {
@@ -288,7 +361,7 @@
      "min": 130,
      "max": 130,
      "days": 1,
-     "relRatio": 0.9,
+     "relRatio": 1,
      "downRate": 0
     },
     "15": {
@@ -297,16 +370,25 @@
      "min": 180,
      "max": 180,
      "days": 1,
-     "relRatio": 1.24,
+     "relRatio": 1.38,
      "downRate": 0
     },
     "16": {
-     "wMedian": 160,
-     "p75": 160,
-     "min": 160,
-     "max": 160,
+     "wMedian": 130,
+     "p75": 130,
+     "min": 130,
+     "max": 130,
      "days": 1,
-     "relRatio": 1.1,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 90,
+     "p75": 90,
+     "min": 90,
+     "max": 90,
+     "days": 1,
+     "relRatio": 0.69,
      "downRate": 0
     }
    }
@@ -326,6 +408,11 @@
     "afternoon": {
      "wMedian": 35,
      "p75": 35,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 30,
+     "p75": 30,
      "golden": false
     }
    },
@@ -365,24 +452,38 @@
      "days": 1,
      "relRatio": 1,
      "downRate": 0
+    },
+    "17": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
     }
    }
   },
   "568847eb-f470-44c8-bd67-33bd95bf205f": {
    "key": "dream",
    "name": "Hollywood Dream - The Ride",
-   "dayMedian": 60,
+   "dayMedian": 70,
    "bestHour": "12",
-   "worstHour": "16",
+   "worstHour": "17",
    "blocks": {
     "midday": {
      "wMedian": 50,
      "p75": 50,
-     "golden": false
+     "golden": true
     },
     "afternoon": {
      "wMedian": 78,
      "p75": 78,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 90,
+     "p75": 90,
      "golden": false
     }
    },
@@ -393,7 +494,7 @@
      "min": 50,
      "max": 50,
      "days": 1,
-     "relRatio": 0.83,
+     "relRatio": 0.71,
      "downRate": 0
     },
     "13": {
@@ -402,7 +503,7 @@
      "min": 50,
      "max": 50,
      "days": 1,
-     "relRatio": 0.83,
+     "relRatio": 0.71,
      "downRate": 0
     },
     "15": {
@@ -411,7 +512,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.17,
+     "relRatio": 1,
      "downRate": 0
     },
     "16": {
@@ -420,7 +521,16 @@
      "min": 85,
      "max": 85,
      "days": 1,
-     "relRatio": 1.42,
+     "relRatio": 1.21,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 90,
+     "p75": 90,
+     "min": 90,
+     "max": 90,
+     "days": 1,
+     "relRatio": 1.29,
      "downRate": 0
     }
    }
@@ -428,9 +538,9 @@
   "644bb2aa-6882-488b-b8c7-d758be2dde45": {
    "key": null,
    "name": "Hollywood Dream - The Ride: Backdrop",
-   "dayMedian": 73,
+   "dayMedian": 80,
    "bestHour": "12",
-   "worstHour": "16",
+   "worstHour": "17",
    "blocks": {
     "midday": {
      "wMedian": 65,
@@ -441,6 +551,11 @@
      "wMedian": 85,
      "p75": 85,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 105,
+     "p75": 105,
+     "golden": false
     }
    },
    "hours": {
@@ -450,7 +565,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.9,
+     "relRatio": 0.81,
      "downRate": 0
     },
     "13": {
@@ -459,7 +574,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 0.9,
+     "relRatio": 0.81,
      "downRate": 0
     },
     "15": {
@@ -468,7 +583,7 @@
      "min": 80,
      "max": 80,
      "days": 1,
-     "relRatio": 1.1,
+     "relRatio": 1,
      "downRate": 0
     },
     "16": {
@@ -477,7 +592,16 @@
      "min": 90,
      "max": 90,
      "days": 1,
-     "relRatio": 1.24,
+     "relRatio": 1.13,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 105,
+     "p75": 105,
+     "min": 105,
+     "max": 105,
+     "days": 1,
+     "relRatio": 1.31,
      "downRate": 0
     }
    }
@@ -495,8 +619,13 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 65,
-     "p75": 65,
+     "wMedian": 75,
+     "p75": 75,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 70,
+     "p75": 70,
      "golden": false
     }
    },
@@ -529,12 +658,21 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 50,
-     "p75": 50,
-     "min": 50,
-     "max": 50,
+     "wMedian": 70,
+     "p75": 70,
+     "min": 70,
+     "max": 70,
      "days": 1,
-     "relRatio": 0.67,
+     "relRatio": 0.93,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 70,
+     "p75": 70,
+     "min": 70,
+     "max": 70,
+     "days": 1,
+     "relRatio": 0.93,
      "downRate": 0
     }
    }
@@ -543,7 +681,7 @@
    "key": "forbidden",
    "name": "Harry Potter and the Forbidden Journey™",
    "dayMedian": 45,
-   "bestHour": "12",
+   "bestHour": "18",
    "worstHour": "16",
    "blocks": {
     "midday": {
@@ -552,8 +690,13 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 60,
-     "p75": 60,
+     "wMedian": 55,
+     "p75": 55,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 35,
+     "p75": 35,
      "golden": false
     }
    },
@@ -586,12 +729,30 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 70,
-     "p75": 70,
-     "min": 70,
-     "max": 70,
+     "wMedian": 60,
+     "p75": 60,
+     "min": 60,
+     "max": 60,
      "days": 1,
-     "relRatio": 1.56,
+     "relRatio": 1.33,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
+     "days": 1,
+     "relRatio": 1.11,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
+     "days": 1,
+     "relRatio": 0.44,
      "downRate": 0
     }
    }
@@ -612,6 +773,11 @@
      "wMedian": 35,
      "p75": 35,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 25,
+     "p75": 25,
+     "golden": false
     }
    },
    "hours": {
@@ -650,13 +816,111 @@
      "days": 1,
      "relRatio": 1.4,
      "downRate": 0
+    },
+    "17": {
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
     }
    }
   },
   "8a494b8b-1d33-4c90-acaf-df3d30df5060": {
    "key": "cupcake",
    "name": "Hello Kitty's Cupcake Dream",
-   "dayMedian": 23,
+   "dayMedian": 20,
+   "bestHour": "12",
+   "worstHour": "17",
+   "blocks": {
+    "midday": {
+     "wMedian": 15,
+     "p75": 15,
+     "golden": true
+    },
+    "afternoon": {
+     "wMedian": 28,
+     "p75": 28,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 25,
+     "p75": 25,
+     "golden": false
+    }
+   },
+   "hours": {
+    "12": {
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
+     "days": 1,
+     "relRatio": 0.75,
+     "downRate": 0
+    },
+    "13": {
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
+     "days": 1,
+     "relRatio": 0.75,
+     "downRate": 0
+    },
+    "15": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 1.5,
+     "downRate": 0
+    },
+    "16": {
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
+     "days": 1,
+     "relRatio": 1.25,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 35,
+     "p75": 35,
+     "min": 35,
+     "max": 35,
+     "days": 1,
+     "relRatio": 1.75,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 15,
+     "p75": 15,
+     "min": 15,
+     "max": 15,
+     "days": 1,
+     "relRatio": 0.75,
+     "downRate": 0
+    }
+   }
+  },
+  "8a917001-0510-4fab-93bb-908997efe8f5": {
+   "key": "ollivanders",
+   "name": "Ollivanders™",
+   "dayMedian": 20,
    "bestHour": "12",
    "worstHour": "16",
    "blocks": {
@@ -669,62 +933,10 @@
      "wMedian": 30,
      "p75": 30,
      "golden": false
-    }
-   },
-   "hours": {
-    "12": {
-     "wMedian": 15,
-     "p75": 15,
-     "min": 15,
-     "max": 15,
-     "days": 1,
-     "relRatio": 0.67,
-     "downRate": 0
     },
-    "13": {
-     "wMedian": 15,
-     "p75": 15,
-     "min": 15,
-     "max": 15,
-     "days": 1,
-     "relRatio": 0.67,
-     "downRate": 0
-    },
-    "15": {
-     "wMedian": 30,
-     "p75": 30,
-     "min": 30,
-     "max": 30,
-     "days": 1,
-     "relRatio": 1.33,
-     "downRate": 0
-    },
-    "16": {
-     "wMedian": 30,
-     "p75": 30,
-     "min": 30,
-     "max": 30,
-     "days": 1,
-     "relRatio": 1.33,
-     "downRate": 0
-    }
-   }
-  },
-  "8a917001-0510-4fab-93bb-908997efe8f5": {
-   "key": "ollivanders",
-   "name": "Ollivanders™",
-   "dayMedian": 18,
-   "bestHour": "12",
-   "worstHour": "16",
-   "blocks": {
-    "midday": {
-     "wMedian": 15,
-     "p75": 15,
-     "golden": false
-    },
-    "afternoon": {
-     "wMedian": 30,
-     "p75": 30,
+    "evening": {
+     "wMedian": 20,
+     "p75": 20,
      "golden": false
     }
    },
@@ -735,7 +947,7 @@
      "min": 15,
      "max": 15,
      "days": 1,
-     "relRatio": 0.86,
+     "relRatio": 0.75,
      "downRate": 0
     },
     "13": {
@@ -744,7 +956,7 @@
      "min": 15,
      "max": 15,
      "days": 1,
-     "relRatio": 0.86,
+     "relRatio": 0.75,
      "downRate": 0
     },
     "15": {
@@ -753,7 +965,7 @@
      "min": 20,
      "max": 20,
      "days": 1,
-     "relRatio": 1.14,
+     "relRatio": 1,
      "downRate": 0
     },
     "16": {
@@ -762,7 +974,25 @@
      "min": 40,
      "max": 40,
      "days": 1,
-     "relRatio": 2.29,
+     "relRatio": 2,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
+     "days": 1,
+     "relRatio": 1,
      "downRate": 0
     }
    }
@@ -771,8 +1001,8 @@
    "key": "freezeRay",
    "name": "Freeze Ray Sliders",
    "dayMedian": 55,
-   "bestHour": "12",
-   "worstHour": "16",
+   "bestHour": "18",
+   "worstHour": "17",
    "blocks": {
     "midday": {
      "wMedian": 55,
@@ -782,6 +1012,11 @@
     "afternoon": {
      "wMedian": 60,
      "p75": 60,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 48,
+     "p75": 48,
      "golden": false
     }
    },
@@ -821,14 +1056,32 @@
      "days": 1,
      "relRatio": 1.18,
      "downRate": 0
+    },
+    "17": {
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
+     "days": 1,
+     "relRatio": 1.18,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 0.55,
+     "downRate": 0
     }
    }
   },
   "9fcbfbff-3212-42d4-83ce-02912477037d": {
    "key": "dinosaur",
    "name": "The Flying Dinosaur",
-   "dayMedian": 68,
-   "bestHour": "15",
+   "dayMedian": 58,
+   "bestHour": "18",
    "worstHour": "13",
    "blocks": {
     "midday": {
@@ -837,9 +1090,14 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 63,
-     "p75": 63,
+     "wMedian": 58,
+     "p75": 58,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 40,
+     "p75": 40,
+     "golden": true
     }
    },
    "hours": {
@@ -849,7 +1107,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.04,
+     "relRatio": 1.22,
      "downRate": 0
     },
     "13": {
@@ -858,7 +1116,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.04,
+     "relRatio": 1.22,
      "downRate": 0
     },
     "15": {
@@ -867,16 +1125,34 @@
      "min": 60,
      "max": 60,
      "days": 1,
-     "relRatio": 0.89,
+     "relRatio": 1.04,
      "downRate": 0
     },
     "16": {
-     "wMedian": 65,
-     "p75": 65,
-     "min": 65,
-     "max": 65,
+     "wMedian": 55,
+     "p75": 55,
+     "min": 55,
+     "max": 55,
      "days": 1,
      "relRatio": 0.96,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 55,
+     "p75": 55,
+     "min": 55,
+     "max": 55,
+     "days": 1,
+     "relRatio": 0.96,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
+     "days": 1,
+     "relRatio": 0.43,
      "downRate": 0
     }
    }
@@ -884,9 +1160,9 @@
   "a5fd26f6-ef34-4606-9c70-e23355d8a9b9": {
    "key": "mayhem",
    "name": "Despicable Me: Minion Mayhem",
-   "dayMedian": 45,
-   "bestHour": "12",
-   "worstHour": "15",
+   "dayMedian": 50,
+   "bestHour": "18",
+   "worstHour": "17",
    "blocks": {
     "midday": {
      "wMedian": 45,
@@ -894,8 +1170,13 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 50,
-     "p75": 50,
+     "wMedian": 55,
+     "p75": 55,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 53,
+     "p75": 53,
      "golden": false
     }
    },
@@ -906,7 +1187,7 @@
      "min": 45,
      "max": 45,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 0.9,
      "downRate": 0
     },
     "13": {
@@ -915,7 +1196,7 @@
      "min": 45,
      "max": 45,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 0.9,
      "downRate": 0
     },
     "15": {
@@ -924,16 +1205,34 @@
      "min": 55,
      "max": 55,
      "days": 1,
-     "relRatio": 1.22,
+     "relRatio": 1.1,
      "downRate": 0
     },
     "16": {
-     "wMedian": 45,
-     "p75": 45,
-     "min": 45,
-     "max": 45,
+     "wMedian": 55,
+     "p75": 55,
+     "min": 55,
+     "max": 55,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 1.1,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
+     "days": 1,
+     "relRatio": 1.3,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 40,
+     "p75": 40,
+     "min": 40,
+     "max": 40,
+     "days": 1,
+     "relRatio": 0.8,
      "downRate": 0
     }
    }
@@ -942,7 +1241,7 @@
    "key": "snoopy",
    "name": "The Flying Snoopy",
    "dayMedian": 75,
-   "bestHour": "12",
+   "bestHour": "18",
    "worstHour": "15",
    "blocks": {
     "midday": {
@@ -953,6 +1252,11 @@
     "afternoon": {
      "wMedian": 80,
      "p75": 80,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 60,
+     "p75": 60,
      "golden": false
     }
    },
@@ -992,6 +1296,24 @@
      "days": 1,
      "relRatio": 1,
      "downRate": 0
+    },
+    "17": {
+     "wMedian": 75,
+     "p75": 75,
+     "min": 75,
+     "max": 75,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 45,
+     "p75": 45,
+     "min": 45,
+     "max": 45,
+     "days": 1,
+     "relRatio": 0.6,
+     "downRate": 0
     }
    }
   },
@@ -999,7 +1321,7 @@
    "key": "blast",
    "name": "Illumination’s Villain-Con Minion Blast",
    "dayMedian": 45,
-   "bestHour": "13",
+   "bestHour": "18",
    "worstHour": "15",
    "blocks": {
     "midday": {
@@ -1008,8 +1330,13 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 50,
-     "p75": 50,
+     "wMedian": 53,
+     "p75": 53,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 39,
+     "p75": 39,
      "golden": false
     }
    },
@@ -1042,6 +1369,15 @@
      "downRate": 0
     },
     "16": {
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
+     "days": 1,
+     "relRatio": 1.11,
+     "downRate": 0
+    },
+    "17": {
      "wMedian": 45,
      "p75": 45,
      "min": 45,
@@ -1049,13 +1385,22 @@
      "days": 1,
      "relRatio": 1,
      "downRate": 0
+    },
+    "18": {
+     "wMedian": 33,
+     "p75": 33,
+     "min": 32.5,
+     "max": 32.5,
+     "days": 1,
+     "relRatio": 0.73,
+     "downRate": 0
     }
    }
   },
   "d3c43748-0d52-4446-9231-c9f815901364": {
    "key": null,
    "name": "Hello Kitty's Ribbon Collection",
-   "dayMedian": 45,
+   "dayMedian": 43,
    "bestHour": "15",
    "worstHour": "16",
    "blocks": {
@@ -1068,6 +1413,11 @@
      "wMedian": 45,
      "p75": 45,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 40,
+     "p75": 40,
+     "golden": false
     }
    },
    "hours": {
@@ -1077,7 +1427,7 @@
      "min": 45,
      "max": 45,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 1.06,
      "downRate": 0
     },
     "13": {
@@ -1086,7 +1436,7 @@
      "min": 45,
      "max": 45,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 1.06,
      "downRate": 0
     },
     "15": {
@@ -1095,7 +1445,7 @@
      "min": 35,
      "max": 35,
      "days": 1,
-     "relRatio": 0.78,
+     "relRatio": 0.82,
      "downRate": 0
     },
     "16": {
@@ -1104,7 +1454,25 @@
      "min": 55,
      "max": 55,
      "days": 1,
-     "relRatio": 1.22,
+     "relRatio": 1.29,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 40,
+     "p75": 40,
+     "min": 40,
+     "max": 40,
+     "days": 1,
+     "relRatio": 0.94,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 40,
+     "p75": 40,
+     "min": 40,
+     "max": 40,
+     "days": 1,
+     "relRatio": 0.94,
      "downRate": 0
     }
    }
@@ -1112,8 +1480,8 @@
   "dfce9bc6-a057-4589-b694-8015a858e9a8": {
    "key": "yoshi",
    "name": "Yoshi's Adventure™",
-   "dayMedian": 128,
-   "bestHour": "15",
+   "dayMedian": 120,
+   "bestHour": "17",
    "worstHour": "13",
    "blocks": {
     "midday": {
@@ -1125,6 +1493,11 @@
      "wMedian": 110,
      "p75": 110,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 65,
+     "p75": 65,
+     "golden": true
     }
    },
    "hours": {
@@ -1134,7 +1507,7 @@
      "min": 135,
      "max": 135,
      "days": 1,
-     "relRatio": 1.06,
+     "relRatio": 1.13,
      "downRate": 0
     },
     "13": {
@@ -1143,7 +1516,7 @@
      "min": 135,
      "max": 135,
      "days": 1,
-     "relRatio": 1.06,
+     "relRatio": 1.13,
      "downRate": 0
     },
     "15": {
@@ -1152,7 +1525,7 @@
      "min": 100,
      "max": 100,
      "days": 1,
-     "relRatio": 0.78,
+     "relRatio": 0.83,
      "downRate": 0
     },
     "16": {
@@ -1161,7 +1534,16 @@
      "min": 120,
      "max": 120,
      "days": 1,
-     "relRatio": 0.94,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
+     "days": 1,
+     "relRatio": 0.54,
      "downRate": 0
     }
    }
@@ -1169,8 +1551,8 @@
   "e1bee688-c11a-477a-bec3-866037d2601d": {
    "key": "mine",
    "name": "Mine Cart Madness™",
-   "dayMedian": 165,
-   "bestHour": "16",
+   "dayMedian": 160,
+   "bestHour": "17",
    "worstHour": "13",
    "blocks": {
     "midday": {
@@ -1179,9 +1561,14 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 155,
-     "p75": 155,
+     "wMedian": 145,
+     "p75": 145,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 110,
+     "p75": 110,
+     "golden": true
     }
    },
    "hours": {
@@ -1191,7 +1578,7 @@
      "min": 170,
      "max": 170,
      "days": 1,
-     "relRatio": 1.03,
+     "relRatio": 1.06,
      "downRate": 0
     },
     "13": {
@@ -1200,7 +1587,7 @@
      "min": 170,
      "max": 170,
      "days": 1,
-     "relRatio": 1.03,
+     "relRatio": 1.06,
      "downRate": 0
     },
     "15": {
@@ -1209,16 +1596,25 @@
      "min": 160,
      "max": 160,
      "days": 1,
-     "relRatio": 0.97,
+     "relRatio": 1,
      "downRate": 0
     },
     "16": {
-     "wMedian": 150,
-     "p75": 150,
-     "min": 150,
-     "max": 150,
+     "wMedian": 130,
+     "p75": 130,
+     "min": 130,
+     "max": 130,
      "days": 1,
-     "relRatio": 0.91,
+     "relRatio": 0.81,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 110,
+     "p75": 110,
+     "min": 110,
+     "max": 110,
+     "days": 1,
+     "relRatio": 0.69,
      "downRate": 0
     }
    }
@@ -1228,7 +1624,7 @@
    "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
    "dayMedian": 20,
    "bestHour": "15",
-   "worstHour": "16",
+   "worstHour": "18",
    "blocks": {
     "midday": {
      "wMedian": 20,
@@ -1238,6 +1634,11 @@
     "afternoon": {
      "wMedian": 18,
      "p75": 18,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 20,
+     "p75": 20,
      "golden": false
     }
    },
@@ -1277,13 +1678,31 @@
      "days": 1,
      "relRatio": 1,
      "downRate": 0
+    },
+    "17": {
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 20,
+     "p75": 20,
+     "min": 20,
+     "max": 20,
+     "days": 1,
+     "relRatio": 1,
+     "downRate": 0
     }
    }
   },
   "fa2f7e51-5e6b-4743-b0af-fd9a7bc4fb84": {
    "key": null,
    "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
-   "dayMedian": 33,
+   "dayMedian": 30,
    "bestHour": "15",
    "worstHour": "13",
    "blocks": {
@@ -1296,6 +1715,11 @@
      "wMedian": 30,
      "p75": 30,
      "golden": false
+    },
+    "evening": {
+     "wMedian": 30,
+     "p75": 30,
+     "golden": false
     }
    },
    "hours": {
@@ -1305,7 +1729,7 @@
      "min": 35,
      "max": 35,
      "days": 1,
-     "relRatio": 1.08,
+     "relRatio": 1.17,
      "downRate": 0
     },
     "13": {
@@ -1314,7 +1738,7 @@
      "min": 90,
      "max": 90,
      "days": 1,
-     "relRatio": 2.77,
+     "relRatio": 3,
      "downRate": 0
     },
     "15": {
@@ -1323,7 +1747,7 @@
      "min": 30,
      "max": 30,
      "days": 1,
-     "relRatio": 0.92,
+     "relRatio": 1,
      "downRate": 0
     },
     "16": {
@@ -1332,7 +1756,16 @@
      "min": 30,
      "max": 30,
      "days": 1,
-     "relRatio": 0.92,
+     "relRatio": 1,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 1,
      "downRate": 0
     }
    }
@@ -1340,13 +1773,18 @@
   "de53a85f-a692-4422-97fb-39fe130d406a": {
    "key": null,
    "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
-   "dayMedian": 20,
-   "bestHour": "15",
-   "worstHour": "16",
+   "dayMedian": 25,
+   "bestHour": "18",
+   "worstHour": "17",
    "blocks": {
     "afternoon": {
-     "wMedian": 20,
-     "p75": 20,
+     "wMedian": 25,
+     "p75": 25,
+     "golden": false
+    },
+    "evening": {
+     "wMedian": 19,
+     "p75": 19,
      "golden": false
     }
    },
@@ -1357,16 +1795,68 @@
      "min": 20,
      "max": 20,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 0.8,
      "downRate": 0
     },
     "16": {
-     "wMedian": 20,
-     "p75": 20,
-     "min": 20,
-     "max": 20,
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 1.2,
+     "downRate": 0
+    },
+    "17": {
+     "wMedian": 30,
+     "p75": 30,
+     "min": 30,
+     "max": 30,
+     "days": 1,
+     "relRatio": 1.2,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 8,
+     "p75": 8,
+     "min": 7.5,
+     "max": 7.5,
+     "days": 1,
+     "relRatio": 0.32,
+     "downRate": 0
+    }
+   }
+  },
+  "379313a6-d0b9-4278-9cc5-cf32f0aea176": {
+   "key": null,
+   "name": "JAWS: Red Alert",
+   "dayMedian": 63,
+   "bestHour": "18",
+   "worstHour": "17",
+   "blocks": {
+    "evening": {
+     "wMedian": 63,
+     "p75": 63,
+     "golden": false
+    }
+   },
+   "hours": {
+    "17": {
+     "wMedian": 75,
+     "p75": 75,
+     "min": 75,
+     "max": 75,
+     "days": 1,
+     "relRatio": 1.2,
+     "downRate": 0
+    },
+    "18": {
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
+     "days": 1,
+     "relRatio": 0.8,
      "downRate": 0
     }
    }
