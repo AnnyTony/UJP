@@ -11,11 +11,11 @@
   <link rel="apple-touch-icon" href="./icons/usj-192.png">
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="preload" href="./vendor/leaflet.js" as="script">
   <script defer src="./stops.js"></script>
   <script defer src="./walkways.js"></script>
   <script defer src="./live.js"></script>
   <script defer src="./schedule.js"></script>
-  <script defer src="./vendor/leaflet.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -319,7 +319,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.9</span>
+        <span id="app-version">v3.9.1</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -370,7 +370,7 @@
         <input id="complete-wait" type="number" inputmode="numeric" min="0" max="240" step="1" placeholder="Ví dụ 10">
         <p id="express-wait-source" class="data-source"></p>
       </div>
-      <label class="complete-passed"><input id="complete-passed" type="checkbox" checked>Đánh dấu đã qua các điểm trước đó</label>
+      <label class="complete-passed"><input id="complete-passed" type="checkbox" checked>Ghi đã qua những chặng đã hết giờ</label>
       <div class="sheet-actions">
         <button id="save-completion" type="submit" class="button route-button">Lưu và tính lại</button>
         <button id="clear-arrival" type="button" class="button" hidden>Bỏ mốc đã tới</button>
@@ -398,6 +398,17 @@
       <button id="detail-to-schedule" class="button" type="button" hidden>Về lịch trình</button>
       <button id="close-detail-dock" class="button route-button" type="button">Đóng</button>
     </footer>
+  </dialog>
+
+  <dialog id="confirm-express-dialog" class="sheet" aria-labelledby="confirm-express-title">
+    <h2 id="confirm-express-title">Kiểm tra vé Express</h2>
+    <p id="confirm-express-note"></p>
+    <ul id="confirm-express-windows"></ul>
+    <form method="dialog" class="sheet-actions">
+      <button type="submit" class="button route-button" value="keep" id="confirm-express-keep"></button>
+      <button type="submit" class="button" value="skip" id="confirm-express-skip">Lưu và bỏ qua vé</button>
+      <button type="submit" class="button" value="cancel" autofocus>Quay lại</button>
+    </form>
   </dialog>
 
   <dialog id="ride-dialog" class="sheet" aria-labelledby="ride-name">

@@ -225,9 +225,15 @@ const Walkways = (() => {
     return Math.ceil(meters / 65 * factor);
   }
 
-  function minutes(a, b, factor) {
-    return a ? walkingMinutes(path(a, b).meters, factor) : 0;
+  function pathMeters(a, b) {
+    const trip = path(a, b);
+    const [[lat, lng]] = trip.points;
+    return trip.meters + (a.fromGPS ? distance(a, { lat, lng }) : 0);
   }
 
-  return { distance, inPark, inNintendo, nearest, path, minutes, walkingMinutes };
+  function minutes(a, b, factor) {
+    return a ? walkingMinutes(pathMeters(a, b), factor) : 0;
+  }
+
+  return { distance, inPark, inNintendo, nearest, path, pathMeters, minutes, walkingMinutes };
 })();

@@ -92,7 +92,8 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .gps-toggle[aria-pressed="true"] { color: #184f82; background: #e9f2fe; border-color: #bdd2eb; }
 .recenter-button .icon { width: 18px; height: 18px; }
 .map-frame { position: relative; isolation: isolate; margin: 0 11px; overflow: hidden; border: 1px solid #d8dbd1; border-radius: 13px; }
-#map { height: clamp(450px, 53vh, 655px); background-color: #edf0e7; background-image: linear-gradient(#cdd4ca70 1px, transparent 1px), linear-gradient(90deg, #cdd4ca70 1px, transparent 1px); background-size: 27px 27px; z-index: 0; }
+#map { height: clamp(450px, 53vh, 655px); background: #edf0e7 url("./map/usj.webp") center / cover no-repeat; z-index: 0; }
+#map.has-offline-base { background-image: none; }
 .map-message { position: absolute; inset: 0; display: grid; align-items: center; text-align: center; font-size: .92rem; color: var(--muted); padding: 24px; }
 .map-tile-notice { position: absolute; bottom: 25px; right: 7px; z-index: 500; width: fit-content; max-width: calc(100% - 144px); border-radius: 7px; background: #fffefa; color: #633500; box-shadow: 0 1px 5px #271e2826; padding: 5px 8px; font-size: .73rem; font-weight: 700; pointer-events: none; }
 .calibration-button { position: absolute; z-index: 500; bottom: 25px; left: 10px; box-shadow: 0 2px 8px #22131b33; }
@@ -113,6 +114,7 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .guidance-status { color: #20583c; font-size: .85rem; font-weight: 740; }
 .guidance-map-label { display: inline-block; padding: 3px 6px; color: #124878; background: #fffefa; border: 1px solid #1173ba; border-radius: 6px; font-size: .71rem; font-weight: 750; white-space: nowrap; box-shadow: 0 1px 3px #22405644; }
 .guidance-map-label.destination { color: white; background: #125a8d; }
+.guidance-marker .guidance-map-label { transform: translateX(-50%); pointer-events: none; }
 .amenity-marker { display: grid; place-content: center; border: 2px solid white; border-radius: 50%; color: white; background: #176547; box-shadow: 0 2px 6px #26202d50; font: 800 .9rem system-ui, sans-serif; }
 .amenity-marker.wc { background: #245f99; }
 .amenity-marker.is-selected { outline: 3px solid #1173ba; }
@@ -134,6 +136,7 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .pin-chevron { position: absolute; inset: 50% 3px auto auto; transform: translateY(-53%); font-size: .77rem; }
 .pin-hit.is-next .pin { box-shadow: 0 0 0 3px #fcdeb0, 0 3px 9px #26132087; }
 .pin-hit.is-done .pin { color: var(--category); background: #fffefa; outline: 1px solid var(--category); }
+.pin-hit.is-inactive { filter: grayscale(1); opacity: .72; }
 .pin-wait, .pin-show { position: absolute; left: 27px; top: 27px; z-index: 1; color: var(--heat-ink); background: var(--heat-light); border: 1px solid #fffefa; box-shadow: 0 1px 4px #24111c55; border-radius: 7px; padding: 1px 4px; font: 800 .63rem/1.1 system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
 .pin-show { top: -8px; left: 50%; transform: translateX(-50%); background: #3f3984; color: white; }
 .pin-name { position: absolute; top: 39px; left: 50%; transform: translateX(-50%); z-index: 2; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 4px; border-radius: 4px; color: #241a23; background: #fffef4ec; font: 700 10px/1.3 system-ui, sans-serif; pointer-events: none; }
@@ -281,6 +284,7 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .forecast-meta { color: #654300; font-weight: 650; }
 .timeline-button.is-skipped { background: #ede9e6; color: #60555c; }
 .timeline-button.is-skipped strong { text-decoration: line-through; }
+.timeline-button.is-passed { background: #ede9e6; color: #60555c; }
 .timeline-button.is-projected-late .forecast-meta { color: #8b291c; }
 .quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
 .quick-actions > .button { min-width: 0; padding-inline: 5px; font-size: .84rem; font-variant-numeric: tabular-nums; }
@@ -466,6 +470,12 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
 
 @media (max-width: 350px) {
   #bar-next-time { display: none; }
+}
+
+@media (min-width: 781px) {
+  .wait-row-label { flex-wrap: wrap; column-gap: 7px; }
+  .wait-row-label strong { flex-basis: 100%; overflow: visible; white-space: normal; }
+  .wait-ride-stop { flex: 1; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gps-dot::before { animation: none; }
