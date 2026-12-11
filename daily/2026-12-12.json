@@ -7,7 +7,8 @@
    "hours": {
     "08": {
      "samples": [
-      20
+      20,
+      5
      ],
      "down": false
     }
@@ -19,6 +20,7 @@
    "hours": {
     "08": {
      "samples": [
+      10,
       10
      ],
      "down": false
@@ -31,7 +33,8 @@
    "hours": {
     "08": {
      "samples": [
-      40
+      40,
+      30
      ],
      "down": false
     }
@@ -43,7 +46,8 @@
    "hours": {
     "08": {
      "samples": [
-      20
+      20,
+      100
      ],
      "down": false
     }
@@ -55,7 +59,8 @@
    "hours": {
     "08": {
      "samples": [
-      20
+      20,
+      50
      ],
      "down": false
     }
@@ -67,7 +72,8 @@
    "hours": {
     "08": {
      "samples": [
-      30
+      30,
+      70
      ],
      "down": false
     }
@@ -79,7 +85,8 @@
    "hours": {
     "08": {
      "samples": [
-      20
+      20,
+      15
      ],
      "down": false
     }
@@ -91,6 +98,7 @@
    "hours": {
     "08": {
      "samples": [
+      15,
       15
      ],
      "down": false
@@ -103,7 +111,8 @@
    "hours": {
     "08": {
      "samples": [
-      30
+      30,
+      20
      ],
      "down": false
     }
@@ -115,6 +124,7 @@
    "hours": {
     "08": {
      "samples": [
+      25,
       25
      ],
      "down": false
@@ -127,6 +137,7 @@
    "hours": {
     "08": {
      "samples": [
+      20,
       20
      ],
      "down": false
@@ -139,6 +150,7 @@
    "hours": {
     "08": {
      "samples": [
+      35,
       35
      ],
      "down": false
@@ -151,6 +163,7 @@
    "hours": {
     "08": {
      "samples": [
+      20,
       20
      ],
      "down": false
@@ -163,7 +176,8 @@
    "hours": {
     "08": {
      "samples": [
-      10
+      10,
+      15
      ],
      "down": false
     }
@@ -175,6 +189,7 @@
    "hours": {
     "08": {
      "samples": [
+      15,
       15
      ],
      "down": false
@@ -187,7 +202,8 @@
    "hours": {
     "08": {
      "samples": [
-      5
+      5,
+      40
      ],
      "down": false
     }
@@ -199,7 +215,8 @@
    "hours": {
     "08": {
      "samples": [
-      60
+      60,
+      280
      ],
      "down": false
     }
@@ -207,6 +224,7 @@
   }
  },
  "sampleSlots": {
-  "08:00": "2026-12-11T23:12:21.342Z"
+  "08:00": "2026-12-11T23:12:21.342Z",
+  "08:15": "2026-12-11T23:27:18.776Z"
  }
 }
