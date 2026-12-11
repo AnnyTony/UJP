@@ -41,7 +41,7 @@ const Schedule = (() => {
   function timing(visit, waits, ratio, start) {
     const open = Number.isFinite(visit.eventStart) ? visit.eventStart : minutes(visit.timedStart);
     const planStart = visit.forecastStart ?? (Number.isFinite(open) ? open : start);
-    const expressKeys = (EXPRESS_RIDES[visit.id] ?? []).filter(key => !visit.deferred?.includes(key));
+    const expressKeys = (EXPRESS_RIDES[visit.id] ?? []).filter(key => !visit.deferred?.includes(key) && !visit.playedHere?.includes(key));
     const standby = standbyMinutes(visit.waitsFor, waits, visit.defaultWait);
     const originalStandby = visit.originalWaitsFor
       ? standbyMinutes(visit.originalWaitsFor, waits, visit.originalDefaultWait) : standby;
@@ -78,7 +78,8 @@ const Schedule = (() => {
       let start = arrival;
       let minDwell = info.minDwell;
       if (inProgress) {
-        const elapsed = Math.max(0, request.start - info.planStart);
+        // Tick trò đã chơi và thời gian đã trôi có thể mô tả cùng một phần của chặng.
+        const elapsed = Math.max(0, request.start - info.planStart - (visit.playedDwell ?? 0));
         row.express = Math.max(0, info.express - elapsed);
         row.standby = Math.max(0, info.standby - elapsed);
         row.dwell = Math.max(0, info.dwell - Math.max(0, elapsed - info.express - info.standby));

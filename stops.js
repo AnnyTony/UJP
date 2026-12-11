@@ -133,10 +133,10 @@ const PLAN_ROUTES = {
 
 // UUID theo bảng 8c. Chỉ hai mục Elmo được tra bằng tên.
 const ATTRACTIONS = {
-  mario: { name: "Mario Kart: Koopa’s Challenge", id: "50b48b8f-975f-480e-9c77-0cb8d8d85dda" },
-  yoshi: { name: "Yoshi’s Adventure", id: "dfce9bc6-a057-4589-b694-8015a858e9a8" },
-  mine: { name: "Mine Cart Madness", id: "e1bee688-c11a-477a-bec3-866037d2601d" },
-  forbidden: { name: "Forbidden Journey", id: "7fb500a9-0716-4b1b-b905-0b3b0e3b174a" },
+  mario: { name: "Mario Kart: Koopa’s Challenge", id: "50b48b8f-975f-480e-9c77-0cb8d8d85dda", thrill: "Vừa", dwell: 20, description: "Đua xe tương tác bằng kính AR, xe có đoạn xoay." },
+  yoshi: { name: "Yoshi’s Adventure", id: "dfce9bc6-a057-4589-b694-8015a858e9a8", thrill: "Nhẹ", dwell: 15, description: "Cưỡi Yoshi đi chậm quanh khu Nintendo và tìm trứng." },
+  mine: { name: "Mine Cart Madness", id: "e1bee688-c11a-477a-bec3-866037d2601d", thrill: "Vừa", description: "Tàu lượn gia đình có đoạn lao dốc và cua gắt." },
+  forbidden: { name: "Forbidden Journey", id: "7fb500a9-0716-4b1b-b905-0b3b0e3b174a", thrill: "Mạnh", dwell: 15, description: "Ghế mô phỏng nghiêng và lật mạnh, dễ say chuyển động." },
   hippogriff: { name: "Flight of the Hippogriff", id: "7c98a4dd-cc2a-4c0b-8d70-e825a33dc55b", hint: "Bỏ theo quyết định gia đình." },
   blast: { name: "Villain-Con Minion Blast", id: "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306" },
   mayhem: { name: "Minion Mayhem", id: "a5fd26f6-ef34-4606-9c70-e23355d8a9b9" },
@@ -167,6 +167,13 @@ const ATTRACTIONS = {
   bubble: { name: "Elmo’s Bubble Bubble", fallbackName: "Elmo’s Bubble Bubble", hint: "Trò nhẹ trong nhà, tránh gió lạnh." },
   playland: { name: "Elmo’s Imagination Playland", fallbackName: "Elmo’s Imagination Playland", hint: "Khu vui chơi trong nhà." },
   cinema: { name: "Cinema 4-D Theater", hint: "Chỉ ghé nếu app USJ xác nhận suất đang chiếu Sailor Moon. Bỏ qua suất Chainsaw Man với bé." }
+};
+
+const RIDE_DETAILS = {
+  blast: { thrill: "Nhẹ", dwell: 15, description: "Đứng trên băng chuyền và nhắm bắn mục tiêu tương tác." },
+  mayhem: { thrill: "Vừa", dwell: 25, description: "Phim mô phỏng với ghế lắc và nghiêng, có thể gây say." },
+  jaws: { thrill: "Vừa", description: "Đi thuyền gặp cá mập, có tiếng động lớn và hiệu ứng lửa." },
+  snoopy: { thrill: "Nhẹ", description: "Trò bay vòng nhỏ cho trẻ, có thể chỉnh độ cao." }
 };
 
 const CROWD_SAMPLE = ["mario", "mine", "yoshi", "dream", "dinosaur"];
@@ -217,7 +224,8 @@ const WISHLIST = {
   joy: { area: "New York", description: "Biểu diễn ánh sáng ở Gramercy Park." },
   hogwartsNights: { area: "Harry Potter", description: "Chiếu ánh sáng mùa đông lên lâu đài Hogwarts." },
   minionsWinter: { area: "Minion Park", description: "Chào và chụp ảnh với Minions trong trang phục mùa đông." },
-  dream: { walkNode: "hollywoodEast", dwell: 10, defaultWait: 55, thrill: true, area: "Hollywood", description: "Tàu lượn ngoài trời tốc độ cao." },
+  // Lối tiếp cận theo sơ đồ khu Hollywood và Jurassic Park của USJ.
+  dream: { walkNode: "hollywoodWest", dwell: 10, defaultWait: 55, thrill: true, area: "Hollywood", description: "Tàu lượn ngoài trời tốc độ cao." },
   dinosaur: { walkNode: "bridge", dwell: 10, defaultWait: 60, thrill: true, area: "Jurassic Park", description: "Tàu lượn tư thế nằm sấp với nhiều vòng lộn." },
   jurassicRide: { walkNode: "jurassic", dwell: 12, defaultWait: 40, thrill: true, caution: "Ướt người · lạnh", area: "Jurassic Park", description: "Đi thuyền qua khu khủng long rồi lao xuống nước." },
   cinema: { walkNode: "beverly", dwell: 25, scheduled: true, indoor: true, area: "Hollywood", description: "Rạp phim 4-D trong nhà. Kiểm tra suất Sailor Moon / Chainsaw Man trên app USJ." }

@@ -68,6 +68,7 @@
       </nav>
       <button id="pwa-update" type="button" class="button update-banner" hidden>Đã tải bản mới · Bấm để tải lại</button>
       <button id="open-nearby" type="button" class="button nearby-open"><svg class="icon" aria-hidden="true"><use href="#i-walk"></use></svg> Ăn uống &amp; WC gần đây</button>
+      <button id="express-alert" type="button" class="button express-alert" hidden></button>
       <section id="parade-alert" class="panel parade-alert" aria-labelledby="parade-title" hidden>
         <div>
           <h2 id="parade-title">Canh giờ diễu hành</h2>
@@ -277,14 +278,17 @@
 
         <section class="panel live-panel" aria-labelledby="live-title">
           <h2 id="live-title">Giờ chờ trong công viên</h2>
+          <p id="wait-progress" class="wait-progress" role="status"></p>
           <p id="live-summary" class="data-source" role="status"></p>
           <p id="crowd-estimate" hidden></p>
-          <p>Giờ chờ là của hàng thường. Vé Express đi làn riêng.</p>
+          <p class="data-source">Tick trò đã chơi. Số Express là ước tính, số còn lại là hàng thường.</p>
           <div class="wait-filters" role="group" aria-label="Lọc giờ chờ">
             <button type="button" class="chip" data-wait-filter="route" aria-pressed="true">Trong tuyến hôm nay</button>
             <button type="button" class="chip" data-wait-filter="busy" aria-pressed="false">Đông nhất</button>
             <button type="button" class="chip" data-wait-filter="meets" aria-pressed="false">Gặp gỡ</button>
+            <button type="button" class="chip" data-wait-filter="played" aria-pressed="false">Đã chơi</button>
           </div>
+          <p id="wait-empty" class="data-source" hidden></p>
           <ul id="wait-chart" class="wait-chart" aria-label="Giờ chờ theo thứ tự lịch trình" hidden></ul>
         </section>
 
@@ -315,7 +319,7 @@
       <div class="footer-links">
         <a href="https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2" target="_blank" rel="noopener">Lịch USJ</a>
         <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Giờ chờ: ThemeParks.wiki</a>
-        <span id="app-version">v3.8</span>
+        <span id="app-version">v3.9</span>
       </div>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
@@ -336,6 +340,7 @@
     <p class="detail-meta"><span id="detail-time"></span><span id="detail-badge" class="badge"></span></p>
     <p id="detail-express" class="detail-express" hidden></p>
     <p id="detail-arrived" class="arrival-state" hidden></p>
+    <ul id="detail-ride" class="activity-list detail-ride" aria-label="Trò đã chọn" hidden></ul>
     <div class="quick-actions detail-quick-actions" id="detail-quick-actions">
       <button id="detail-quick-arrive" type="button" class="button">Đã tới</button>
       <button id="detail-quick-complete" type="button" class="button route-button">Đã xong</button>
@@ -393,6 +398,15 @@
       <button id="detail-to-schedule" class="button" type="button" hidden>Về lịch trình</button>
       <button id="close-detail-dock" class="button route-button" type="button">Đóng</button>
     </footer>
+  </dialog>
+
+  <dialog id="ride-dialog" class="sheet" aria-labelledby="ride-name">
+    <div class="sheet-header">
+      <h2 id="ride-name"></h2>
+      <form method="dialog"><button class="button close-button" aria-label="Đóng thông tin trò" autofocus>×</button></form>
+    </div>
+    <ul id="ride-info" class="activity-list"></ul>
+    <button id="ride-guide" type="button" class="button route-button"><span aria-hidden="true">🧭</span> Dẫn đường tới đây</button>
   </dialog>
 
   <dialog id="amenity-dialog" class="sheet" aria-labelledby="amenity-title">
@@ -498,11 +512,14 @@
     <button id="toast-undo" class="button" type="button" hidden>Hoàn tác</button>
   </div>
   <footer class="status-bar" aria-label="Trạng thái chuyến đi">
-    <span id="bar-clock">Giờ Nhật --:--</span>
-    <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
-    <span id="bar-done"></span>
-    <span id="bar-gps">GPS: OFF</span>
-    <span id="bar-plan">Phương án A</span>
+    <button id="express-chip" type="button" class="express-chip" hidden></button>
+    <div class="status-line">
+      <span id="bar-clock">Giờ Nhật --:--</span>
+      <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
+      <span id="bar-done"></span>
+      <span id="bar-gps">GPS: OFF</span>
+      <span id="bar-plan">Phương án A</span>
+    </div>
   </footer>
 </body>
 </html>

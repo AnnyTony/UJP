@@ -112,7 +112,7 @@ const Live = (() => {
     return { minutes, status: item?.status, label: statusLabels[item?.status] ?? "Chưa có dữ liệu" };
   }
 
-  function describe(activity, now = Date.now()) {
+  function describe(activity, now = Date.now(), show = false) {
     const data = wait(activity);
     const old = Boolean(cache.fetchedAt) && !isFresh(now);
     const date = jstDate(now);
@@ -131,11 +131,11 @@ const Live = (() => {
       if (now < opens) return badge("Chưa tới giờ mở cổng", "Chưa mở", "Công viên mở lúc " + jstTime(opens) + " giờ Nhật.", "Mở " + jstTime(opens));
       if (next != null) return badge("Chưa tới giờ diễn", "Chưa mở", "");
       if (Number.isFinite(opens) && Number.isFinite(closes)) {
-        return badge("Đóng trong giờ công viên mở", "Đóng", "Kiểm tra giờ mở lại trong app USJ.");
+        return badge("Đóng trong giờ công viên mở", "Đóng", "Kiểm tra giờ mở lại trong app USJ.", "Đóng giữa ngày");
       }
       return badge("Đang đóng", "Đóng", "Kiểm tra giờ mở lại trong app USJ.");
     }
-    return badge(data.label, "", "");
+    return badge(show && data.status === "OPERATING" ? "Có diễn" : data.label, "", "");
   }
 
   function summary() {

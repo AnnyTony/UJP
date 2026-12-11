@@ -221,9 +221,13 @@ const Walkways = (() => {
     return routes.get(nearest(a)).get(nearest(b));
   }
 
-  function minutes(a, b, crowded) {
-    return a ? Math.ceil(path(a, b).meters / 65 * (crowded ? 1.3 : 1)) : 0;
+  function walkingMinutes(meters, factor = 1) {
+    return Math.ceil(meters / 65 * factor);
   }
 
-  return { distance, inPark, inNintendo, nearest, path, minutes };
+  function minutes(a, b, factor) {
+    return a ? walkingMinutes(path(a, b).meters, factor) : 0;
+  }
+
+  return { distance, inPark, inNintendo, nearest, path, minutes, walkingMinutes };
 })();
