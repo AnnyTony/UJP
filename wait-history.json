@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-12T01:12:27.377Z",
+ "updatedAt": "2026-12-12T01:27:26.640Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-12"
@@ -9,8 +9,8 @@
  "weekendHolidayDays": 2,
  "parkCurve": {
   "10": {
-   "wMedian": 135,
-   "p75": 135
+   "wMedian": 130,
+   "p75": 130
   },
   "12": {
    "wMedian": 130,
@@ -81,15 +81,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 45,
-     "p75": 45,
-     "min": 45,
-     "max": 45,
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 0.9,
+     "relRatio": 1,
      "downRate": 0
     },
     "12": {
@@ -226,15 +226,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 85,
-     "p75": 85,
-     "min": 85,
-     "max": 85,
+     "wMedian": 88,
+     "p75": 88,
+     "min": 87.5,
+     "max": 87.5,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.31,
+     "relRatio": 1.35,
      "downRate": 0
     },
     "12": {
@@ -340,7 +340,7 @@
    "name": "Jurassic Park - The Ride",
    "dayMedian": 25,
    "bestHour": "18",
-   "worstHour": "10",
+   "worstHour": "09",
    "blocks": {
     "morning": {
      "wMedian": 39,
@@ -369,15 +369,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 55,
-     "p75": 55,
-     "min": 55,
-     "max": 55,
+     "wMedian": 50,
+     "p75": 50,
+     "min": 50,
+     "max": 50,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 2.2,
+     "relRatio": 2,
      "downRate": 0
     },
     "12": {
@@ -481,14 +481,14 @@
   "413fc496-091b-42d2-9802-97b58d60ce84": {
    "key": "sing",
    "name": "SING on Tour",
-   "dayMedian": 35,
-   "bestHour": "12",
+   "dayMedian": 33,
+   "bestHour": "10",
    "worstHour": "17",
    "blocks": {
     "midday": {
      "wMedian": 30,
      "p75": 30,
-     "days": 1,
+     "days": 2,
      "golden": false
     },
     "afternoon": {
@@ -505,6 +505,18 @@
     }
    },
    "hours": {
+    "10": {
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
+     "days": 1,
+     "sampleDates": [
+      "2026-12-12"
+     ],
+     "relRatio": 0.77,
+     "downRate": 0
+    },
     "12": {
      "wMedian": 30,
      "p75": 30,
@@ -514,7 +526,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 0.86,
+     "relRatio": 0.92,
      "downRate": 0
     },
     "13": {
@@ -526,7 +538,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 0.86,
+     "relRatio": 0.92,
      "downRate": 0
     },
     "15": {
@@ -538,7 +550,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 1,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "16": {
@@ -550,7 +562,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 1,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "17": {
@@ -562,7 +574,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 1,
+     "relRatio": 1.08,
      "downRate": 0
     }
    }
@@ -1066,7 +1078,7 @@
    "name": "Flight of the Hippogriff™",
    "dayMedian": 73,
    "bestHour": "08",
-   "worstHour": "10",
+   "worstHour": "15",
    "blocks": {
     "morning": {
      "wMedian": 45,
@@ -1095,15 +1107,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 85,
-     "p75": 85,
-     "min": 85,
-     "max": 85,
+     "wMedian": 78,
+     "p75": 78,
+     "min": 77.5,
+     "max": 77.5,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "12": {
@@ -1482,7 +1494,7 @@
    "key": "cupcake",
    "name": "Hello Kitty's Cupcake Dream",
    "dayMedian": 15,
-   "bestHour": "10",
+   "bestHour": "09",
    "worstHour": "17",
    "blocks": {
     "morning": {
@@ -1512,15 +1524,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 10,
-     "p75": 10,
-     "min": 10,
-     "max": 10,
+     "wMedian": 13,
+     "p75": 13,
+     "min": 12.5,
+     "max": 12.5,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 0.67,
+     "relRatio": 0.87,
      "downRate": 0
     },
     "12": {
@@ -1929,15 +1941,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 70,
-     "p75": 70,
-     "min": 70,
-     "max": 70,
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "12": {
@@ -2358,15 +2370,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 80,
-     "p75": 80,
-     "min": 80,
-     "max": 80,
+     "wMedian": 78,
+     "p75": 78,
+     "min": 77.5,
+     "max": 77.5,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.78,
+     "relRatio": 1.73,
      "downRate": 0
     },
     "12": {
@@ -2602,15 +2614,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 135,
-     "p75": 135,
-     "min": 135,
-     "max": 135,
+     "wMedian": 130,
+     "p75": 130,
+     "min": 130,
+     "max": 130,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.13,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "12": {
@@ -2733,15 +2745,15 @@
    },
    "hours": {
     "10": {
-     "wMedian": 240,
-     "p75": 240,
-     "min": 240,
-     "max": 240,
+     "wMedian": 225,
+     "p75": 225,
+     "min": 225,
+     "max": 225,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.41,
+     "relRatio": 1.32,
      "downRate": 0
     },
     "12": {
