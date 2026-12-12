@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-12T08:42:28.107Z",
+ "updatedAt": "2026-12-12T08:57:26.997Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-12"
@@ -258,7 +258,7 @@
     },
     "evening": {
      "wMedian": 45,
-     "p75": 65,
+     "p75": 63,
      "days": 2,
      "golden": false
     }
@@ -354,9 +354,9 @@
     },
     "17": {
      "wMedian": 60,
-     "p75": 100,
+     "p75": 95,
      "min": 60,
-     "max": 100,
+     "max": 95,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -580,7 +580,7 @@
    "name": "SING on Tour",
    "dayMedian": 30,
    "bestHour": "10",
-   "worstHour": "17",
+   "worstHour": "16",
    "blocks": {
     "midday": {
      "wMedian": 28,
@@ -595,8 +595,8 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 35,
-     "p75": 40,
+     "wMedian": 33,
+     "p75": 35,
      "days": 2,
      "golden": false
     }
@@ -691,16 +691,16 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 35,
-     "p75": 40,
-     "min": 35,
-     "max": 40,
+     "wMedian": 33,
+     "p75": 35,
+     "min": 32.5,
+     "max": 35,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
       "2026-12-12"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.1,
      "downRate": 0
     }
    }
@@ -1845,7 +1845,7 @@
     },
     "evening": {
      "wMedian": 25,
-     "p75": 33,
+     "p75": 30,
      "days": 2,
      "golden": false
     }
@@ -1941,9 +1941,9 @@
     },
     "17": {
      "wMedian": 35,
-     "p75": 50,
+     "p75": 45,
      "min": 35,
-     "max": 50,
+     "max": 45,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -2349,7 +2349,7 @@
     },
     "evening": {
      "wMedian": 40,
-     "p75": 63,
+     "p75": 60,
      "days": 2,
      "golden": false
     }
@@ -2445,9 +2445,9 @@
     },
     "17": {
      "wMedian": 55,
-     "p75": 100,
+     "p75": 95,
      "min": 55,
-     "max": 100,
+     "max": 95,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -2521,7 +2521,7 @@
     },
     "evening": {
      "wMedian": 53,
-     "p75": 60,
+     "p75": 57,
      "days": 2,
      "golden": false
     }
@@ -2617,9 +2617,9 @@
     },
     "17": {
      "wMedian": 65,
-     "p75": 80,
+     "p75": 73,
      "min": 65,
-     "max": 80,
+     "max": 72.5,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -2693,7 +2693,7 @@
     },
     "evening": {
      "wMedian": 60,
-     "p75": 83,
+     "p75": 78,
      "days": 2,
      "golden": false
     }
@@ -2789,9 +2789,9 @@
     },
     "17": {
      "wMedian": 75,
-     "p75": 120,
+     "p75": 110,
      "min": 75,
-     "max": 120,
+     "max": 110,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -3031,7 +3031,7 @@
     },
     "evening": {
      "wMedian": 40,
-     "p75": 50,
+     "p75": 52,
      "days": 2,
      "golden": false
     }
@@ -3127,9 +3127,9 @@
     },
     "17": {
      "wMedian": 40,
-     "p75": 60,
+     "p75": 63,
      "min": 40,
-     "max": 60,
+     "max": 62.5,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -3339,7 +3339,7 @@
     },
     "evening": {
      "wMedian": 110,
-     "p75": 210,
+     "p75": 215,
      "days": 2,
      "golden": false
     }
@@ -3435,9 +3435,9 @@
     },
     "17": {
      "wMedian": 110,
-     "p75": 210,
+     "p75": 215,
      "min": 110,
-     "max": 210,
+     "max": 215,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -3499,7 +3499,7 @@
     },
     "evening": {
      "wMedian": 20,
-     "p75": 40,
+     "p75": 35,
      "days": 2,
      "golden": false
     }
@@ -3595,9 +3595,9 @@
     },
     "17": {
      "wMedian": 20,
-     "p75": 60,
+     "p75": 50,
      "min": 20,
-     "max": 60,
+     "max": 50,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
