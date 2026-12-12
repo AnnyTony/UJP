@@ -147,7 +147,7 @@ const ATTRACTIONS = {
   hippogriff: { name: "Flight of the Hippogriff", id: "7c98a4dd-cc2a-4c0b-8d70-e825a33dc55b", hint: "Bỏ theo quyết định gia đình." },
   blast: { name: "Villain-Con Minion Blast", id: "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306" },
   mayhem: { name: "Minion Mayhem", id: "a5fd26f6-ef34-4606-9c70-e23355d8a9b9" },
-  jaws: { name: "JAWS", id: "1158df36-8506-4d7c-97ff-143194d71060" },
+  jaws: { name: "JAWS", id: "1158df36-8506-4d7c-97ff-143194d71060", redAlertId: "379313a6-d0b9-4278-9cc5-cf32f0aea176" },
   dream: { name: "Hollywood Dream — The Ride", id: "568847eb-f470-44c8-bd67-33bd95bf205f" },
   dinosaur: { name: "The Flying Dinosaur", id: "9fcbfbff-3212-42d4-83ce-02912477037d" },
   ollivanders: { name: "Ollivanders", id: "8a917001-0510-4fab-93bb-908997efe8f5", hint: "Ghé nếu còn giờ sau bữa trưa. Ưu tiên giữ giờ diễu hành." },

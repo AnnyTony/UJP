@@ -1780,7 +1780,8 @@ function renderRoute() {
   setText("bar-next-time", startTime ? "(" + startTime + ")" : "");
   $("bar-next").title = nextStop ? nextStop.name + " · " + nextStop.time : "Hết lịch";
   setText("bar-done", progress);
-  setText("bar-plan", "Phương án " + state.plan);
+  setText("bar-plan-value", state.plan);
+  $("bar-plan").title = "Phương án " + state.plan;
   const gap = visits.find(visit => !isDone(visit) && gapContext(visit));
   $("next-gap").hidden = !gap;
   $("next-gap").dataset.visit = gap?.key ?? "";

@@ -53,7 +53,11 @@ const WaitStats = (() => {
       const p75 = waitMinutes(row?.p75);
       if (wMedian === null || p75 === null || p75 < wMedian) return [];
       const downRate = row.downRate >= 0 && row.downRate <= 1 && Number.isFinite(row.downRate) ? row.downRate : null;
-      return [[key, { wMedian, p75, golden: row.golden === true, downRate: hour ? downRate : null }]];
+      const sampleDates = Array.isArray(row.sampleDates)
+        ? [...new Set(row.sampleDates.filter(date => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)))] : [];
+      const days = Number.isInteger(row.days) && row.days > 0 ? row.days : null;
+      return [[key, { wMedian, p75, days, sampleDates, golden: row.golden === true,
+        downRate: hour ? downRate : null, redAlert: row.redAlert === true }]];
     }));
   }
 
@@ -69,14 +73,29 @@ const WaitStats = (() => {
     const normalized = name => name.toLowerCase().replace(/[^a-z0-9]/g, "");
     const fallback = new Map(Object.entries(ATTRACTIONS).filter(([, ride]) => ride.fallbackName)
       .map(([key, ride]) => [normalized(ride.fallbackName), key]));
+    let legacyRedAlert;
     const rides = Object.entries(payload.rides).flatMap(([id, ride]) => {
       if (typeof ride?.name !== "string" || !ride.name.trim()) return [];
       const key = (Object.hasOwn(ATTRACTIONS, ride.key) ? ride.key : null) ?? restoreKey.get(id)
         ?? fallback.get(normalized(ride.name));
       const hours = pairs(ride.hours, hourKeys, true);
       const blocks = pairs(ride.blocks, BLOCKS.map(block => block.key));
-      return Object.keys(hours).length ? [{ key, name: key ? ATTRACTIONS[key].name : ride.name, hours, blocks }] : [];
+      if (!Object.keys(hours).length) return [];
+      if (id === ATTRACTIONS.jaws.redAlertId) {
+        for (const row of [...Object.values(hours), ...Object.values(blocks)]) row.redAlert = true;
+        legacyRedAlert = { id: ATTRACTIONS.jaws.id, key: "jaws", name: ATTRACTIONS.jaws.name, hours, blocks };
+        return [];
+      }
+      return [{ id, key, name: key ? ATTRACTIONS[key].name : ride.name, hours, blocks }];
     });
+    if (legacyRedAlert) {
+      const jaws = rides.find(ride => ride.key === "jaws");
+      // Legacy totals can fill gaps. The collector has the raw samples needed for overlapping hours.
+      if (jaws) {
+        jaws.hours = { ...legacyRedAlert.hours, ...jaws.hours };
+        jaws.blocks = { ...legacyRedAlert.blocks, ...jaws.blocks };
+      } else rides.push(legacyRedAlert);
+    }
     return { days: payload.daysCollected, stamp, dateRange, rides, parkCurve: pairs(payload.parkCurve, hourKeys) };
   }
 
@@ -124,14 +143,14 @@ const WaitStats = (() => {
   function sourceText() {
     const date = Live.jstDate(data.stamp);
     const [first, last] = data.dateRange;
-    const period = !data.days ? "" : "Mẫu " + (first === last ? dateFull(first) : dateFull(first) + "–" + dateFull(last)) + " · ";
-    return period + data.days + " ngày có mẫu · Cập nhật " + dateFull(date) + " lúc " + Live.jstTime(data.stamp) + " giờ Nhật";
+    const period = !data.days ? "" : " (" + dateFull(first) + (first === last ? "" : "–" + dateFull(last)) + ")";
+    return "Mẫu lịch sử · " + data.days + " ngày" + period + " · Cập nhật " + Live.jstTime(data.stamp) + " giờ Nhật, " + dateFull(date);
   }
 
   function forecast(now) {
     const minute = Schedule.minutes(Live.jstTime(now));
     const reference = data.parkCurve[code(Math.floor(minute / 60))]?.wMedian;
-    if (!(reference > 0) || !Live.isFresh(now) || !Live.parkIsOpen(now)) return null;
+    if (!(reference > 0) || !navigator.onLine || !Live.isFresh(now) || !Live.parkIsOpen(now)) return null;
     const waits = CROWD_SAMPLE.map(key => Live.wait(ATTRACTIONS[key]).minutes).filter(Number.isFinite);
     if (!waits.length) return null;
     const average = waits.reduce((total, wait) => total + wait, 0) / waits.length;
@@ -150,11 +169,10 @@ const WaitStats = (() => {
 
   function settings(now) {
     const today = forecast(now);
-    const forecastDefault = Live.jstDate(now) >= TRIP_DATE && (today || displayedView?.requested === "forecast");
-    const requested = modeChoice || (forecastDefault ? "forecast" : "holiday");
+    const requested = modeChoice || (Live.jstDate(now) >= TRIP_DATE ? "forecast" : "usual");
     const mode = requested === "forecast" && !today ? "holiday" : requested;
     return { requested, mode, field: mode === "holiday" ? "p75" : "wMedian", minute: Schedule.minutes(Live.jstTime(now)),
-      today, factor: mode === "forecast" ? today.factor : 1 };
+      today, live: navigator.onLine && Live.isFresh(now), factor: mode === "forecast" ? today.factor : 1 };
   }
 
   function fitted(row, view, hour) {
@@ -168,19 +186,56 @@ const WaitStats = (() => {
     return sorted.length % 2 ? sorted[center] : Math.round((sorted[center - 1] + sorted[center]) / 2);
   }
 
-  function blockValue(ride, block, view) {
-    const { key, start, end } = block;
-    if (view.mode !== "forecast") return fitted(ride.blocks[key], view);
-    const values = HOURS.filter(hour => start <= hour && hour < end)
-      .map(hour => fitted(ride.hours[code(hour)], view, hour)).filter(value => value !== null);
-    return values.length ? median(values) : null;
+  function sampleDays(rows) {
+    if (!rows.length) return null;
+    if (rows.every(row => row.days !== null && row.sampleDates.length === row.days)) {
+      return new Set(rows.flatMap(row => row.sampleDates)).size;
+    }
+    // Old versions stored hourly counts without dates. Show a count only when the union is unambiguous.
+    if (rows.some(row => row.days === null)) return null;
+    const fewest = Math.max(...rows.map(row => row.days));
+    const most = Math.min(data.days, rows.reduce((sum, row) => sum + row.days, 0));
+    return fewest === most ? fewest : null;
+  }
+
+  function blockStats(ride, block, view) {
+    const baseline = ride.blocks[block.key];
+    const hours = HOURS.filter(hour => block.start <= hour && hour < block.end)
+      .filter(hour => fitted(ride.hours[code(hour)], view, hour) !== null);
+    const rows = hours.map(hour => ride.hours[code(hour)]);
+    const forecast = view.mode === "forecast";
+    return {
+      minutes: forecast ? (rows.length ? median(hours.map(hour => fitted(ride.hours[code(hour)], view, hour))) : null)
+        : fitted(baseline, view),
+      days: forecast ? sampleDays(rows) : baseline?.days ?? sampleDays(rows),
+      golden: !forecast && baseline?.golden,
+      redAlert: forecast ? rows.some(row => row.redAlert) : baseline?.redAlert
+    };
+  }
+
+  function liveChip(ride, view) {
+    const activity = ATTRACTIONS[ride.key] ?? { id: ride.id };
+    let wait = view.live ? Live.wait(activity) : null;
+    let variant = "";
+    if (wait && ride.key === "jaws" && wait.status !== "OPERATING") {
+      const redAlert = Live.wait({ id: activity.redAlertId });
+      if (redAlert.status === "OPERATING") {
+        wait = redAlert;
+        variant = " · Red Alert";
+      }
+    }
+    const chip = node("span", "Live " + (wait?.minutes != null ? wait.minutes + "′" : wait?.status ? wait.label : "—") + variant);
+    chip.className = "stats-live";
+    chip.dataset.available = String(Boolean(wait?.status));
+    if (!wait?.status) chip.title = "Chưa có dữ liệu trực tiếp";
+    return chip;
   }
 
   function expressTimes(visit) {
     return visit?.timedStart ? [Schedule.minutes(visit.timedStart), Schedule.minutes(visit.timedEnd)] : null;
   }
 
-  function drawTable(id, columns, rides, value, showGolden, view, ratio) {
+  function drawTable(id, columns, rides, readCell, view, ratio) {
     const head = node("thead");
     const headings = node("tr");
     const hourly = id === "stats-hour-table";
@@ -213,35 +268,58 @@ const WaitStats = (() => {
         const title = node("tr");
         title.className = "stats-ride-name";
         name.colSpan = columns.length;
+        const label = node("span", ride.name);
+        const heading = node("span");
+        heading.className = "stats-ride-heading";
+        heading.append(label, liveChip(ride, view));
+        name.replaceChildren(heading);
         title.append(name);
         body.append(title);
       }
       for (const column of columns) {
-        const minutes = value(ride, column);
+        const { minutes, days, golden: lowWait, redAlert } = readCell(ride, column);
         const ticket = expressWindow && expressWindow[0] < column.end * 60 && expressWindow[1] > column.start * 60;
-        const golden = minutes !== null && showGolden(ride, column);
+        const golden = minutes !== null && days >= MINIMUM_DAYS && lowWait;
         const expressWait = supportsExpress && minutes !== null ? Schedule.estimateExpress(minutes, ratio) : null;
         const cell = node("td");
         const past = view.mode === "forecast" && column.end * 60 <= view.minute;
+        const alertCell = !hourly && ride.key === "jaws" && column.key === "evening" && !past;
+        const sparse = minutes !== null && (days === null || days < MINIMUM_DAYS);
         cell.classList.toggle("stats-past", past);
+        cell.classList.toggle("stats-sparse", sparse);
         cell.dataset.heat = minutes === null ? "empty" : crowdLevel(minutes).tone;
-        const regular = node("span", minutes === null ? "—" : minutes + "′");
+        const regular = node("span", minutes === null ? (alertCell ? "Chưa có mẫu" : "—") : minutes + "′");
         regular.className = "stats-regular";
+        if (minutes === null) regular.classList.add("stats-no-wait");
         cell.append(regular);
         if (expressWait !== null) {
           const estimate = node("span", "Express ~" + expressWait + "′");
           estimate.className = "stats-express";
           cell.append(estimate);
         }
-        const marks = node("span", [ticket ? "🎫" : "", golden ? "★" : ""].filter(Boolean).join(" "));
-        marks.className = "stats-marks";
-        marks.setAttribute("aria-hidden", "true");
-        marks.hidden = !ticket && !golden;
+        if (minutes !== null || ticket || golden) {
+          const footer = node("span");
+          footer.className = "stats-cell-foot";
+          if (minutes !== null) footer.append(node("span", days === null ? "? ngày" : days + " ngày"));
+          if (ticket || golden) {
+            const marks = node("span", (ticket ? "🎫" : "") + (golden ? "★" : ""));
+            marks.className = "stats-marks";
+            marks.setAttribute("aria-hidden", "true");
+            footer.append(marks);
+          }
+          cell.append(footer);
+        }
+        const redAlertLabel = redAlert ? "Red Alert" : alertCell ? (minutes === null ? "Red Alert" : "Red Alert · chưa có mẫu") : "";
+        if (redAlertLabel) {
+          const variant = node("span", redAlertLabel);
+          variant.className = "stats-variant";
+          cell.append(variant);
+        }
         const regularLabel = past ? ", khung đã qua" : minutes === null ? ", chưa có mẫu" : ", " + minutes + " phút hàng thường";
         cell.setAttribute("aria-label", column.label + regularLabel
           + (ticket ? ", có khung vé Express" : "") + (expressWait === null ? "" : ", Express ước tính " + expressWait + " phút")
-          + (golden ? ", giờ chờ thấp hơn thường lệ" : ""));
-        cell.append(marks);
+          + (minutes === null ? "" : days === null ? ", chưa rõ số ngày có mẫu" : ", " + days + " ngày có mẫu")
+          + (redAlertLabel ? ", " + redAlertLabel : "") + (golden ? ", giờ chờ thấp hơn thường lệ" : ""));
         row.append(cell);
       }
       body.append(row);
@@ -254,17 +332,19 @@ const WaitStats = (() => {
     const route = new Map();
     const express = new Map();
     for (const visit of trip.visits) {
-      for (const key of visit.activities ?? []) route.set(key, visit);
-      for (const key of Schedule.EXPRESS_RIDES[visit.id] ?? []) express.set(key, visit);
+      for (const key of visit.activities ?? []) if (!route.has(key)) route.set(key, route.size);
+      for (const key of Schedule.EXPRESS_RIDES[visit.id] ?? []) {
+        if (!route.has(key)) route.set(key, route.size);
+        express.set(key, visit);
+      }
     }
-    const selected = new Set(trip.picked);
+    const selected = new Map(trip.picked.map((key, index) => [key, route.size + index]));
     const rows = data.rides.map(ride => {
       const visit = express.get(ride.key);
-      return { ride, expressWindow: expressTimes(visit), supportsExpress: EXPRESS_ACTIVITIES.has(ride.key), priority: visit ? 0
-        : Object.hasOwn(WISHLIST, ride.key) && (route.has(ride.key) || selected.has(ride.key)) ? 1 : 2 };
+      return { ride, expressWindow: expressTimes(visit), supportsExpress: EXPRESS_ACTIVITIES.has(ride.key),
+        order: route.get(ride.key) ?? selected.get(ride.key) ?? Infinity, onRoute: route.has(ride.key) };
     });
-    return rows.filter(row => showAll || row.priority < 2)
-      .sort((a, b) => a.priority - b.priority || a.ride.name.localeCompare(b.ride.name, "vi"));
+    return rows.sort((a, b) => a.order - b.order || a.ride.name.localeCompare(b.ride.name, "vi"));
   }
 
   function freeTime(trip, now) {
@@ -351,22 +431,24 @@ const WaitStats = (() => {
     }).sort((a, b) => b.rate - a.rate).slice(0, 2);
   }
 
-  function renderQuick(trip, view) {
+  function renderQuick(trip, view, rows) {
     const parent = byId("stats-quick");
     const detailsOpen = parent.querySelector("details")?.open ?? false;
     parent.replaceChildren();
-    if (data.days < MINIMUM_DAYS) {
-      parent.append(node("p", "Mới có " + data.days + " ngày có mẫu. Khi đủ ít nhất 3 ngày, app sẽ so sánh giờ đông và gợi ý theo lịch nhà mình."));
+    const historical = { mode: "usual", field: "wMedian", factor: 1 };
+    // Compare the same route rides in all four blocks, so a sparse block cannot win by omission.
+    const comparable = rows.filter(row => row.onRoute).map(({ ride }) => BLOCKS.map(block => blockStats(ride, block, historical)))
+      .filter(cells => cells.every(cell => cell.days >= MINIMUM_DAYS && cell.minutes !== null));
+    if (!comparable.length) {
+      parent.append(node("p", "Chưa đủ dữ liệu để kết luận khung đỡ đông nhất. Cần từ 3 ngày mẫu mỗi khung."));
       return;
     }
-    const curve = HOURS.map(hour => ({ hour, wait: fitted(data.parkCurve[code(hour)], view, hour) }))
-      .filter(item => item.wait !== null).sort((a, b) => a.wait - b.wait);
-    const best = curve[0];
-    const busiest = curve.at(-1);
-    const summary = node("p", curve.length < 2 ? "Chưa đủ khung có mẫu để so sánh mức đông."
-      : best.wait === busiest.wait ? "Các khung có mẫu đang tương đương nhau."
-        : "Đỡ đông nhất khoảng " + hourLabel(best.hour) + " · Đông nhất khoảng " + hourLabel(busiest.hour) + ".");
-    parent.append(summary);
+    const waits = BLOCKS.map((block, index) => median(comparable.map(cells => cells[index].minutes)));
+    const shortest = Math.min(...waits);
+    const best = BLOCKS.filter((block, index) => waits[index] === shortest);
+    parent.append(node("p", best.length === BLOCKS.length ? "Bốn khung có mức chờ tương đương nhau."
+      : "Khung đỡ đông nhất cho tuyến nhà mình · " + best.map(block => block.label).join(" / ")
+        + " (" + comparable.length + " trò đủ mẫu)."));
 
     const groups = opportunities(trip, view).filter(group => group.options.length);
     const picks = groups.map(group => group.options[0]).sort(compareOptions);
@@ -393,20 +475,22 @@ const WaitStats = (() => {
     }
   }
 
-  function renderTables(trip, view) {
+  function renderTables(trip, view, allRows = getRows(trip)) {
     const toggle = byId("stats-all");
     toggle.setAttribute("aria-pressed", String(showAll));
     toggle.textContent = showAll ? "Chỉ trò nhà mình" : "Xem tất cả trò";
-    const rows = getRows(trip);
+    const rows = showAll ? allRows : allRows.filter(row => Number.isFinite(row.order));
     byId("stats-empty").hidden = rows.length > 0;
     byId("stats-empty").textContent = "Chưa có mẫu cho các trò trong tuyến.";
     byId("stats-table").hidden = !rows.length;
     byId("stats-hourly").hidden = !rows.length;
-    drawTable("stats-table", BLOCKS, rows, (ride, block) => blockValue(ride, block, view),
-      (ride, block) => ride.blocks[block.key]?.golden, view, trip.ratio);
+    drawTable("stats-table", BLOCKS, rows, (ride, block) => blockStats(ride, block, view), view, trip.ratio);
     if (byId("stats-hourly").open) {
       const columns = HOURS.map(hour => ({ label: hourLabel(hour), start: hour, end: hour + 1 }));
-      drawTable("stats-hour-table", columns, rows, (ride, column) => fitted(ride.hours[code(column.start)], view, column.start), () => false, view, trip.ratio);
+      drawTable("stats-hour-table", columns, rows, (ride, column) => {
+        const hour = ride.hours[code(column.start)];
+        return { minutes: fitted(hour, view, column.start), days: hour?.days ?? null, redAlert: hour?.redAlert };
+      }, view, trip.ratio);
     } else byId("stats-hour-table").replaceChildren();
   }
 
@@ -422,7 +506,7 @@ const WaitStats = (() => {
     byId("stats-content").hidden = !available;
     const todayNote = byId("stats-today-samples");
     todayNote.hidden = !available || date <= data.dateRange[1];
-    if (!todayNote.hidden) todayNote.textContent = "Chưa có mẫu ngày " + dateFull(date) + ". Bảng đang dùng các ngày đã lấy mẫu.";
+    if (!todayNote.hidden) todayNote.textContent = "Chưa có mẫu thu ngày " + dateFull(date) + ". Lịch sử vẫn hiện các ngày đã thu.";
     if (!available) return;
 
     const view = displayedView = settings(now);
@@ -433,21 +517,27 @@ const WaitStats = (() => {
     }
     const modeNote = view.mode === "forecast"
       ? "Hôm nay khoảng " + number.format(view.factor) + "× mức tham chiếu. Dự báo các khung còn lại."
-      : view.mode === "usual" ? "Trung vị có trọng số của những ngày có mẫu."
-        : "P75 là mức chờ phía cao trong mẫu.";
+      : view.mode === "usual" ? "Mức chờ phổ biến · Trung vị có trọng số từ các ngày đã thu mẫu."
+        : "Kịch bản lễ · P75 là mức chờ phía cao trong dữ liệu lịch sử.";
     const fallback = view.requested === "forecast" && !view.today;
     const note = byId("stats-mode-note");
     note.dataset.fallback = String(fallback);
     note.textContent = view.today ? modeNote : (fallback ? "Đang hiển thị P75. " : modeNote + " ") + forecastAvailability(now);
     const trip = context();
-    renderTables(trip, view);
-    renderQuick(trip, view);
+    const rows = getRows(trip);
+    renderTables(trip, view, rows);
+    renderQuick(trip, view, rows);
   }
 
   function open(getContext) {
     context = getContext;
     if (!initialized) {
       initialized = true;
+      byId("stats-scale").replaceChildren(...CROWD_LEVELS.map(level => {
+        const item = node("li", level.label + " " + level.range);
+        item.dataset.heat = level.tone;
+        return item;
+      }));
       byId("stats-retry").addEventListener("click", load);
       byId("stats-all").addEventListener("click", () => { showAll = !showAll; renderTables(context(), displayedView); });
       byId("stats-hourly").addEventListener("toggle", () => { if (byId("stats-hourly").open && displayedView) renderTables(context(), displayedView); });

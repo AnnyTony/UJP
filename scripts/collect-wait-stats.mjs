@@ -61,18 +61,22 @@ function weightedQuantile(pairs, q) {
 }
 function round2(x) { return Math.round(x * 100) / 100; }
 
-// UUID -> app short key, parsed from stops.js ATTRACTIONS (same repo, main checkout).
-function loadKeyMap() {
-  const map = new Map();
+// Each daily file keeps the original API UUIDs. Only the rollup groups variants.
+function loadCatalog() {
+  const keys = new Map();
+  let jawsRedAlertId;
   try {
     const src = readFileSync("stops.js", "utf8");
     const start = src.indexOf("const ATTRACTIONS = {");
     const end = src.indexOf("};", start);
     const block = src.slice(start, end);
-    const re = /(\w+):\s*\{\s*name:\s*"([^"]+)",\s*id:\s*"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"/g;
-    for (const m of block.matchAll(re)) map.set(m[3], m[1]);
+    const re = /(\w+):\s*\{\s*name:\s*"[^"]+",\s*id:\s*"([0-9a-f-]{36})"(?:,\s*redAlertId:\s*"([0-9a-f-]{36})")?/g;
+    for (const [, key, uuid, redAlertId] of block.matchAll(re)) {
+      keys.set(uuid, key);
+      if (key === "jaws") jawsRedAlertId = redAlertId;
+    }
   } catch (e) { log("key map parse skipped:", e.message); }
-  return map;
+  return { keys, jawsRedAlertId };
 }
 
 async function fetchLive() {
@@ -92,11 +96,12 @@ function readJson(path) {
 }
 
 // ---- aggregation: daily/*.json -> wait-history.json ----
-function aggregate(dataDir) {
+function aggregate(dataDir, { keys, jawsRedAlertId }) {
   const dailyDir = join(dataDir, "daily");
   const files = existsSync(dailyDir) ? readdirSync(dailyDir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort() : [];
   const days = [];
-  // ride uuid -> { name, key, hours: { hh: { perDay: [{date, median, weight, down, observed}] } } }
+  const uuidByKey = new Map([...keys].map(([uuid, key]) => [key, uuid]));
+  // Each canonical ride has one entry per date and hour, including during the JAWS handover.
   const rides = new Map();
   let weekendHolidayDays = 0;
   for (const file of files) {
@@ -105,18 +110,33 @@ function aggregate(dataDir) {
     if (!doc?.rides) continue;
     const dow = new Date(dateStr + "T12:00:00+09:00").getUTCDay();
     const w = weightFor(dateStr, dow);
-    let hasWaits = false;
+    const dailyRides = new Map();
     for (const [uuid, ride] of Object.entries(doc.rides)) {
-      if (!rides.has(uuid)) rides.set(uuid, { name: ride.name ?? null, key: ride.key ?? null, hours: {} });
-      const target = rides.get(uuid);
-      if (ride.name && !target.name) target.name = ride.name;
-      if (ride.key && !target.key) target.key = ride.key;
-      for (const [hh, cell] of Object.entries(ride.hours ?? {})) {
+      const redAlert = uuid === jawsRedAlertId;
+      const key = redAlert ? "jaws" : keys.get(uuid) ?? ride.key ?? null;
+      const id = uuidByKey.get(key) ?? uuid;
+      if (!rides.has(id)) rides.set(id, { name: key === "jaws" ? "JAWS" : ride.name ?? null, key, hours: {} });
+      if (!dailyRides.has(id)) dailyRides.set(id, {});
+      const dailyHours = dailyRides.get(id);
+      for (const hh of HOURS) {
+        const cell = ride.hours?.[hh];
+        if (!cell) continue;
         const samples = Array.isArray(cell.samples) ? cell.samples.filter(n => Number.isFinite(n) && n >= 0) : [];
         const down = cell.down === true;
         if (!samples.length && !down) continue;
-        if (samples.length) hasWaits = true;
-        (target.hours[hh] ??= []).push({ date: dateStr, median: samples.length ? median(samples) : null, weight: w, down, observed: true });
+        const combined = (dailyHours[hh] ??= { samples: [], down: false, redAlert: false });
+        combined.samples.push(...samples);
+        combined.down ||= down;
+        combined.redAlert ||= redAlert && samples.length > 0;
+      }
+    }
+    let hasWaits = false;
+    for (const [id, dailyHours] of dailyRides) {
+      const target = rides.get(id);
+      for (const [hh, cell] of Object.entries(dailyHours)) {
+        hasWaits ||= cell.samples.length > 0;
+        (target.hours[hh] ??= []).push({ date: dateStr, median: median(cell.samples), weight: w,
+          down: cell.down, redAlert: cell.redAlert });
       }
     }
     if (hasWaits) {
@@ -133,7 +153,6 @@ function aggregate(dataDir) {
     parkCurve: {},
     rides: {},
   };
-  const keyMap = loadKeyMap();
   for (const [uuid, ride] of rides) {
     const hours = {};
     const hourMedians = [];
@@ -149,8 +168,10 @@ function aggregate(dataDir) {
       hours[hh] = {
         wMedian: Math.round(wMedian), p75: Math.round(p75),
         min: Math.min(...vals), max: Math.max(...vals),
-        days: withMedian.length, relRatio: 0, downRate: round2(downDays / entries.length),
+        days: withMedian.length, sampleDates: withMedian.map(e => e.date),
+        relRatio: 0, downRate: round2(downDays / entries.length),
       };
+      if (withMedian.some(entry => entry.redAlert)) hours[hh].redAlert = true;
       hourMedians.push(wMedian);
     }
     if (!Object.keys(hours).length) continue;
@@ -163,10 +184,13 @@ function aggregate(dataDir) {
       if (!present.length) continue;
       const bw = median(present.map(hh => hours[hh].wMedian));
       const bp = median(present.map(hh => hours[hh].p75));
-      blocks[name] = { wMedian: Math.round(bw), p75: Math.round(bp), golden: dayMedian ? bw / dayMedian <= 0.75 : false };
+      const days = new Set(present.flatMap(hh => hours[hh].sampleDates)).size;
+      blocks[name] = { wMedian: Math.round(bw), p75: Math.round(bp), days,
+        golden: days >= 3 && dayMedian > 0 && bw / dayMedian <= 0.75 };
+      if (present.some(hh => hours[hh].redAlert)) blocks[name].redAlert = true;
     }
     out.rides[uuid] = {
-      key: ride.key ?? keyMap.get(uuid) ?? null,
+      key: ride.key,
       name: ride.name,
       dayMedian: Math.round(dayMedian),
       bestHour: hourKeys[0], worstHour: hourKeys[hourKeys.length - 1],
@@ -174,7 +198,6 @@ function aggregate(dataDir) {
     };
   }
   // park curve from the 5 CROWD_SAMPLE rides (by app key)
-  const uuidByKey = new Map([...keyMap.entries()].map(([uuid, key]) => [key, uuid]));
   for (const hh of HOURS) {
     const vals = [];
     const p75s = [];
@@ -212,7 +235,7 @@ async function main() {
   }
   const live = await fetchLive();
   log(`Live items: ${live.length}`);
-  const keyMap = loadKeyMap();
+  const catalog = loadCatalog();
   const workDir = mkdtempSync(join(tmpdir(), "ujp-stats-"));
   const wt = join(workDir, "data");
   let attached = false;
@@ -223,7 +246,7 @@ async function main() {
       git(["switch", "--orphan", DATA_BRANCH], wt);
       writeFileSync(join(wt, "README.md"), "# UJP wait-time stats\n\n`daily/` holds samples by JST day. `wait-history.json` holds the aggregate used in UJP.\n");
     }
-    if (!collectInto(wt, live, keyMap, date, hourStr, slot)) {
+    if (!collectInto(wt, live, catalog, date, hourStr, slot)) {
       // A second collector may have published the same interval while this one was running.
       git(["fetch", "origin"]);
       if (!hasSampleSlot(dataRef, date, slot)) throw new Error("Could not publish stats-data");
@@ -243,7 +266,7 @@ function hasSampleSlot(ref, date, slot) {
   return Boolean(JSON.parse(git(["show", entry])).sampleSlots?.[slot]);
 }
 
-function collectInto(wt, live, keyMap, date, hourStr, slot) {
+function collectInto(wt, live, catalog, date, hourStr, slot) {
   const dailyDir = join(wt, "daily");
   mkdirSync(dailyDir, { recursive: true });
   const dailyPath = join(dailyDir, `${date}.json`);
@@ -260,9 +283,10 @@ function collectInto(wt, live, keyMap, date, hourStr, slot) {
     const isSample = status === "OPERATING" && Number.isFinite(wait) && wait >= 0;
     const isDown = status === "DOWN";
     if (!isSample && !isDown) continue; // CLOSED / no queue / null waitTime: record nothing, never write 0
-    const cell = (doc.rides[uuid] ??= { name, key: keyMap.get(uuid) ?? null, hours: {} });
+    const key = catalog.keys.get(uuid);
+    const cell = (doc.rides[uuid] ??= { name, key: key ?? null, hours: {} });
     if (name) cell.name = name;
-    if (keyMap.get(uuid)) cell.key = keyMap.get(uuid);
+    if (key) cell.key = key;
     const hour = (cell.hours[hourStr] ??= { samples: [], down: false });
     if (isSample) {
       hour.samples.push(wait);
@@ -282,7 +306,7 @@ function collectInto(wt, live, keyMap, date, hourStr, slot) {
   log(`Merged: +${added} samples, ${downs} DOWN flags into daily/${date}.json (hour ${hourStr})`);
 
   // Re-aggregate everything into wait-history.json
-  const history = aggregate(wt);
+  const history = aggregate(wt, catalog);
   writeFileSync(join(wt, "wait-history.json"), JSON.stringify(history, null, 1) + "\n");
   log(`wait-history.json: ${Object.keys(history.rides).length} rides, ${history.daysCollected} day(s), range ${history.dateRange.join("..") || "-"}`);
 

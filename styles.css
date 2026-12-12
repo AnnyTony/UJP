@@ -219,7 +219,7 @@ h1 em { font-family: Georgia, serif; font-weight: 600; color: var(--gold); lette
 .wait-row-open:focus-visible, .wait-row-open:hover { background: #dce8f3; }
 .wait-row-label { display: grid; gap: 2px; min-width: 0; }
 .wait-row-label strong { color: #20354b; font-size: .875rem; line-height: 1.22; overflow-wrap: anywhere; }
-.wait-ride-stop { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; color: #34495e; font-size: .76rem; line-height: 1.25; font-weight: 620; }
+.wait-ride-stop { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; color: #293b50; font-size: .76rem; line-height: 1.25; font-weight: 620; }
 .wait-row.is-played .wait-row-label strong { text-decoration: line-through; }
 .wait-row.is-past { background: #e1e7ed; }
 .wait-row.is-past .wait-row-label strong { color: var(--muted); }
@@ -498,6 +498,9 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
 .express-alert:enabled:hover { color: white; background: #842128; }
 .bar-next { display: inline-flex; gap: .28em; min-width: 0; }
 #bar-next-name { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
+#bar-next-time, #bar-done, #bar-gps, #bar-plan { flex: none; }
+#bar-plan { color: #ffdda4; }
+.bar-plan-short { display: none; text-decoration: none; }
 #bar-clock { color: var(--gold); }
 .bar-date-time { display: grid; gap: 1px; line-height: 1.1; flex: none; }
 #bar-date { color: #f2d7b8; font-size: .69rem; }
@@ -547,11 +550,14 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
   .map-frame { margin-inline: 6px; }
   #map { height: clamp(365px, 58svh, 525px); }
   .map-footer { padding: 9px 10px; }
-  #bar-plan { display: none; }
+  .bar-plan-full { display: none; }
+  .bar-plan-short { display: inline; }
   .timeline-list { padding: 0 10px 10px; }
   .alternatives, .prepare-content { padding-inline: 10px; }
 }
 @media (max-width: 470px) {
+  .status-bar { font-size: .8rem; }
+  .status-line { gap: 5px; }
   .view-nav { display: block; }
   .tabs { width: 100%; }
   .tabs button { padding-inline: 5px; gap: 5px; }
@@ -559,7 +565,7 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
 }
 @media (max-width: 380px) {
   .tabs button { font-size: .86rem; }
-  .status-line { gap: 4px; padding-inline: 6px; }
+  .status-line { gap: 4px; }
 }
 
 @media (max-width: 350px) {
