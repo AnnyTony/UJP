@@ -6,6 +6,7 @@ const WaitStats = (() => {
   const REFRESH_INTERVAL = 15 * 60000;
   const MINIMUM_DAYS = 3;
   const HOURS = Array.from({ length: 14 }, (_, index) => index + 8);
+  // Fixed JST bands. Only the labels that describe their relation to now change.
   const BLOCKS = [
     { key: "morning", label: "Sáng", start: 8, end: 11, fromHours: true },
     { key: "midday", label: "Trưa", start: 11, end: 14, fromHours: true },
@@ -263,25 +264,33 @@ const WaitStats = (() => {
     return Number.isFinite(start) ? { start, end: start + 1, flexible: true } : null;
   }
 
+  function columnPhase(column, minute) {
+    if (column.end * 60 <= minute) return "past";
+    return column.start * 60 > minute ? "future" : "current";
+  }
+
   function drawTable(id, columns, rides, readCell, view, ratio) {
     const head = node("thead");
     const headings = node("tr");
     const hourly = id === "stats-hour-table";
+    const forecast = view.mode === "forecast";
+    const timeline = columns.map(column => ({ ...column, phase: columnPhase(column, view.minute) }));
+    const phaseLabels = { past: "Đã qua", current: "Bây giờ", future: "Dự đoán" };
     if (hourly) {
       const name = node("th", "Trò");
       name.scope = "col";
       headings.append(name);
     }
-    for (const column of columns) {
+    for (const column of timeline) {
       const th = node("th", column.label);
       th.scope = "col";
-      th.classList.toggle("stats-past", Boolean(view.today && !view.today.reason && column.end * 60 <= view.minute));
       if (!hourly) th.append(node("span", hourLabel(column.start) + "–" + hourLabel(column.end)));
-      if (column.start * 60 <= view.minute && view.minute < column.end * 60) {
-        th.setAttribute("aria-current", "time");
-        const current = node("span", "Hiện tại");
-        current.className = "stats-current";
-        th.append(current);
+      if (column.phase === "current") th.setAttribute("aria-current", "time");
+      if (forecast || column.phase === "current") {
+        th.dataset.phase = column.phase;
+        const label = node("span", forecast ? phaseLabels[column.phase] : "Hiện tại");
+        label.className = "stats-phase";
+        th.append(label);
       }
       headings.append(th);
     }
@@ -304,47 +313,58 @@ const WaitStats = (() => {
         title.append(name);
         body.append(title);
       }
-      for (const column of columns) {
+      for (const column of timeline) {
         const { minutes, days, golden: lowWait, redAlert } = readCell(ride, column);
         const shown = minutes === null ? null : roundMinutes(minutes);
         const start = column.start * 60;
         const end = column.end * 60;
+        const past = forecast && column.phase === "past";
+        const predicted = forecast && column.phase === "future" && shown !== null;
+        const currentEstimate = forecast && column.phase === "current" && shown !== null;
         const overlapsTicket = expressWindow && expressWindow.start < end && expressWindow.end > start;
-        const ticket = overlapsTicket && (!hourly || shown !== null || expressWindow.start >= start);
+        const pastSample = past && ride.hours[code(column.start)];
+        const ticket = overlapsTicket && (!hourly || shown !== null || pastSample || expressWindow.start >= start);
         const golden = minutes !== null && days >= MINIMUM_DAYS && lowWait;
         const expressWait = ticket && minutes !== null ? roundMinutes(Schedule.estimateExpress(minutes, ratio)) : null;
         const cell = node("td");
-        const past = Boolean(view.today && !view.today.reason && end <= view.minute);
         const alertCell = !hourly && ride.key === "jaws" && column.key === "evening" && !past && !view.today?.reason;
         const sparse = minutes !== null && (days === null || days < MINIMUM_DAYS);
-        cell.classList.toggle("stats-past", past);
+        if (past || predicted) cell.dataset.phase = column.phase;
         cell.classList.toggle("stats-sparse", sparse);
         if (ticket) cell.dataset.ticket = expressWindow.flexible ? "flexible" : "timed";
         cell.dataset.heat = shown === null ? "empty" : crowdLevel(shown).tone;
         const empty = alertCell ? "Chưa có mẫu" : ticket ? "" : "—";
-        const regular = node("span", shown === null ? empty : shown + "′");
+        const regular = node("span", past ? "Đã qua" : shown === null ? empty : (predicted ? "~" : "") + shown + "′");
         regular.className = "stats-regular";
         if (minutes === null) regular.classList.add("stats-no-wait");
         if (ticket || golden) {
           const marks = node("span", (ticket ? "🎫" : "") + (golden ? "★" : ""));
           marks.className = "stats-marks";
           marks.setAttribute("aria-hidden", "true");
-          regular.append(marks);
+          if (past) regular.prepend(marks, " ");
+          else regular.append(marks);
         }
         cell.append(regular);
+        if (currentEstimate) {
+          const estimate = node("span", "Ước tính");
+          estimate.className = "stats-estimate";
+          cell.append(estimate);
+        }
         if (expressWait !== null) {
           const estimate = node("span", "Express ~" + expressWait + "′");
           estimate.className = "stats-express";
           cell.append(estimate);
         }
-        const redAlertLabel = redAlert ? "Red Alert" : alertCell ? (minutes === null ? "Red Alert" : "Red Alert · chưa có mẫu") : "";
+        const redAlertLabel = !past && redAlert && shown !== null ? "Red Alert"
+          : alertCell ? (shown === null ? "Red Alert" : "Red Alert · chưa có mẫu") : "";
         if (redAlertLabel) {
           const variant = node("span", redAlertLabel);
           variant.className = "stats-variant";
           cell.append(variant);
         }
+        const source = predicted ? "dự đoán " : currentEstimate ? "ước tính cho khung hiện tại " : "";
         const regularLabel = past ? ", khung đã qua" : view.today?.reason ? ", chưa dự báo được"
-          : shown === null ? ", chưa có mẫu" : ", khoảng " + shown + " phút hàng thường";
+          : shown === null ? ", chưa có mẫu" : ", " + source + "khoảng " + shown + " phút hàng thường";
         const ticketLabel = !ticket ? "" : expressWindow.flexible ? ", dự kiến dùng Express lúc " + Schedule.clock(expressWindow.start)
           : ", có khung vé Express " + Schedule.clock(expressWindow.start) + "–" + Schedule.clock(expressWindow.end);
         cell.setAttribute("aria-label", column.label + regularLabel
@@ -551,16 +571,20 @@ const WaitStats = (() => {
       button.setAttribute("aria-pressed", String(button.dataset.statsMode === view.mode));
     }
     const note = byId("stats-mode-note");
+    byId("stats-history-note").hidden = view.mode === "forecast";
     note.dataset.unavailable = String(Boolean(view.today?.reason));
+    const nowText = "Bây giờ " + time + " giờ Nhật.";
     if (view.today?.reason) {
-      note.textContent = "Chưa dự báo được: " + view.today.reason;
+      note.textContent = nowText + " Chưa dự báo được: " + view.today.reason;
     } else if (view.mode === "forecast") {
       const change = Math.round((view.factor - 1) * 100);
       const crowd = change ? "Giờ chờ " + (change > 0 ? "cao" : "thấp") + " hơn thường khoảng " + Math.abs(change) + "%"
         : "Giờ chờ gần như ngày thường";
       const reference = view.today.referenceHour === Math.floor(view.minute / 60) ? ""
         : " (so với mẫu giờ " + hourLabel(view.today.referenceHour) + ")";
-      note.textContent = "Ước tính các khung còn lại. " + crowd + reference + ".";
+      const upcoming = BLOCKS.filter(block => block.start * 60 > view.minute).map(block => block.label);
+      note.textContent = nowText + " " + crowd + reference + "."
+        + (upcoming.length ? " Số " + upcoming.join("/") + " là dự đoán, chưa xảy ra." : "");
     } else if (view.mode === "holiday") {
       note.textContent = "Mức chờ khi đông như ngày lễ." + (available && data.days < MINIMUM_DAYS ? " Mẫu còn ít nên số có thể gần bằng Ngày thường." : "");
     } else {
