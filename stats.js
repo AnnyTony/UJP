@@ -288,7 +288,7 @@ const WaitStats = (() => {
       if (column.phase === "current") th.setAttribute("aria-current", "time");
       if (forecast || column.phase === "current") {
         th.dataset.phase = column.phase;
-        const label = node("span", forecast ? phaseLabels[column.phase] : "Hiện tại");
+        const label = node("span", phaseLabels[column.phase]);
         label.className = "stats-phase";
         th.append(label);
       }

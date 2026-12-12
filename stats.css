@@ -41,8 +41,9 @@
 .stats-heatmap thead th[data-phase="current"] .stats-phase { color: #def2ff; }
 .stats-heatmap thead th[data-phase="future"] .stats-phase { color: #344e70; }
 .stats-ride-name th { padding: 7px 2px 2px; text-align: start; overflow-wrap: anywhere; font-weight: 740; }
-.stats-ride-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 6px; }
-.stats-live { flex: none; max-inline-size: 52%; border-radius: 4px; padding: 2px 4px; color: #174e49; background: #d9efea; font-size: .72rem; line-height: 1.16; text-align: end; }
+.stats-ride-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+/* Keep the live badge out of the last quarter so it cannot read as an evening value. */
+.stats-live { flex: none; max-inline-size: 75%; margin-inline-end: 25%; border-radius: 4px; padding: 2px 4px; color: #174e49; background: #d9efea; font-size: .72rem; line-height: 1.16; text-align: start; }
 .stats-live[data-available="false"] { color: #485c70; background: #e0e7ee; }
 .stats-heatmap td { border-radius: 6px; padding: 4px 2px; height: 32px; font-weight: 740; font-variant-numeric: tabular-nums; }
 .stats-regular { display: block; font-size: 1rem; }
