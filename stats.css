@@ -17,7 +17,7 @@
 .stats-modes .chip:not([aria-pressed="true"]) { color: #34495e; border-color: #c2d0dd; }
 .stats-modes .chip[aria-pressed="true"] { background: #314c68; border-color: #314c68; }
 #stats-mode-note { margin-block: 6px 9px; }
-#stats-mode-note[data-fallback="true"] { color: #683c15; background: #fff3db; border-radius: 6px; padding: 5px 7px; }
+#stats-mode-note[data-unavailable="true"] { color: #683c15; background: #fff3db; border-radius: 6px; padding: 5px 7px; }
 .stats-quick { padding: 8px 10px; background: #edf5f1; color: #1d4637; border: 1px solid #d5e6dc; border-radius: 8px; }
 .stats-quick h3, .stats-heatmap h3 { font-size: .975rem; }
 .stats-quick p { margin-top: 3px; font-size: .8rem; }
@@ -51,6 +51,7 @@
 .stats-heatmap [data-heat="high"] { background: #ffe0ce; color: #742f18; }
 .stats-heatmap [data-heat="peak"] { background: #f6d6dc; color: #812743; }
 .stats-heatmap td.stats-sparse { background-image: linear-gradient(#edf2f69c, #edf2f69c); }
+.stats-heatmap td[data-ticket] { box-shadow: inset 0 0 0 2px #63529a; }
 .stats-heatmap th.stats-past, .stats-heatmap td.stats-past { background: #e7ebef; color: #526476; }
 .stats-panel summary { display: list-item; min-height: 44px; align-content: center; cursor: pointer; color: #6c2742; font-weight: 730; font-size: .875rem; }
 .stats-hour-scroll { overflow-x: auto; max-width: 100%; }

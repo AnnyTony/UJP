@@ -127,7 +127,7 @@ const Live = (() => {
   }
 
   function isFresh(now = Date.now()) {
-    return !failure && Boolean(cache.fetchedAt)
+    return navigator.onLine && !failure && Boolean(cache.fetchedAt)
       && now - cache.fetchedAt < interval && jstDate(now) === jstDate(cache.fetchedAt);
   }
 
@@ -184,14 +184,15 @@ const Live = (() => {
   }
 
   function summary({ label = false } = {}) {
+    const problem = navigator.onLine ? failure : "Mất kết nối mạng";
     if (cache.fetchedAt) {
       const date = jstDate(cache.fetchedAt);
       const day = date === TRIP_DATE ? "" : " " + date.slice(8) + "/" + date.slice(5, 7);
       if (isFresh()) return (label ? "Giờ chờ trực tiếp lúc " : "Cập nhật lúc ") + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
       const saved = "Giờ chờ đã lưu lúc " + jstTime(cache.fetchedAt) + " giờ Nhật" + day;
-      return failure ? failure + " · " + saved : saved;
+      return problem ? problem + " · " + saved : saved;
     }
-    return failure || "Đang lấy giờ chờ công viên…";
+    return problem || "Đang lấy giờ chờ công viên…";
   }
 
   function notify() {
@@ -211,8 +212,9 @@ const Live = (() => {
     if (summary() !== lastNotice) notify();
     const now = Date.now();
     const retryConnection = connectionChanged && now - connectionCheck >= 30000;
-    if (document.hidden || controller || now < (cache.retryUntil ?? 0)
-        || (!retryConnection && now - (cache.attemptedAt ?? 0) < interval)) return;
+    const retryInterval = isFresh(now) ? interval : 60000;
+    if (!navigator.onLine || document.hidden || controller || now < (cache.retryUntil ?? 0)
+        || (!retryConnection && now - (cache.attemptedAt ?? 0) < retryInterval)) return;
     if (retryConnection) connectionCheck = now;
 
     const request = new AbortController();
@@ -301,6 +303,6 @@ const Live = (() => {
     poll();
   }
 
-  return { start, wait, rankableWaits, describe, performances, performanceDay, showtimes, opening, closing, parkIsOpen, jstTime, jstDate, isFresh, summary,
-    fetchedAt: () => cache.fetchedAt ?? 0, offline: () => failure === "Mất kết nối mạng" };
+  return { start, refresh: () => poll(), wait, rankableWaits, describe, performances, performanceDay, showtimes, opening, closing, parkIsOpen, jstTime, jstDate, isFresh, summary,
+    fetchedAt: () => cache.fetchedAt ?? 0, offline: () => !navigator.onLine || failure === "Mất kết nối mạng" };
 })();
