@@ -325,10 +325,18 @@ const WaitStats = (() => {
     if (betterLater && express === current && express.expressWait <= best.shown && delta >= MEANINGFUL_WAIT) {
       return higher + expressLine;
     }
-    if (betterLater) return (delta >= MEANINGFUL_WAIT ? higher + " " : "")
-      + "Chờ tới " + best.column.label + " có thể đỡ hơn (~" + best.shown + "′)." + expressLine;
+    if (betterLater) {
+      const next = cells.find(cell => cell.predicted);
+      const intro = delta >= MEANINGFUL_WAIT ? higher + " " : "";
+      if (next !== best && now - next.shown >= MEANINGFUL_WAIT) {
+        return intro + "Chờ tới " + next.column.label + " đỡ hơn (~" + next.shown + "′), "
+          + best.column.label + " còn đỡ hơn (~" + best.shown + "′)." + expressLine;
+      }
+      const preview = next === best ? "" : next.column.label + " dự đoán ~" + next.shown + "′. ";
+      return intro + preview + "Chờ tới " + best.column.label + " có thể đỡ hơn (~" + best.shown + "′)." + expressLine;
+    }
     if (best && now <= best.shown) return "Khung này đang đỡ nhất trong các khung còn lại có số." + expressLine;
-    if (delta === null) return "Chưa có số ngày trước để so." + expressLine;
+    if (delta === null) return "Chưa có dữ liệu các ngày trước để so sánh." + expressLine;
     const verdict = delta >= MEANINGFUL_WAIT ? higher : "Hôm nay gần như các ngày trước.";
     return verdict + expressLine;
   }
@@ -401,7 +409,7 @@ const WaitStats = (() => {
         }
         cell.append(regular);
         const baseline = [];
-        if (forecast && typicalMinutes !== null) baseline.push("Ngày trước thường " + typicalMinutes + "′");
+        if (forecast && typicalMinutes !== null) baseline.push("Các ngày trước thường " + typicalMinutes + "′");
         if (difference !== null) baseline.push(difference === 0 ? "hôm nay bằng mức này"
           : "hôm nay " + (difference > 0 ? "cao hơn " : "thấp hơn ") + Math.abs(difference) + "′");
         if (baseline.length) {
