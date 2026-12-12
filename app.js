@@ -1780,8 +1780,10 @@ function renderRoute() {
   setText("bar-next-time", startTime ? "(" + startTime + ")" : "");
   $("bar-next").title = nextStop ? nextStop.name + " · " + nextStop.time : "Hết lịch";
   setText("bar-done", progress);
-  setText("bar-plan-value", state.plan);
-  $("bar-plan").title = "Phương án " + state.plan;
+  const otherPlan = state.plan === "A" ? "B" : "A";
+  setText("bar-plan", "Đang theo Phương án " + state.plan);
+  setText("bar-plan-action", "Đổi sang " + otherPlan);
+  $("bar-plan-switch").dataset.planTarget = otherPlan;
   const gap = visits.find(visit => !isDone(visit) && gapContext(visit));
   $("next-gap").hidden = !gap;
   $("next-gap").dataset.visit = gap?.key ?? "";
@@ -2412,7 +2414,8 @@ function statsContext() {
     return [{ key, walkNode: place.walkNode, dwell: config.dwell, restrictedArea: place.restrictedArea ?? parent?.restrictedArea ?? "",
       liveDown: Live.wait(ATTRACTIONS[key]).status === "DOWN" }];
   });
-  return { starts, origin, gate, visits: itinerary, remaining, candidates, picked: state.pickedRides,
+  return { starts, origin, gate, visits: itinerary, remaining, candidates,
+    unpicked: state.skipOllivanders ? [...state.unpickedRides, "ollivanders"] : state.unpickedRides,
     windows: Schedule.reservedWindows(itinerary.filter(visit => !isDone(visit) && !visit.extra)),
     ratio: Schedule.waitRatio(state.finished), walkFactor: walkFactor() };
 }
@@ -2489,15 +2492,15 @@ function atJapanTime(hhmm) {
   return Date.parse(TRIP_DATE + "T" + hhmm + ":00+09:00");
 }
 
-function durationText(ms, compact = false) {
-  if (ms < 60000) return compact ? "<1p" : "Còn <1 phút";
+function durationText(ms) {
+  if (ms < 60000) return "Còn <1 phút";
   const minutes = Math.floor(ms / 60000);
   const days = Math.floor(minutes / 1440);
   const hours = Math.floor(minutes / 60) % 24;
-  const hour = hours + (compact ? "g" : " giờ");
-  const minute = (minutes % 60) + (compact ? "p" : " phút");
+  const hour = hours + " giờ";
+  const minute = (minutes % 60) + " phút";
   const text = days ? days + " ngày " + hour : hours ? hour + " " + minute : minute;
-  return compact ? text : "Còn " + text;
+  return "Còn " + text;
 }
 
 function updateExpress(now) {
@@ -2522,10 +2525,13 @@ function updateExpress(now) {
     $("countdown").dataset.level = countdownLevel(remaining);
     const countdown = durationText(remaining);
     optionalText("countdown", (active ? "Đang mở · " : "") + countdown);
-    $("express-chip").title = expressStop.shortName + " · " + ticketWindow(expressStop) + " · " + countdown;
+    const chipRemaining = active ? atJapanTime(expressStop.timedEnd) - now : remaining;
+    const chipCountdown = durationText(chipRemaining);
+    $("express-chip").title = expressStop.shortName + " · " + ticketWindow(expressStop) + " · " + chipCountdown;
     $("express-chip").hidden = false;
-    setText("bar-express-name", expressStop.shortName);
-    setText("bar-express-time", durationText(remaining, true));
+    const daysLeft = Math.floor(chipRemaining / 86400000);
+    setText("bar-express-name", expressStop.shortName + (active ? " đến " + expressStop.timedEnd : " " + expressStop.timedStart));
+    setText("bar-express-time", daysLeft ? "còn " + daysLeft + " ngày" : chipCountdown.toLowerCase());
     $("express-chip").setAttribute("aria-label", $("express-chip").title);
     $("express-chip").dataset.level = countdownLevel(remaining);
     $("express-chip").dataset.active = String(Boolean(active));
@@ -2533,7 +2539,6 @@ function updateExpress(now) {
     $("countdown").hidden = true;
     $("express-chip").hidden = true;
   }
-  document.documentElement.classList.toggle("has-express-chip", Boolean(featured));
   const urgent = future && countdownLevel(future.start - now) === "urgent" ? future : null;
   urgentExpressStop = urgent?.visit ?? null;
   optionalText("express-alert", urgent ? "🎫 " + urgent.visit.shortName + " mở vé " + urgent.visit.timedStart
@@ -3434,6 +3439,19 @@ function rebuildBaseline(fromNow = false) {
   liveSnapshot = liveInputs();
 }
 
+function selectPlan(plan) {
+  if (state.plan === plan) return;
+  state.plan = plan;
+  state.rescueRestore = null;
+  state.passed = {};
+  state.deferredRides = [];
+  state.adjustment = null;
+  state.baselineSchedule = null;
+  visits = [];
+  nextStop = null;
+  rebuildBaseline(true);
+}
+
 function undoCompletion() {
   if (!detail) return;
   for (const [key, by] of Object.entries(state.passed)) {
@@ -3862,18 +3880,8 @@ function bindEvents() {
     $("closest-wc").focus({ preventScroll: true });
   });
   $("whole-route").addEventListener("click", showWholeRoute);
-  document.querySelectorAll("[data-plan]").forEach(button => button.addEventListener("click", () => {
-    if (state.plan === button.dataset.plan) return;
-    state.plan = button.dataset.plan;
-    state.rescueRestore = null;
-    state.passed = {};
-    state.deferredRides = [];
-    state.adjustment = null;
-    state.baselineSchedule = null;
-    visits = [];
-    nextStop = null;
-    rebuildBaseline(true);
-  }));
+  document.querySelectorAll("[data-plan]").forEach(button => button.addEventListener("click", () => selectPlan(button.dataset.plan)));
+  $("bar-plan-switch").addEventListener("click", event => selectPlan(event.currentTarget.dataset.planTarget));
   for (const key of ["evening", ...Object.keys(PLANNED_EVENTS)]) {
     $(key + "-time").addEventListener("change", event => assignTime(key, event.target.value));
     $(key + "-time").addEventListener("blur", renderTimes);

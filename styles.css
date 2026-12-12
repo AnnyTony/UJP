@@ -14,8 +14,8 @@
   --standard: #17578a;
   --event: #25654a;
   --status-height: 44px;
-  --express-height: 0px;
-  --status-stack: calc(var(--status-height) + var(--express-height) + var(--safe-bottom));
+  --status-actions-height: 44px;
+  --status-stack: calc(var(--status-height) + var(--status-actions-height) + var(--safe-bottom));
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.5;
@@ -28,7 +28,6 @@
 [hidden] { display: none !important; }
 body { margin: 0; padding-bottom: calc(var(--status-stack) + 12px); }
 html { scroll-padding-bottom: calc(var(--status-stack) + 18px); }
-html.has-express-chip { --express-height: 44px; }
 h1, h2, h3, p { margin: 0; }
 h2 { font-size: 1.125rem; line-height: 1.26; letter-spacing: -.025em; }
 h3 { font-size: 1rem; }
@@ -489,18 +488,23 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
 
 .status-bar { position: fixed; z-index: 1000; inset: auto 0 0; padding-bottom: var(--safe-bottom); background: #231921; color: #fff8ec; font-size: .875rem; font-family: "Segoe UI", system-ui, sans-serif; font-weight: 680; font-variant-numeric: tabular-nums; box-shadow: 0 -1px 0 #ffffff2a; }
 .status-line { display: flex; justify-content: center; align-items: center; gap: 8px; white-space: nowrap; min-height: var(--status-height); padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
-.express-chip { display: flex; justify-content: center; align-items: center; width: 100%; min-width: 0; gap: 6px; height: var(--express-height); padding: 0 8px; white-space: nowrap; color: #fff6e5; background: #6c2440; border: 0; font-size: .875rem; font-weight: 760; }
-#bar-express-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#bar-express-time { flex: none; }
+.status-actions { display: flex; justify-content: center; height: var(--status-actions-height); padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); background: #39252f; }
+.status-actions button { min-height: var(--status-actions-height); }
+.status-actions button:focus-visible { outline-offset: -3px; }
+.express-chip { display: flex; flex: 1; justify-content: center; align-items: center; min-width: 0; gap: 6px; padding: 0 8px; color: #fff6e5; background: #6c2440; border: 0; font-weight: 760; }
+.bar-express-copy { min-width: 0; line-height: 1.2; }
+#bar-express-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bar-express-time::before { content: " · "; }
+.bar-plan-switch { display: grid; align-content: center; flex: none; gap: 2px; padding: 0 10px; border: 0; border-inline-start: 1px solid #ffffff40; color: #fff8ec; background: #39252f; line-height: 1.12; }
+#bar-plan { font-size: .69rem; white-space: nowrap; }
+#bar-plan-action { color: var(--gold); }
 .express-chip[data-level="urgent"], .express-alert { color: #fffaf2; background: #9e292e; border-color: #9e292e; }
 .express-chip[data-active="true"]:not([data-level="urgent"]) { background: #245d47; }
 .express-alert { width: 100%; margin-bottom: 6px; }
 .express-alert:enabled:hover { color: white; background: #842128; }
 .bar-next { display: inline-flex; gap: .28em; min-width: 0; }
 #bar-next-name { overflow: hidden; min-width: 0; text-overflow: ellipsis; }
-#bar-next-time, #bar-done, #bar-gps, #bar-plan { flex: none; }
-#bar-plan { color: #ffdda4; }
-.bar-plan-short { display: none; text-decoration: none; }
+#bar-next-time, #bar-done, #bar-gps { flex: none; }
 #bar-clock { color: var(--gold); }
 .bar-date-time { display: grid; gap: 1px; line-height: 1.1; flex: none; }
 #bar-date { color: #f2d7b8; font-size: .69rem; }
@@ -550,14 +554,15 @@ textarea { display: block; resize: vertical; min-height: 58px; width: 100%; padd
   .map-frame { margin-inline: 6px; }
   #map { height: clamp(365px, 58svh, 525px); }
   .map-footer { padding: 9px 10px; }
-  .bar-plan-full { display: none; }
-  .bar-plan-short { display: inline; }
   .timeline-list { padding: 0 10px 10px; }
   .alternatives, .prepare-content { padding-inline: 10px; }
 }
 @media (max-width: 470px) {
   .status-bar { font-size: .8rem; }
   .status-line { gap: 5px; }
+  .bar-express-copy { display: grid; gap: 2px; }
+  #bar-express-time { font-size: .69rem; }
+  #bar-express-time::before { content: none; }
   .view-nav { display: block; }
   .tabs { width: 100%; }
   .tabs button { padding-inline: 5px; gap: 5px; }

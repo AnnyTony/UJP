@@ -5,15 +5,15 @@
 .stats-panel h2 { font-size: 1.25rem; }
 .stats-clock { display: flex; align-items: center; gap: 5px; width: fit-content; margin-block: 3px 6px; padding: 3px 6px; border-radius: 6px; background: #e1ece9; color: #204d44; font-size: .825rem; font-weight: 680; }
 .stats-clock time { font-variant-numeric: tabular-nums; }
-.stats-holiday { margin-bottom: 8px; padding: 6px 8px; border-inline-start: 3px solid #c69241; background: #fff3db; color: #5c391a; font-size: .8rem; }
-.stats-status { margin-block: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.stats-status .data-source, #stats-mode-note { color: #495a6b; font-size: .8rem; }
-#stats-today-samples { margin: -3px 0 8px; color: #495a6b; font-size: .8rem; }
+.stats-source { display: grid; gap: 3px; margin-block: 8px; padding: 7px 9px; border: 1px solid #d7e3ed; border-radius: 8px; background: #edf2f6; color: #34495e; font-size: .8rem; }
+.stats-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#stats-status { color: #243a50; font-size: inherit; font-weight: 700; }
+#stats-mode-note { color: #495a6b; font-size: .8rem; }
+#stats-sparse-note { color: #683c15; }
 .stats-status .button { flex: none; }
-#stats-status[data-cached="true"] { color: #703917; background: #fff0d7; border: 1px solid #ebca9a; border-radius: 8px; padding: 5px 8px; font-weight: 720; }
+#stats-status[data-cached="true"] { color: #703917; }
 .stats-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 10px; background: #e8eef3; }
-.stats-modes .chip { flex-direction: column; justify-content: center; gap: 1px; min-width: 0; border-radius: 7px; padding: 4px 2px; line-height: 1.16; text-align: center; font-size: .8rem; }
-.stats-modes .chip small { font-size: .69rem; font-weight: 620; }
+.stats-modes .chip { justify-content: center; min-width: 0; border-radius: 7px; padding: 4px 2px; line-height: 1.16; text-align: center; font-size: .8rem; }
 .stats-modes .chip:not([aria-pressed="true"]) { color: #34495e; border-color: #c2d0dd; }
 .stats-modes .chip[aria-pressed="true"] { background: #314c68; border-color: #314c68; }
 #stats-mode-note { margin-block: 6px 9px; }
@@ -28,7 +28,7 @@
 .stats-heatmap { margin-top: 10px; padding: 6px 8px; border: 1px solid #cad7e2; border-radius: 9px; background: #edf2f6; color: #243a50; }
 .stats-heatmap-heading { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; justify-content: space-between; }
 .stats-heatmap-heading .chip { font-size: .8rem; }
-.stats-legend { display: grid; gap: 4px; margin-block: 3px 8px; color: #34495e; font-size: .75rem; line-height: 1.32; }
+.stats-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; margin-block: 3px 6px; color: #34495e; font-size: .7rem; line-height: 1.32; }
 #stats-scale { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; padding: 0; margin: 0; }
 #stats-scale li { padding: 2px 4px; border-radius: 4px; white-space: nowrap; }
 .stats-heatmap table { border-collapse: separate; border-spacing: 3px 2px; text-align: center; font-size: .875rem; line-height: 1.2; }
@@ -41,11 +41,10 @@
 .stats-ride-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 6px; }
 .stats-live { flex: none; max-inline-size: 52%; border-radius: 4px; padding: 2px 4px; color: #174e49; background: #d9efea; font-size: .72rem; line-height: 1.16; text-align: end; }
 .stats-live[data-available="false"] { color: #485c70; background: #e0e7ee; }
-.stats-heatmap td { border-radius: 6px; padding: 4px 2px; height: 38px; font-weight: 740; font-variant-numeric: tabular-nums; }
+.stats-heatmap td { border-radius: 6px; padding: 4px 2px; height: 32px; font-weight: 740; font-variant-numeric: tabular-nums; }
 .stats-regular { display: block; font-size: 1rem; }
 .stats-express, .stats-variant, .stats-no-wait { display: block; margin-top: 2px; font-size: .69rem; font-weight: 650; }
-.stats-cell-foot { display: flex; justify-content: center; align-items: center; gap: 3px; margin-top: 2px; font-size: .66rem; font-weight: 620; white-space: nowrap; }
-.stats-marks { font-size: .76rem; line-height: 1; }
+.stats-marks { margin-inline-start: 2px; font-size: .7rem; line-height: 1; white-space: nowrap; }
 .stats-heatmap [data-heat="empty"] { background: #e4eaf0; color: #495d72; }
 .stats-heatmap [data-heat="low"] { background: #e1f3e9; color: #1c533d; }
 .stats-heatmap [data-heat="medium"] { background: #fff0c8; color: #65440a; }

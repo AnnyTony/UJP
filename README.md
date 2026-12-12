@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.10 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.10.1 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,7 +10,7 @@ PWA tiếng Việt v3.10 cho chuyến đi Universal Studios Japan ngày **25/12/
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.10** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.10.1** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B đi Hollywood xem show trong nhà trước Minion, sau đó ghé JAWS nếu mở và xem show Giáng sinh. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
 4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. **Đã qua** có bộ đếm riêng. Nếu giờ xong vượt qua khung Express, app nêu rõ vé nào đã hết hạn và cho giữ vé còn hạn. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
@@ -40,9 +40,9 @@ Khung **Giờ chờ trong công viên** hiện giờ Nhật và tối đa ba m�
 
 ## Thống kê giờ chờ
 
-Mở tab **Thống kê** khi có mạng để lưu mẫu gần nhất cho lần xem ngoại tuyến. Bảng đánh dấu khung giờ Nhật đang diễn ra và ghi số ngày có mẫu của từng ô. Tab đang mở tự kiểm tra mẫu mới mỗi 15 phút và khi sang ngày Nhật mới. Mặc định bảng xếp trò theo thứ tự tuyến. Dùng **Xem tất cả trò** để mở rộng danh sách. Thẻ **Đọc nhanh** so sánh bốn khung trên cùng nhóm trò có từ 3 ngày mẫu ở mỗi khung.
+Mở tab **Thống kê** khi có mạng để lưu mẫu gần nhất cho lần xem ngoại tuyến. Bảng đánh dấu khung giờ Nhật đang diễn ra và ghi nguồn mẫu ở đầu tab. Tab đang mở tự kiểm tra mẫu mới mỗi 15 phút và khi sang ngày Nhật mới. Mặc định bảng xếp trò theo thứ tự tuyến. Dùng **Xem tất cả trò** để mở rộng danh sách. Thẻ **Đọc nhanh** so sánh bốn khung trên cùng nhóm trò có từ 3 ngày mẫu ở mỗi khung.
 
-**Phổ biến** dùng trung vị có trọng số. **Kịch bản lễ** dùng P75. Từ ngày đi, app mặc định chọn **Dự báo hôm nay** và dùng P75 tạm thời nếu thiếu giờ chờ trực tiếp hoặc mẫu tham chiếu. Số Live nằm cạnh tên trò. Số đậm là phút chờ hàng thường, Express ~ là ước tính và 🎫 đánh dấu khung vé của nhà mình. JAWS thường và Red Alert dùng chung một hàng, với nhãn Red Alert ở khung có mẫu bản tối. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
+**Ngày thường** hiện mức chờ thường thấy. **Ngày lễ đông** hiện mức chờ phía cao. Từ ngày đi, app mặc định chọn **Hôm nay** và tạm dùng mức Ngày lễ đông khi thiếu mẫu để dự báo. Phút chờ được làm tròn đến 5 phút khi hiển thị. Giờ chờ **Bây giờ** nằm cạnh tên trò, còn ước tính Express hiện trong ô có 🎫. JAWS thường và Red Alert dùng chung một hàng, với nhãn Red Alert ở khung có mẫu bản tối. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
 
 Bộ thu lưu mẫu mỗi 15 phút trong khung 08:00–21:59 giờ Nhật từ 11 đến 24/12. Cloudflare kích hoạt GitHub Actions khi thiếu lượt. Lỗi API hoặc lỗi ghi nhánh `stats-data` hiện là lần chạy thất bại trong Actions.
 

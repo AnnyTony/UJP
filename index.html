@@ -253,17 +253,20 @@
           <header>
             <h2 id="stats-title">Thống kê giờ chờ</h2>
           </header>
-          <div class="stats-status">
-            <p id="stats-status" class="data-source" role="status"></p>
-            <button type="button" class="button" id="stats-retry" hidden>Tải lại</button>
+          <div class="stats-source">
+            <div class="stats-status">
+              <p id="stats-status" class="data-source" role="status"></p>
+              <button type="button" class="button" id="stats-retry" hidden>Tải lại</button>
+            </div>
+            <p id="stats-source-note" hidden>Khung chưa tới giờ dùng số các ngày trước. 25/12 có thể đông hơn. Khi đi, ưu tiên số Bây giờ.</p>
+            <p id="stats-sparse-note" hidden>Mẫu còn ít (mỗi khung 1–2 ngày), số chỉ để tham khảo.</p>
+            <p id="stats-today-samples" hidden></p>
           </div>
-          <p id="stats-today-samples" class="data-source" hidden></p>
           <div id="stats-content" hidden>
-            <p class="stats-holiday">Khung chưa tới giờ dùng mẫu ngày trước. Dịp Giáng sinh 25/12 có thể đông hơn, nên ưu tiên số Live khi đi.</p>
             <div id="stats-modes" class="stats-modes" role="group" aria-label="Cách tính giờ chờ">
-              <button type="button" class="chip" data-stats-mode="usual" aria-pressed="true">Phổ biến <small>Trung vị</small></button>
-              <button type="button" class="chip" data-stats-mode="holiday" aria-pressed="false">Kịch bản lễ <small>P75</small></button>
-              <button type="button" class="chip" data-stats-mode="forecast" aria-pressed="false">Dự báo hôm nay <small>Theo Live</small></button>
+              <button type="button" class="chip" data-stats-mode="usual" aria-pressed="true">Ngày thường</button>
+              <button type="button" class="chip" data-stats-mode="holiday" aria-pressed="false">Ngày lễ đông</button>
+              <button type="button" class="chip" data-stats-mode="forecast" aria-pressed="false">Hôm nay</button>
             </div>
             <p id="stats-mode-note" class="data-source"></p>
             <section class="stats-quick" aria-labelledby="stats-quick-title">
@@ -277,10 +280,8 @@
               </div>
               <p class="stats-clock"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Giờ Nhật <time id="stats-clock"></time></p>
               <div id="stats-legend" class="stats-legend">
-                <p><strong>Số đậm</strong> là phút chờ hàng thường. <strong>Express ~</strong> là ước tính. <strong>Live</strong> là giờ chờ trực tiếp.</p>
-                <ul id="stats-scale" aria-label="Mức đông theo phút chờ"></ul>
-                <p>Ô mờ từ 1–2 ngày có ít mẫu. ? ngày là bản lưu thiếu số ngày.</p>
-                <p>🎫 Khung vé nhà mình · ★ Ít đông hơn thường lệ · — Chưa có số</p>
+                <ul id="stats-scale" aria-label="Mức đông"></ul>
+                <p>🎫 Khung vé nhà mình · ★ Khung đỡ đông</p>
               </div>
               <p id="stats-empty" class="data-source" hidden></p>
               <table id="stats-table" aria-labelledby="stats-heatmap-title" aria-describedby="stats-legend"></table>
@@ -414,7 +415,7 @@
     </div>
 
     <footer class="page-footer">
-        <span id="app-version">v3.10</span>
+        <span id="app-version">v3.10.1</span>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>
@@ -639,13 +640,21 @@
     <button id="toast-undo" class="button" type="button" hidden>Hoàn tác</button>
   </div>
   <footer class="status-bar" aria-label="Trạng thái chuyến đi">
-    <button id="express-chip" type="button" class="express-chip" hidden><span aria-hidden="true">🎫</span> <span id="bar-express-name"></span><span id="bar-express-time"></span></button>
+    <div class="status-actions">
+      <button id="express-chip" type="button" class="express-chip" hidden>
+        <span aria-hidden="true">🎫</span>
+        <span class="bar-express-copy"><span id="bar-express-name"></span><span id="bar-express-time"></span></span>
+      </button>
+      <button id="bar-plan-switch" type="button" class="bar-plan-switch">
+        <span id="bar-plan">Đang theo Phương án A</span>
+        <strong id="bar-plan-action">Đổi sang B</strong>
+      </button>
+    </div>
     <div class="status-line">
       <span class="bar-date-time"><span id="bar-clock">Nhật --:--</span><time id="bar-date"></time></span>
       <span id="bar-next" class="bar-next"><span id="bar-next-name"></span><span id="bar-next-time"></span></span>
       <span id="bar-done"></span>
       <span id="bar-gps">GPS: OFF</span>
-      <span id="bar-plan" title="Phương án A"><span class="bar-plan-full">Phương án</span><abbr class="bar-plan-short" title="Phương án">PA</abbr> <span id="bar-plan-value">A</span></span>
     </div>
   </footer>
 </body>
