@@ -13,6 +13,12 @@
       65
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      65
+     ],
+     "down": false
     }
    }
   },
@@ -25,6 +31,12 @@
       10,
       10,
       30,
+      60
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
       60
      ],
      "down": false
@@ -43,6 +55,12 @@
       20
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      35
+     ],
+     "down": false
     }
    }
   },
@@ -55,6 +73,12 @@
       20,
       100,
       170,
+      180
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
       180
      ],
      "down": false
@@ -73,6 +97,12 @@
       80
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -86,6 +116,12 @@
       70,
       80,
       90
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      110
      ],
      "down": false
     }
@@ -103,6 +139,12 @@
       60
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      70
+     ],
+     "down": false
     }
    }
   },
@@ -116,6 +158,12 @@
       15,
       15,
       40
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      60
      ],
      "down": false
     }
@@ -133,6 +181,12 @@
       15
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
@@ -146,6 +200,12 @@
       25,
       5,
       5
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      10
      ],
      "down": false
     }
@@ -163,6 +223,12 @@
       40
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      85
+     ],
+     "down": false
     }
    }
   },
@@ -176,6 +242,12 @@
       35,
       20,
       30
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      55
      ],
      "down": false
     }
@@ -193,6 +265,12 @@
       45
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      65
+     ],
+     "down": false
     }
    }
   },
@@ -206,6 +284,12 @@
       15,
       50,
       65
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      75
      ],
      "down": false
     }
@@ -223,6 +307,12 @@
       35
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      55
+     ],
+     "down": false
     }
    }
   },
@@ -235,6 +325,12 @@
       5,
       40,
       90,
+      80
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
       80
      ],
      "down": false
@@ -253,6 +349,12 @@
       290
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      280
+     ],
+     "down": false
     }
    }
   },
@@ -265,6 +367,36 @@
       15
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      15
+     ],
+     "down": false
+    }
+   }
+  },
+  "8a917001-0510-4fab-93bb-908997efe8f5": {
+   "name": "Ollivanders™",
+   "key": "ollivanders",
+   "hours": {
+    "09": {
+     "samples": [
+      25
+     ],
+     "down": false
+    }
+   }
+  },
+  "fa2f7e51-5e6b-4743-b0af-fd9a7bc4fb84": {
+   "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
+   "key": null,
+   "hours": {
+    "09": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   }
@@ -273,6 +405,7 @@
   "08:00": "2026-12-11T23:12:21.342Z",
   "08:15": "2026-12-11T23:27:18.776Z",
   "08:30": "2026-12-11T23:42:19.597Z",
-  "08:45": "2026-12-11T23:57:25.995Z"
+  "08:45": "2026-12-11T23:57:25.995Z",
+  "09:00": "2026-12-12T00:12:30.405Z"
  }
 }
