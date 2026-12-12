@@ -259,7 +259,7 @@
               <button type="button" class="button" id="stats-retry" hidden>Tải lại</button>
             </div>
             <p id="stats-live-note"></p>
-            <p id="stats-source-note" hidden><span id="stats-sparse-note" hidden>Mẫu còn ít. </span>Ngày 25/12, ưu tiên số Bây giờ và dự báo Hôm nay.</p>
+            <p id="stats-source-note" hidden><span id="stats-sparse-note" hidden>Mẫu còn ít. </span>Ngày 25/12, ưu tiên chế độ Hôm nay.</p>
             <p id="stats-today-samples" hidden></p>
           </div>
           <div id="stats-modes" class="stats-modes" role="group" aria-label="Cách tính giờ chờ" aria-describedby="stats-mode-note">
@@ -279,17 +279,17 @@
                 <button type="button" class="chip" id="stats-all" aria-pressed="false">Xem tất cả trò</button>
               </div>
               <p class="stats-clock"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Giờ Nhật <time id="stats-clock"></time></p>
-              <p id="stats-history-note" class="stats-history-note">Số của các ngày đã thu, không phải hôm nay.</p>
+              <p id="stats-reading-note" class="stats-reading-note"></p>
               <div id="stats-legend" class="stats-legend">
                 <ul id="stats-scale" aria-label="Mức đông"></ul>
                 <p>🎫 Dùng Express · ★ Khung đỡ đông · — Chưa có số</p>
               </div>
               <p id="stats-empty" class="data-source" hidden></p>
-              <table id="stats-table" aria-labelledby="stats-heatmap-title" aria-describedby="stats-legend"></table>
+              <table id="stats-table" aria-labelledby="stats-heatmap-title" aria-describedby="stats-reading-note stats-legend"></table>
               <details id="stats-hourly">
                 <summary>Xem bảng chi tiết từng tiếng (08:00–21:00)</summary>
                 <div class="stats-hour-scroll" tabindex="0" role="region" aria-label="Bảng theo từng tiếng, cuộn ngang">
-                  <table id="stats-hour-table" aria-label="Giờ chờ theo từng tiếng" aria-describedby="stats-legend"></table>
+                  <table id="stats-hour-table" aria-label="Giờ chờ theo từng tiếng" aria-describedby="stats-reading-note stats-legend"></table>
                 </div>
               </details>
             </section>
@@ -416,7 +416,7 @@
     </div>
 
     <footer class="page-footer">
-        <span id="app-version">v3.10.4</span>
+        <span id="app-version">v3.11</span>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>

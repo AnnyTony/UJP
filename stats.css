@@ -28,7 +28,7 @@
 .stats-heatmap { margin-top: 10px; padding: 6px 8px; border: 1px solid #cad7e2; border-radius: 9px; background: #edf2f6; color: #243a50; }
 .stats-heatmap-heading { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; justify-content: space-between; }
 .stats-heatmap-heading .chip { font-size: .8rem; }
-.stats-history-note { margin: 2px 0 5px; color: #34495e; font-size: .75rem; }
+.stats-reading-note { margin: 2px 0 5px; color: #34495e; font-size: .75rem; }
 .stats-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; margin-block: 3px 6px; color: #34495e; font-size: .7rem; line-height: 1.32; }
 #stats-scale { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; padding: 0; margin: 0; }
 #stats-scale li { padding: 2px 4px; border-radius: 4px; white-space: nowrap; }
@@ -41,13 +41,12 @@
 .stats-heatmap thead th[data-phase="current"] .stats-phase { color: #def2ff; }
 .stats-heatmap thead th[data-phase="future"] .stats-phase { color: #344e70; }
 .stats-ride-name th { padding: 7px 2px 2px; text-align: start; overflow-wrap: anywhere; font-weight: 740; }
-.stats-ride-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
-/* Keep the live badge out of the last quarter so it cannot read as an evening value. */
-.stats-live { flex: none; max-inline-size: 75%; margin-inline-end: 25%; border-radius: 4px; padding: 2px 4px; color: #174e49; background: #d9efea; font-size: .72rem; line-height: 1.16; text-align: start; }
-.stats-live[data-available="false"] { color: #485c70; background: #e0e7ee; }
 .stats-heatmap td { border-radius: 6px; padding: 4px 2px; height: 32px; font-weight: 740; font-variant-numeric: tabular-nums; }
 .stats-regular { display: block; font-size: 1rem; }
-.stats-express, .stats-variant, .stats-no-wait, .stats-estimate { display: block; margin-top: 2px; font-size: .69rem; font-weight: 650; }
+.stats-express, .stats-variant, .stats-no-wait, .stats-baseline { display: block; margin-top: 2px; font-size: .69rem; font-weight: 650; }
+.stats-baseline { color: #405569; font-weight: 580; }
+.stats-baseline span + span::before { content: " · "; }
+.stats-heatmap .stats-row-summary td { height: auto; padding: 5px 7px; background: #e2eaf0; color: #34495e; text-align: start; font-size: .75rem; font-weight: 400; line-height: 1.35; }
 .stats-marks { margin-inline-start: 2px; font-size: .7rem; line-height: 1; white-space: nowrap; }
 .stats-heatmap [data-heat="empty"] { background: #e4eaf0; color: #495d72; }
 .stats-heatmap [data-heat="low"] { background: #e1f3e9; color: #1c533d; }
@@ -56,9 +55,11 @@
 .stats-heatmap [data-heat="peak"] { background: #f6d6dc; color: #812743; }
 .stats-heatmap td.stats-sparse { background-image: linear-gradient(#edf2f69c, #edf2f69c); }
 .stats-heatmap td[data-ticket] { box-shadow: inset 0 0 0 2px #63529a; }
+.stats-heatmap td[data-wait-source]:not([data-ticket]) { box-shadow: inset 0 0 0 1px #7194a6; }
 .stats-heatmap td[data-phase="future"] { outline: 1px dashed #667e95; outline-offset: -2px; }
 .stats-heatmap td[data-phase="future"][data-ticket] { box-shadow: none; outline: 2px dashed #63529a; }
 .stats-heatmap [data-phase="past"] { background: #e7ebef; color: #526476; }
+.stats-heatmap td[data-phase="past"] .stats-baseline { color: #5b6c7c; }
 .stats-heatmap td[data-phase="past"][data-ticket] { box-shadow: inset 0 0 0 1px #a29ab7; }
 .stats-panel summary { display: list-item; min-height: 44px; align-content: center; cursor: pointer; color: #6c2742; font-weight: 730; font-size: .875rem; }
 .stats-hour-scroll { overflow-x: auto; max-width: 100%; }
@@ -68,4 +69,7 @@
 @media (max-width: 470px) {
   .tabs button .icon { display: none; }
   .tabs button { font-size: .875rem; padding-inline: 2px; }
+  .stats-baseline { font-size: .66rem; }
+  .stats-baseline span { display: block; }
+  .stats-baseline span + span::before { content: none; }
 }
