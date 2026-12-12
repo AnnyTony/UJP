@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-12T00:39:27.150Z",
+ "updatedAt": "2026-12-12T00:57:31.600Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-12"
@@ -315,8 +315,8 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 38,
-     "p75": 38,
+     "wMedian": 39,
+     "p75": 39,
      "days": 1,
      "golden": false
     },
@@ -425,15 +425,15 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 50,
-     "p75": 50,
-     "min": 50,
-     "max": 50,
+     "wMedian": 53,
+     "p75": 53,
+     "min": 52.5,
+     "max": 52.5,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 2,
+     "relRatio": 2.12,
      "downRate": 0
     }
    }
@@ -1226,13 +1226,13 @@
   "860ccdb4-6b56-4274-b79e-b66945faaa61": {
    "key": null,
    "name": "SADAKO'S CURSE: DARK HORROR RIDE",
-   "dayMedian": 23,
+   "dayMedian": 25,
    "bestHour": "12",
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 19,
-     "p75": 19,
+     "wMedian": 22,
+     "p75": 22,
      "days": 1,
      "golden": false
     },
@@ -1265,7 +1265,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 0.67,
+     "relRatio": 0.6,
      "downRate": 0
     },
     "13": {
@@ -1277,7 +1277,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 0.67,
+     "relRatio": 0.6,
      "downRate": 0
     },
     "15": {
@@ -1289,7 +1289,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 1.56,
+     "relRatio": 1.4,
      "downRate": 0
     },
     "16": {
@@ -1301,7 +1301,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 1.56,
+     "relRatio": 1.4,
      "downRate": 0
     },
     "17": {
@@ -1313,7 +1313,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 1.11,
+     "relRatio": 1,
      "downRate": 0
     },
     "18": {
@@ -1325,7 +1325,7 @@
      "sampleDates": [
       "2026-12-11"
      ],
-     "relRatio": 1.11,
+     "relRatio": 1,
      "downRate": 0
     },
     "08": {
@@ -1337,19 +1337,19 @@
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 0.8,
+     "relRatio": 0.72,
      "downRate": 0
     },
     "09": {
-     "wMedian": 20,
-     "p75": 20,
-     "min": 20,
-     "max": 20,
+     "wMedian": 25,
+     "p75": 25,
+     "min": 25,
+     "max": 25,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 0.89,
+     "relRatio": 1,
      "downRate": 0
     }
    }
@@ -1490,11 +1490,11 @@
    "name": "Ollivanders™",
    "dayMedian": 20,
    "bestHour": "12",
-   "worstHour": "09",
+   "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 40,
-     "p75": 40,
+     "wMedian": 35,
+     "p75": 35,
      "days": 1,
      "golden": false
     },
@@ -1591,15 +1591,15 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 40,
-     "p75": 40,
-     "min": 40,
-     "max": 40,
+     "wMedian": 35,
+     "p75": 35,
+     "min": 35,
+     "max": 35,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 2,
+     "relRatio": 1.75,
      "downRate": 0
     }
    }
@@ -1612,8 +1612,8 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 53,
-     "p75": 53,
+     "wMedian": 50,
+     "p75": 50,
      "days": 1,
      "golden": false
     },
@@ -1722,15 +1722,15 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 85,
-     "p75": 85,
-     "min": 85,
-     "max": 85,
+     "wMedian": 80,
+     "p75": 80,
+     "min": 80,
+     "max": 80,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.55,
+     "relRatio": 1.45,
      "downRate": 0
     }
    }
@@ -1740,11 +1740,11 @@
    "name": "The Flying Dinosaur",
    "dayMedian": 58,
    "bestHour": "18",
-   "worstHour": "13",
+   "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 47,
-     "p75": 47,
+     "wMedian": 52,
+     "p75": 52,
      "days": 1,
      "golden": false
     },
@@ -1853,15 +1853,15 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 60,
-     "p75": 60,
-     "min": 60,
-     "max": 60,
+     "wMedian": 70,
+     "p75": 70,
+     "min": 70,
+     "max": 70,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1.22,
      "downRate": 0
     }
    }
@@ -1874,8 +1874,8 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 45,
-     "p75": 45,
+     "wMedian": 48,
+     "p75": 48,
      "days": 1,
      "golden": false
     },
@@ -1984,15 +1984,15 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 65,
-     "p75": 65,
-     "min": 65,
-     "max": 65,
+     "wMedian": 70,
+     "p75": 70,
+     "min": 70,
+     "max": 70,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.3,
+     "relRatio": 1.4,
      "downRate": 0
     }
    }
@@ -2136,8 +2136,8 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 38,
-     "p75": 38,
+     "wMedian": 43,
+     "p75": 43,
      "days": 1,
      "golden": false
     },
@@ -2246,15 +2246,15 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 60,
-     "p75": 60,
-     "min": 60,
-     "max": 60,
+     "wMedian": 70,
+     "p75": 70,
+     "min": 70,
+     "max": 70,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.33,
+     "relRatio": 1.56,
      "downRate": 0
     }
    }
@@ -2603,11 +2603,11 @@
    "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
    "dayMedian": 20,
    "bestHour": "15",
-   "worstHour": "18",
+   "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 15,
-     "p75": 15,
+     "wMedian": 19,
+     "p75": 19,
      "days": 1,
      "golden": false
     },
@@ -2716,15 +2716,15 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 15,
-     "p75": 15,
-     "min": 15,
-     "max": 15,
+     "wMedian": 23,
+     "p75": 23,
+     "min": 22.5,
+     "max": 22.5,
      "days": 1,
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 0.75,
+     "relRatio": 1.15,
      "downRate": 0
     }
    }
