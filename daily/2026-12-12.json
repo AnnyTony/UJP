@@ -5,6 +5,12 @@
    "name": "JAWS",
    "key": "jaws",
    "hours": {
+    "10": {
+     "samples": [
+      45
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       20,
@@ -29,6 +35,12 @@
    "name": "Snoopy's Flying Ace Adventure",
    "key": "snoopyAce",
    "hours": {
+    "10": {
+     "samples": [
+      85
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       10,
@@ -53,6 +65,12 @@
    "name": "Jurassic Park - The Ride",
    "key": "jurassicRide",
    "hours": {
+    "10": {
+     "samples": [
+      55
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       40,
@@ -77,6 +95,12 @@
    "name": "Mario Kart: Koopa's Challenge™",
    "key": "mario",
    "hours": {
+    "10": {
+     "samples": [
+      170
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       20,
@@ -101,6 +125,12 @@
    "name": "Hollywood Dream - The Ride",
    "key": "dream",
    "hours": {
+    "10": {
+     "samples": [
+      90
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       20,
@@ -125,6 +155,12 @@
    "name": "Hollywood Dream - The Ride: Backdrop",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      110
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30,
@@ -149,6 +185,12 @@
    "name": "Flight of the Hippogriff™",
    "key": "hippogriff",
    "hours": {
+    "10": {
+     "samples": [
+      85
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       20,
@@ -173,6 +215,12 @@
    "name": "Harry Potter and the Forbidden Journey™",
    "key": "forbidden",
    "hours": {
+    "10": {
+     "samples": [
+      50
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -197,6 +245,12 @@
    "name": "SADAKO'S CURSE: DARK HORROR RIDE",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      50
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30,
@@ -221,6 +275,12 @@
    "name": "Hello Kitty's Cupcake Dream",
    "key": "cupcake",
    "hours": {
+    "10": {
+     "samples": [
+      10
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25,
@@ -242,6 +302,12 @@
    "name": "Freeze Ray Sliders",
    "key": "freezeRay",
    "hours": {
+    "10": {
+     "samples": [
+      80
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       20,
@@ -266,6 +332,12 @@
    "name": "The Flying Dinosaur",
    "key": "dinosaur",
    "hours": {
+    "10": {
+     "samples": [
+      70
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       35,
@@ -290,6 +362,12 @@
    "name": "Despicable Me: Minion Mayhem",
    "key": "mayhem",
    "hours": {
+    "10": {
+     "samples": [
+      65
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       20,
@@ -314,6 +392,12 @@
    "name": "The Flying Snoopy",
    "key": "snoopy",
    "hours": {
+    "10": {
+     "samples": [
+      85
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       10,
@@ -338,6 +422,12 @@
    "name": "Illumination’s Villain-Con Minion Blast",
    "key": "blast",
    "hours": {
+    "10": {
+     "samples": [
+      80
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -362,6 +452,12 @@
    "name": "Yoshi's Adventure™",
    "key": "yoshi",
    "hours": {
+    "10": {
+     "samples": [
+      135
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5,
@@ -386,6 +482,12 @@
    "name": "Mine Cart Madness™",
    "key": "mine",
    "hours": {
+    "10": {
+     "samples": [
+      240
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       60,
@@ -410,6 +512,12 @@
    "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      40
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15
@@ -431,6 +539,12 @@
    "name": "Ollivanders™",
    "key": "ollivanders",
    "hours": {
+    "10": {
+     "samples": [
+      30
+     ],
+     "down": false
+    },
     "09": {
      "samples": [
       25,
@@ -446,12 +560,30 @@
    "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      35
+     ],
+     "down": false
+    },
     "09": {
      "samples": [
       30,
       30,
       30,
       35
+     ],
+     "down": false
+    }
+   }
+  },
+  "515ead6c-5ed1-4d51-8187-593ee1fdec30": {
+   "name": "Playing with Curious George™",
+   "key": "george",
+   "hours": {
+    "10": {
+     "samples": [
+      30
      ],
      "down": false
     }
@@ -466,6 +598,7 @@
   "09:00": "2026-12-12T00:12:30.405Z",
   "09:15": "2026-12-12T00:27:25.203Z",
   "09:30": "2026-12-12T00:39:27.148Z",
-  "09:45": "2026-12-12T00:57:31.598Z"
+  "09:45": "2026-12-12T00:57:31.598Z",
+  "10:00": "2026-12-12T01:12:27.374Z"
  }
 }
