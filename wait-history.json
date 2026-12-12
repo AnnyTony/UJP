@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-12T00:12:30.407Z",
+ "updatedAt": "2026-12-12T00:27:25.206Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-12"
@@ -37,8 +37,8 @@
    "p75": 60
   },
   "09": {
-   "wMedian": 80,
-   "p75": 80
+   "wMedian": 100,
+   "p75": 100
   }
  },
  "rides": {
@@ -125,13 +125,13 @@
   "1a01f6d5-7149-41a6-a4d8-ba0a37a8a22e": {
    "key": "snoopyAce",
    "name": "Snoopy's Flying Ace Adventure",
-   "dayMedian": 63,
+   "dayMedian": 65,
    "bestHour": "08",
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 40,
-     "p75": 40,
+     "wMedian": 43,
+     "p75": 43,
      "golden": true
     },
     "midday": {
@@ -157,7 +157,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 1.04,
+     "relRatio": 1,
      "downRate": 0
     },
     "13": {
@@ -166,7 +166,7 @@
      "min": 65,
      "max": 65,
      "days": 1,
-     "relRatio": 1.04,
+     "relRatio": 1,
      "downRate": 0
     },
     "15": {
@@ -175,7 +175,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.12,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "16": {
@@ -184,7 +184,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.12,
+     "relRatio": 1.08,
      "downRate": 0
     },
     "17": {
@@ -193,7 +193,7 @@
      "min": 60,
      "max": 60,
      "days": 1,
-     "relRatio": 0.96,
+     "relRatio": 0.92,
      "downRate": 0
     },
     "18": {
@@ -202,7 +202,7 @@
      "min": 30,
      "max": 30,
      "days": 1,
-     "relRatio": 0.48,
+     "relRatio": 0.46,
      "downRate": 0
     },
     "08": {
@@ -211,16 +211,16 @@
      "min": 20,
      "max": 20,
      "days": 1,
-     "relRatio": 0.32,
+     "relRatio": 0.31,
      "downRate": 0
     },
     "09": {
-     "wMedian": 60,
-     "p75": 60,
-     "min": 60,
-     "max": 60,
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
      "days": 1,
-     "relRatio": 0.96,
+     "relRatio": 1,
      "downRate": 0
     }
    }
@@ -233,8 +233,8 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 30,
-     "p75": 30,
+     "wMedian": 34,
+     "p75": 34,
      "golden": false
     },
     "midday": {
@@ -318,12 +318,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 35,
-     "p75": 35,
-     "min": 35,
-     "max": 35,
+     "wMedian": 43,
+     "p75": 43,
+     "min": 42.5,
+     "max": 42.5,
      "days": 1,
-     "relRatio": 1.4,
+     "relRatio": 1.72,
      "downRate": 0
     }
    }
@@ -404,11 +404,11 @@
    "name": "Mario Kart: Koopa's Challenge™",
    "dayMedian": 130,
    "bestHour": "17",
-   "worstHour": "09",
+   "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 158,
-     "p75": 158,
+     "wMedian": 155,
+     "p75": 155,
      "golden": false
     },
     "midday": {
@@ -483,12 +483,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 180,
-     "p75": 180,
-     "min": 180,
-     "max": 180,
+     "wMedian": 175,
+     "p75": 175,
+     "min": 175,
+     "max": 175,
      "days": 1,
-     "relRatio": 1.38,
+     "relRatio": 1.35,
      "downRate": 0
     }
    }
@@ -572,8 +572,8 @@
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 70,
-     "p75": 70,
+     "wMedian": 73,
+     "p75": 73,
      "golden": false
     },
     "midday": {
@@ -648,12 +648,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 80,
-     "p75": 80,
-     "min": 80,
-     "max": 80,
+     "wMedian": 85,
+     "p75": 85,
+     "min": 85,
+     "max": 85,
      "days": 1,
-     "relRatio": 1.14,
+     "relRatio": 1.21,
      "downRate": 0
     }
    }
@@ -854,8 +854,8 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 38,
-     "p75": 38,
+     "wMedian": 40,
+     "p75": 40,
      "golden": false
     },
     "midday": {
@@ -939,12 +939,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 60,
-     "p75": 60,
-     "min": 60,
-     "max": 60,
+     "wMedian": 65,
+     "p75": 65,
+     "min": 65,
+     "max": 65,
      "days": 1,
-     "relRatio": 1.33,
+     "relRatio": 1.44,
      "downRate": 0
     }
    }
@@ -1151,7 +1151,7 @@
      "max": 10,
      "days": 1,
      "relRatio": 0.67,
-     "downRate": 0
+     "downRate": 1
     }
    }
   },
@@ -1163,8 +1163,8 @@
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 25,
-     "p75": 25,
+     "wMedian": 33,
+     "p75": 33,
      "golden": false
     },
     "midday": {
@@ -1239,12 +1239,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 25,
-     "p75": 25,
-     "min": 25,
-     "max": 25,
+     "wMedian": 33,
+     "p75": 33,
+     "min": 32.5,
+     "max": 32.5,
      "days": 1,
-     "relRatio": 1.25,
+     "relRatio": 1.65,
      "downRate": 0
     }
    }
@@ -1355,13 +1355,13 @@
   "9fcbfbff-3212-42d4-83ce-02912477037d": {
    "key": "dinosaur",
    "name": "The Flying Dinosaur",
-   "dayMedian": 55,
+   "dayMedian": 56,
    "bestHour": "18",
    "worstHour": "13",
    "blocks": {
     "morning": {
-     "wMedian": 44,
-     "p75": 44,
+     "wMedian": 46,
+     "p75": 46,
      "golden": false
     },
     "midday": {
@@ -1387,7 +1387,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.27,
+     "relRatio": 1.24,
      "downRate": 0
     },
     "13": {
@@ -1396,7 +1396,7 @@
      "min": 70,
      "max": 70,
      "days": 1,
-     "relRatio": 1.27,
+     "relRatio": 1.24,
      "downRate": 0
     },
     "15": {
@@ -1405,7 +1405,7 @@
      "min": 60,
      "max": 60,
      "days": 1,
-     "relRatio": 1.09,
+     "relRatio": 1.07,
      "downRate": 0
     },
     "16": {
@@ -1414,7 +1414,7 @@
      "min": 55,
      "max": 55,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 0.98,
      "downRate": 0
     },
     "17": {
@@ -1423,7 +1423,7 @@
      "min": 55,
      "max": 55,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 0.98,
      "downRate": 0
     },
     "18": {
@@ -1432,7 +1432,7 @@
      "min": 25,
      "max": 25,
      "days": 1,
-     "relRatio": 0.45,
+     "relRatio": 0.44,
      "downRate": 0
     },
     "08": {
@@ -1441,16 +1441,16 @@
      "min": 32.5,
      "max": 32.5,
      "days": 1,
-     "relRatio": 0.6,
+     "relRatio": 0.59,
      "downRate": 0
     },
     "09": {
-     "wMedian": 55,
-     "p75": 55,
-     "min": 55,
-     "max": 55,
+     "wMedian": 58,
+     "p75": 58,
+     "min": 57.5,
+     "max": 57.5,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 1.03,
      "downRate": 0
     }
    }
@@ -1566,9 +1566,9 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 54,
-     "p75": 54,
-     "golden": true
+     "wMedian": 58,
+     "p75": 58,
+     "golden": false
     },
     "midday": {
      "wMedian": 75,
@@ -1651,12 +1651,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 75,
-     "p75": 75,
-     "min": 75,
-     "max": 75,
+     "wMedian": 83,
+     "p75": 83,
+     "min": 82.5,
+     "max": 82.5,
      "days": 1,
-     "relRatio": 1,
+     "relRatio": 1.11,
      "downRate": 0
     }
    }
@@ -1669,8 +1669,8 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 35,
-     "p75": 35,
+     "wMedian": 37,
+     "p75": 37,
      "golden": false
     },
     "midday": {
@@ -1754,12 +1754,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 55,
-     "p75": 55,
-     "min": 55,
-     "max": 55,
+     "wMedian": 58,
+     "p75": 58,
+     "min": 57.5,
+     "max": 57.5,
      "days": 1,
-     "relRatio": 1.22,
+     "relRatio": 1.29,
      "downRate": 0
     }
    }
@@ -1852,9 +1852,9 @@
    "worstHour": "13",
    "blocks": {
     "morning": {
-     "wMedian": 70,
-     "p75": 70,
-     "golden": true
+     "wMedian": 80,
+     "p75": 80,
+     "golden": false
     },
     "midday": {
      "wMedian": 135,
@@ -1928,12 +1928,12 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 80,
-     "p75": 80,
-     "min": 80,
-     "max": 80,
+     "wMedian": 100,
+     "p75": 100,
+     "min": 100,
+     "max": 100,
      "days": 1,
-     "relRatio": 0.8,
+     "relRatio": 1,
      "downRate": 0
     }
    }
