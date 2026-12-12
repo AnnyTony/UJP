@@ -320,15 +320,16 @@ const WaitStats = (() => {
     const now = current.shown;
     const delta = current.difference;
     const betterLater = best && now - best.shown >= MEANINGFUL_WAIT;
-    if (delta !== null && delta <= -MEANINGFUL_WAIT) return "Đang đỡ hơn thường, đi bây giờ tốt." + expressLine;
+    const higher = "Hôm nay đông hơn các ngày trước.";
+    if (delta !== null && delta <= -MEANINGFUL_WAIT) return "Hôm nay đỡ hơn các ngày trước, đi bây giờ tốt." + expressLine;
     if (betterLater && express === current && express.expressWait <= best.shown && delta >= MEANINGFUL_WAIT) {
-      return "Đang đông hơn mức thường." + expressLine;
+      return higher + expressLine;
     }
-    if (betterLater) return (delta >= MEANINGFUL_WAIT ? "Đang đông hơn thường. " : "")
+    if (betterLater) return (delta >= MEANINGFUL_WAIT ? higher + " " : "")
       + "Chờ tới " + best.column.label + " có thể đỡ hơn (~" + best.shown + "′)." + expressLine;
     if (best && now <= best.shown) return "Khung này đang đỡ nhất trong các khung còn lại có số." + expressLine;
-    if (delta === null) return "Chưa có mức thường để so." + expressLine;
-    const verdict = delta >= MEANINGFUL_WAIT ? "Đang đông hơn thường." : "Gần mức thường ở khung này.";
+    if (delta === null) return "Chưa có số ngày trước để so." + expressLine;
+    const verdict = delta >= MEANINGFUL_WAIT ? higher : "Hôm nay gần như các ngày trước.";
     return verdict + expressLine;
   }
 
@@ -385,6 +386,12 @@ const WaitStats = (() => {
         const regular = node("span", past ? "Đã qua" : shown === null ? empty : (predicted ? "~" : "") + shown + "′");
         regular.className = "stats-regular";
         if (shown === null) regular.classList.add("stats-no-wait");
+        if (shown !== null && (actual || predicted)) {
+          const source = actual?.saved ? "Đã lưu " + Live.jstTime(view.savedAt) + " ·" : actual ? "Bây giờ" : "Dự đoán";
+          const label = node("span", source);
+          label.className = "stats-wait-label";
+          regular.prepend(label, " ");
+        }
         if (ticket || golden) {
           const marks = node("span", (ticket ? "🎫" : "") + (golden ? "★" : ""));
           marks.className = "stats-marks";
@@ -394,9 +401,9 @@ const WaitStats = (() => {
         }
         cell.append(regular);
         const baseline = [];
-        if (actual?.saved) baseline.push("Đã lưu " + Live.jstTime(view.savedAt));
-        if (forecast && typicalMinutes !== null) baseline.push("Thường " + typicalMinutes + "′");
-        if (difference) baseline.push((difference > 0 ? "Cao hơn " : "Thấp hơn ") + Math.abs(difference) + "′");
+        if (forecast && typicalMinutes !== null) baseline.push("Ngày trước thường " + typicalMinutes + "′");
+        if (difference !== null) baseline.push(difference === 0 ? "hôm nay bằng mức này"
+          : "hôm nay " + (difference > 0 ? "cao hơn " : "thấp hơn ") + Math.abs(difference) + "′");
         if (baseline.length) {
           const typical = node("span");
           typical.className = "stats-baseline";
@@ -415,7 +422,8 @@ const WaitStats = (() => {
           variant.className = "stats-variant";
           cell.append(variant);
         }
-        const source = predicted ? "dự đoán khoảng " : actual ? (actual.saved ? "đã lưu " : "bây giờ ") : "khoảng ";
+        const source = predicted ? "dự đoán khoảng " : actual
+          ? (actual.saved ? "đã lưu lúc " + Live.jstTime(view.savedAt) + ", " : "bây giờ ") : "khoảng ";
         const missing = actual ? actual.label || "chưa có số trực tiếp" : view.today?.reason ? "chưa dự báo được" : "chưa có mẫu";
         const regularLabel = past ? "khung đã qua" : shown === null ? missing : source + shown + " phút hàng thường";
         const ticketLabel = !ticket ? "" : expressWindow.flexible ? ", dự kiến dùng Express lúc " + Schedule.clock(expressWindow.start)
@@ -633,9 +641,7 @@ const WaitStats = (() => {
       button.setAttribute("aria-pressed", String(button.dataset.statsMode === view.mode));
     }
     const note = byId("stats-mode-note");
-    byId("stats-reading-note").textContent = view.mode === "forecast"
-      ? "Bây giờ là số chờ trực tiếp. Ô sau có dấu ~ là dự đoán. Dòng Thường là mức các ngày đã thu."
-      : "Các số là phút chờ của những ngày đã thu mẫu.";
+    byId("stats-reading-note").textContent = view.mode === "forecast" ? "" : "Các số là phút chờ của những ngày đã thu mẫu.";
     note.dataset.unavailable = String(Boolean(view.today?.reason));
     const nowText = "Bây giờ " + time + " giờ Nhật.";
     if (view.today?.reason) {

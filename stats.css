@@ -29,6 +29,7 @@
 .stats-heatmap-heading { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: center; justify-content: space-between; }
 .stats-heatmap-heading .chip { font-size: .8rem; }
 .stats-reading-note { margin: 2px 0 5px; color: #34495e; font-size: .75rem; }
+.stats-reading-note:empty { display: none; }
 .stats-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; margin-block: 3px 6px; color: #34495e; font-size: .7rem; line-height: 1.32; }
 #stats-scale { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; padding: 0; margin: 0; }
 #stats-scale li { padding: 2px 4px; border-radius: 4px; white-space: nowrap; }
@@ -43,6 +44,7 @@
 .stats-ride-name th { padding: 7px 2px 2px; text-align: start; overflow-wrap: anywhere; font-weight: 740; }
 .stats-heatmap td { border-radius: 6px; padding: 4px 2px; height: 32px; font-weight: 740; font-variant-numeric: tabular-nums; }
 .stats-regular { display: block; font-size: 1rem; }
+.stats-wait-label { font-size: .63rem; font-weight: 660; white-space: nowrap; }
 .stats-express, .stats-variant, .stats-no-wait, .stats-baseline { display: block; margin-top: 2px; font-size: .69rem; font-weight: 650; }
 .stats-baseline { color: #405569; font-weight: 580; }
 .stats-baseline span + span::before { content: " · "; }
@@ -72,4 +74,12 @@
   .stats-baseline { font-size: .66rem; }
   .stats-baseline span { display: block; }
   .stats-baseline span + span::before { content: none; }
+}
+@media (max-width: 350px) {
+  .stats-heatmap { margin-inline: -7px; padding-inline: 3px; }
+  #stats-table { border-spacing: 1.5px 2px; }
+  #stats-table tr:not(.stats-row-summary) td { padding-inline: 1px; }
+  .stats-regular:has(.stats-wait-label) { font-size: .87rem; }
+  .stats-wait-label { font-size: .6rem; }
+  .stats-express { font-size: .66rem; }
 }
