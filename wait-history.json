@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-12T04:12:30.648Z",
+ "updatedAt": "2026-12-12T04:27:29.207Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-12"
@@ -21,7 +21,7 @@
    "p75": 135
   },
   "13": {
-   "wMedian": 130,
+   "wMedian": 125,
    "p75": 135
   },
   "15": {
@@ -850,9 +850,9 @@
     },
     "13": {
      "wMedian": 30,
-     "p75": 80,
+     "p75": 70,
      "min": 30,
-     "max": 80,
+     "max": 70,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -1261,9 +1261,9 @@
     },
     "13": {
      "wMedian": 75,
-     "p75": 110,
+     "p75": 115,
      "min": 75,
-     "max": 110,
+     "max": 115,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -1563,9 +1563,9 @@
     },
     "13": {
      "wMedian": 15,
-     "p75": 55,
+     "p75": 60,
      "min": 15,
-     "max": 55,
+     "max": 60,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -2122,7 +2122,7 @@
     },
     "midday": {
      "wMedian": 70,
-     "p75": 82,
+     "p75": 81,
      "days": 2,
      "golden": false
     },
@@ -2179,9 +2179,9 @@
     },
     "13": {
      "wMedian": 70,
-     "p75": 85,
+     "p75": 83,
      "min": 70,
-     "max": 85,
+     "max": 82.5,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -2744,7 +2744,7 @@
    "blocks": {
     "midday": {
      "wMedian": 53,
-     "p75": 64,
+     "p75": 62,
      "days": 2,
      "golden": false
     },
@@ -2801,9 +2801,9 @@
     },
     "13": {
      "wMedian": 45,
-     "p75": 65,
+     "p75": 58,
      "min": 45,
-     "max": 65,
+     "max": 57.5,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -2867,7 +2867,7 @@
    "name": "Yoshi's Adventure™",
    "dayMedian": 120,
    "bestHour": "08",
-   "worstHour": "13",
+   "worstHour": "12",
    "blocks": {
     "morning": {
      "wMedian": 90,
@@ -2876,7 +2876,7 @@
      "golden": false
     },
     "midday": {
-     "wMedian": 128,
+     "wMedian": 125,
      "p75": 130,
      "days": 2,
      "golden": false
@@ -2933,16 +2933,16 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 130,
+     "wMedian": 125,
      "p75": 135,
-     "min": 130,
+     "min": 125,
      "max": 135,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
       "2026-12-12"
      ],
-     "relRatio": 1.08,
+     "relRatio": 1.04,
      "downRate": 0
     },
     "15": {
@@ -3167,7 +3167,7 @@
     },
     "midday": {
      "wMedian": 33,
-     "p75": 48,
+     "p75": 45,
      "days": 2,
      "golden": false
     },
@@ -3224,9 +3224,9 @@
     },
     "13": {
      "wMedian": 20,
-     "p75": 50,
+     "p75": 45,
      "min": 20,
-     "max": 50,
+     "max": 45,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
@@ -3381,9 +3381,9 @@
     },
     "13": {
      "wMedian": 90,
-     "p75": 100,
+     "p75": 95,
      "min": 90,
-     "max": 100,
+     "max": 95,
      "days": 2,
      "sampleDates": [
       "2026-12-11",
