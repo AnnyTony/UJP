@@ -11,6 +11,12 @@
       10
      ],
      "down": true
+    },
+    "09": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -23,6 +29,12 @@
       20,
       10,
       10
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      75
      ],
      "down": false
     }
@@ -39,6 +51,12 @@
       25
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
@@ -50,6 +68,12 @@
      "samples": [
       15,
       75,
+      135
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
       135
      ],
      "down": false
@@ -67,6 +91,12 @@
       70
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -79,6 +109,12 @@
       10,
       50,
       90
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      120
      ],
      "down": false
     }
@@ -95,6 +131,12 @@
       20
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -109,6 +151,12 @@
       20
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      50
+     ],
+     "down": false
     }
    }
   },
@@ -120,6 +168,12 @@
      "samples": [
       30,
       20,
+      20
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
       20
      ],
      "down": false
@@ -137,6 +191,12 @@
       10
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      10
+     ],
+     "down": false
     }
    }
   },
@@ -149,6 +209,12 @@
       20,
       20,
       20
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      75
      ],
      "down": false
     }
@@ -165,6 +231,12 @@
       25
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -177,6 +249,12 @@
       20,
       20,
       25
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      55
      ],
      "down": false
     }
@@ -193,6 +271,12 @@
       45
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -205,6 +289,12 @@
       20,
       5,
       10
+     ],
+     "down": false
+    },
+    "09": {
+     "samples": [
+      45
      ],
      "down": false
     }
@@ -221,6 +311,12 @@
       100
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      85
+     ],
+     "down": false
     }
    }
   },
@@ -235,6 +331,24 @@
       290
      ],
      "down": false
+    },
+    "09": {
+     "samples": [
+      250
+     ],
+     "down": false
+    }
+   }
+  },
+  "ebccdedb-aec3-4ed7-85c0-4f66ed136af2": {
+   "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
+   "key": null,
+   "hours": {
+    "09": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   }
@@ -242,6 +356,7 @@
  "sampleSlots": {
   "08:15": "2026-12-12T23:27:19.602Z",
   "08:30": "2026-12-12T23:42:20.301Z",
-  "08:45": "2026-12-12T23:57:17.397Z"
+  "08:45": "2026-12-12T23:57:17.397Z",
+  "09:00": "2026-12-13T00:12:28.837Z"
  }
 }
