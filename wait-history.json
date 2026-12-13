@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-13T04:40:57.434Z",
+ "updatedAt": "2026-12-13T04:57:29.073Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-13"
@@ -80,7 +80,7 @@
      "golden": false
     },
     "midday": {
-     "wMedian": 60,
+     "wMedian": 62,
      "p75": 85,
      "days": 3,
      "golden": false
@@ -142,7 +142,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 50,
+     "wMedian": 58,
      "p75": 100,
      "min": 45,
      "max": 100,
@@ -152,7 +152,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.85,
+     "relRatio": 0.99,
      "downRate": 0
     },
     "14": {
@@ -519,7 +519,7 @@
     },
     "midday": {
      "wMedian": 48,
-     "p75": 63,
+     "p75": 62,
      "days": 3,
      "golden": false
     },
@@ -579,9 +579,9 @@
     },
     "13": {
      "wMedian": 50,
-     "p75": 60,
+     "p75": 58,
      "min": 25,
-     "max": 60,
+     "max": 57.5,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -788,9 +788,9 @@
     },
     "13": {
      "wMedian": 40,
-     "p75": 45,
+     "p75": 50,
      "min": 30,
-     "max": 45,
+     "max": 50,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1088,7 +1088,7 @@
    "blocks": {
     "midday": {
      "wMedian": 45,
-     "p75": 65,
+     "p75": 63,
      "days": 3,
      "golden": false
     },
@@ -1148,9 +1148,9 @@
     },
     "13": {
      "wMedian": 60,
-     "p75": 80,
+     "p75": 75,
      "min": 30,
-     "max": 80,
+     "max": 75,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1287,9 +1287,9 @@
     },
     "13": {
      "wMedian": 93,
-     "p75": 100,
+     "p75": 105,
      "min": 50,
-     "max": 100,
+     "max": 105,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1429,7 +1429,7 @@
     },
     "midday": {
      "wMedian": 105,
-     "p75": 118,
+     "p75": 122,
      "days": 3,
      "golden": false
     },
@@ -1489,9 +1489,9 @@
     },
     "13": {
      "wMedian": 110,
-     "p75": 110,
+     "p75": 118,
      "min": 65,
-     "max": 110,
+     "max": 117.5,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1621,7 +1621,7 @@
    "name": "Flight of the Hippogriff™",
    "dayMedian": 71,
    "bestHour": "08",
-   "worstHour": "14",
+   "worstHour": "13",
    "blocks": {
     "morning": {
      "wMedian": 45,
@@ -1690,7 +1690,7 @@
      "downRate": 0.33
     },
     "13": {
-     "wMedian": 90,
+     "wMedian": 95,
      "p75": 105,
      "min": 75,
      "max": 105,
@@ -1700,7 +1700,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.26,
+     "relRatio": 1.33,
      "downRate": 0
     },
     "14": {
@@ -2120,9 +2120,9 @@
     },
     "13": {
      "wMedian": 55,
-     "p75": 80,
+     "p75": 85,
      "min": 15,
-     "max": 80,
+     "max": 85,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -2977,7 +2977,7 @@
       "2026-12-13"
      ],
      "relRatio": 1.33,
-     "downRate": 0
+     "downRate": 0.33
     },
     "14": {
      "wMedian": 70,
@@ -4011,7 +4011,7 @@
     "13": {
      "wMedian": 110,
      "p75": 135,
-     "min": 90,
+     "min": 95,
      "max": 135,
      "days": 3,
      "sampleDates": [
@@ -4641,7 +4641,7 @@
     "13": {
      "wMedian": 75,
      "p75": 90,
-     "min": 70,
+     "min": 65,
      "max": 90,
      "days": 3,
      "sampleDates": [
