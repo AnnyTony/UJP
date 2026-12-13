@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-13T04:12:27.454Z",
+ "updatedAt": "2026-12-13T04:27:26.628Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-13"
@@ -69,7 +69,7 @@
   "1158df36-8506-4d7c-97ff-143194d71060": {
    "key": "jaws",
    "name": "JAWS",
-   "dayMedian": 63,
+   "dayMedian": 59,
    "bestHour": "08",
    "worstHour": "19",
    "blocks": {
@@ -80,7 +80,7 @@
      "golden": false
     },
     "midday": {
-     "wMedian": 65,
+     "wMedian": 62,
      "p75": 85,
      "days": 3,
      "golden": false
@@ -111,7 +111,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1.11,
      "downRate": 0
     },
     "11": {
@@ -124,7 +124,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.88,
+     "relRatio": 0.94,
      "downRate": 0
     },
     "12": {
@@ -138,11 +138,11 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.52,
+     "relRatio": 1.62,
      "downRate": 0
     },
     "13": {
-     "wMedian": 65,
+     "wMedian": 58,
      "p75": 100,
      "min": 45,
      "max": 100,
@@ -152,7 +152,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.04,
+     "relRatio": 0.99,
      "downRate": 0
     },
     "14": {
@@ -164,7 +164,7 @@
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1.11,
      "downRate": 0
     },
     "15": {
@@ -177,7 +177,7 @@
       "2026-12-11",
       "2026-12-12"
      ],
-     "relRatio": 0.96,
+     "relRatio": 1.02,
      "downRate": 0
     },
     "16": {
@@ -190,7 +190,7 @@
       "2026-12-11",
       "2026-12-12"
      ],
-     "relRatio": 0.88,
+     "relRatio": 0.94,
      "downRate": 0,
      "redAlert": true
     },
@@ -204,7 +204,7 @@
       "2026-12-11",
       "2026-12-12"
      ],
-     "relRatio": 1.2,
+     "relRatio": 1.28,
      "downRate": 0,
      "redAlert": true
     },
@@ -218,7 +218,7 @@
       "2026-12-11",
       "2026-12-12"
      ],
-     "relRatio": 0.8,
+     "relRatio": 0.85,
      "downRate": 0,
      "redAlert": true
     },
@@ -231,7 +231,7 @@
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 1.68,
+     "relRatio": 1.79,
      "downRate": 0,
      "redAlert": true
     },
@@ -244,7 +244,7 @@
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 0.93,
+     "relRatio": 0.99,
      "downRate": 0,
      "redAlert": true
     },
@@ -257,7 +257,7 @@
      "sampleDates": [
       "2026-12-12"
      ],
-     "relRatio": 0.72,
+     "relRatio": 0.77,
      "downRate": 0,
      "redAlert": true
     },
@@ -271,7 +271,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.32,
+     "relRatio": 0.34,
      "downRate": 0.5
     },
     "09": {
@@ -284,7 +284,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1.11,
      "downRate": 0
     }
    }
@@ -788,9 +788,9 @@
     },
     "13": {
      "wMedian": 40,
-     "p75": 45,
+     "p75": 40,
      "min": 30,
-     "max": 45,
+     "max": 40,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -940,9 +940,9 @@
     },
     "13": {
      "wMedian": 140,
-     "p75": 160,
+     "p75": 145,
      "min": 130,
-     "max": 160,
+     "max": 145,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1088,7 +1088,7 @@
    "blocks": {
     "midday": {
      "wMedian": 45,
-     "p75": 65,
+     "p75": 63,
      "days": 3,
      "golden": false
     },
@@ -1148,9 +1148,9 @@
     },
     "13": {
      "wMedian": 60,
-     "p75": 80,
+     "p75": 75,
      "min": 30,
-     "max": 80,
+     "max": 75,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1287,9 +1287,9 @@
     },
     "13": {
      "wMedian": 93,
-     "p75": 110,
+     "p75": 105,
      "min": 50,
-     "max": 110,
+     "max": 105,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1488,7 +1488,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 110,
+     "wMedian": 108,
      "p75": 110,
      "min": 65,
      "max": 110,
@@ -1498,7 +1498,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.05,
+     "relRatio": 1.03,
      "downRate": 0
     },
     "14": {
@@ -1690,7 +1690,7 @@
      "downRate": 0.33
     },
     "13": {
-     "wMedian": 80,
+     "wMedian": 85,
      "p75": 105,
      "min": 75,
      "max": 105,
@@ -1700,7 +1700,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.12,
+     "relRatio": 1.19,
      "downRate": 0
     },
     "14": {
@@ -2060,7 +2060,7 @@
     },
     "midday": {
      "wMedian": 51,
-     "p75": 58,
+     "p75": 63,
      "days": 3,
      "golden": false
     },
@@ -2120,9 +2120,9 @@
     },
     "13": {
      "wMedian": 55,
-     "p75": 60,
+     "p75": 70,
      "min": 15,
-     "max": 60,
+     "max": 70,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -2967,9 +2967,9 @@
     },
     "13": {
      "wMedian": 80,
-     "p75": 90,
+     "p75": 93,
      "min": 70,
-     "max": 90,
+     "max": 92.5,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -3182,9 +3182,9 @@
     },
     "13": {
      "wMedian": 75,
-     "p75": 85,
+     "p75": 90,
      "min": 45,
-     "max": 85,
+     "max": 90,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -3337,7 +3337,7 @@
     },
     "midday": {
      "wMedian": 110,
-     "p75": 125,
+     "p75": 123,
      "days": 3,
      "golden": false
     },
@@ -3397,9 +3397,9 @@
     },
     "13": {
      "wMedian": 110,
-     "p75": 120,
+     "p75": 115,
      "min": 75,
-     "max": 120,
+     "max": 115,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -3612,9 +3612,9 @@
     },
     "13": {
      "wMedian": 65,
-     "p75": 80,
+     "p75": 85,
      "min": 40,
-     "max": 80,
+     "max": 85,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -4639,7 +4639,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 80,
+     "wMedian": 75,
      "p75": 90,
      "min": 75,
      "max": 90,
@@ -4649,7 +4649,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 2.29,
+     "relRatio": 2.14,
      "downRate": 0
     },
     "14": {
