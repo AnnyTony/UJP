@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-13T11:42:27.356Z",
+ "updatedAt": "2026-12-13T11:57:25.519Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-13"
@@ -49,7 +49,7 @@
    "p75": 100
   },
   "20": {
-   "wMedian": 60,
+   "wMedian": 50,
    "p75": 78
   },
   "21": {
@@ -242,16 +242,16 @@
      "redAlert": true
     },
     "20": {
-     "wMedian": 30,
+     "wMedian": 28,
      "p75": 58,
-     "min": 30,
+     "min": 27.5,
      "max": 57.5,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.46,
+     "relRatio": 0.43,
      "downRate": 0,
      "redAlert": true
     },
@@ -894,7 +894,7 @@
    "key": "mario",
    "name": "Mario Kart: Koopa's Challenge™",
    "dayMedian": 130,
-   "bestHour": "21",
+   "bestHour": "20",
    "worstHour": "09",
    "blocks": {
     "morning": {
@@ -1059,16 +1059,16 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 60,
+     "wMedian": 50,
      "p75": 78,
-     "min": 60,
+     "min": 50,
      "max": 77.5,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.46,
+     "relRatio": 0.38,
      "downRate": 0
     },
     "21": {
@@ -1416,16 +1416,16 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 70,
+     "wMedian": 63,
      "p75": 100,
-     "min": 70,
+     "min": 62.5,
      "max": 100,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.74,
+     "relRatio": 0.66,
      "downRate": 0
     },
     "08": {
@@ -1625,16 +1625,16 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 80,
+     "wMedian": 75,
      "p75": 108,
-     "min": 80,
+     "min": 75,
      "max": 107.5,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.73,
+     "relRatio": 0.68,
      "downRate": 0
     },
     "08": {
@@ -1834,16 +1834,16 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 30,
+     "wMedian": 28,
      "p75": 60,
-     "min": 30,
+     "min": 27.5,
      "max": 60,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.41,
+     "relRatio": 0.38,
      "downRate": 0
     },
     "21": {
@@ -2056,16 +2056,16 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 30,
+     "wMedian": 25,
      "p75": 40,
-     "min": 30,
+     "min": 25,
      "max": 40,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.46,
+     "relRatio": 0.38,
      "downRate": 0
     },
     "21": {
@@ -2279,9 +2279,9 @@
     },
     "20": {
      "wMedian": 20,
-     "p75": 25,
+     "p75": 23,
      "min": 20,
-     "max": 25,
+     "max": 22.5,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
@@ -3376,9 +3376,9 @@
     },
     "20": {
      "wMedian": 45,
-     "p75": 50,
+     "p75": 48,
      "min": 45,
-     "max": 50,
+     "max": 47.5,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
@@ -3819,16 +3819,16 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 25,
+     "wMedian": 20,
      "p75": 43,
-     "min": 25,
+     "min": 20,
      "max": 42.5,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.38,
+     "relRatio": 0.31,
      "downRate": 0
     },
     "21": {
@@ -4230,16 +4230,16 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 45,
+     "wMedian": 38,
      "p75": 63,
-     "min": 45,
+     "min": 37.5,
      "max": 62.5,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.44,
+     "relRatio": 0.38,
      "downRate": 0
     },
     "21": {
@@ -4451,16 +4451,16 @@
      "downRate": 0.5
     },
     "20": {
-     "wMedian": 95,
+     "wMedian": 90,
      "p75": 100,
-     "min": 95,
+     "min": 90,
      "max": 100,
      "days": 2,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.54,
+     "relRatio": 0.51,
      "downRate": 0
     },
     "08": {
