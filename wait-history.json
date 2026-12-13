@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-13T07:12:26.964Z",
+ "updatedAt": "2026-12-13T07:27:27.232Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-13"
@@ -183,17 +183,17 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 78,
-     "p75": 80,
+     "wMedian": 73,
+     "p75": 78,
      "min": 55,
-     "max": 80,
+     "max": 77.5,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.2,
+     "relRatio": 1.12,
      "downRate": 0,
      "redAlert": true
     },
@@ -313,7 +313,7 @@
     },
     "afternoon": {
      "wMedian": 120,
-     "p75": 150,
+     "p75": 145,
      "days": 3,
      "golden": false
     },
@@ -408,9 +408,9 @@
     },
     "16": {
      "wMedian": 120,
-     "p75": 150,
+     "p75": 145,
      "min": 70,
-     "max": 150,
+     "max": 145,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1345,7 +1345,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 135,
+     "wMedian": 140,
      "p75": 140,
      "min": 85,
      "max": 140,
@@ -1355,7 +1355,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.38,
+     "relRatio": 1.44,
      "downRate": 0
     },
     "17": {
@@ -2191,9 +2191,9 @@
     },
     "16": {
      "wMedian": 70,
-     "p75": 80,
+     "p75": 75,
      "min": 35,
-     "max": 80,
+     "max": 75,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -2627,9 +2627,9 @@
     },
     "16": {
      "wMedian": 48,
-     "p75": 50,
+     "p75": 53,
      "min": 40,
-     "max": 50,
+     "max": 52.5,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -3391,7 +3391,7 @@
     },
     "afternoon": {
      "wMedian": 130,
-     "p75": 150,
+     "p75": 155,
      "days": 3,
      "golden": false
     },
@@ -3486,9 +3486,9 @@
     },
     "16": {
      "wMedian": 120,
-     "p75": 150,
+     "p75": 155,
      "min": 75,
-     "max": 150,
+     "max": 155,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -3916,9 +3916,9 @@
     },
     "16": {
      "wMedian": 70,
-     "p75": 80,
+     "p75": 78,
      "min": 55,
-     "max": 80,
+     "max": 77.5,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -4635,7 +4635,7 @@
    "key": null,
    "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
    "dayMedian": 35,
-   "bestHour": "16",
+   "bestHour": "17",
    "worstHour": "13",
    "blocks": {
     "morning": {
@@ -4651,7 +4651,7 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 40,
+     "wMedian": 50,
      "p75": 60,
      "days": 3,
      "golden": false
@@ -4746,7 +4746,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 30,
+     "wMedian": 50,
      "p75": 60,
      "min": 30,
      "max": 60,
@@ -4756,7 +4756,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.86,
+     "relRatio": 1.43,
      "downRate": 0
     },
     "17": {
