@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-13T03:27:28.283Z",
+ "updatedAt": "2026-12-13T03:42:32.041Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-13"
@@ -81,7 +81,7 @@
     },
     "midday": {
      "wMedian": 60,
-     "p75": 83,
+     "p75": 85,
      "days": 3,
      "golden": false
     },
@@ -128,17 +128,17 @@
      "downRate": 0
     },
     "12": {
-     "wMedian": 88,
-     "p75": 95,
+     "wMedian": 95,
+     "p75": 100,
      "min": 45,
-     "max": 95,
+     "max": 100,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.5,
+     "relRatio": 1.62,
      "downRate": 0
     },
     "13": {
@@ -507,7 +507,7 @@
    "name": "Jurassic Park - The Ride",
    "dayMedian": 25,
    "bestHour": "20",
-   "worstHour": "14",
+   "worstHour": "12",
    "blocks": {
     "morning": {
      "wMedian": 32,
@@ -562,7 +562,7 @@
      "downRate": 0
     },
     "12": {
-     "wMedian": 45,
+     "wMedian": 50,
      "p75": 65,
      "min": 25,
      "max": 65,
@@ -572,7 +572,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 1.8,
+     "relRatio": 2,
      "downRate": 0
     },
     "13": {
@@ -771,9 +771,9 @@
     },
     "12": {
      "wMedian": 33,
-     "p75": 50,
+     "p75": 45,
      "min": 30,
-     "max": 50,
+     "max": 45,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -876,7 +876,7 @@
     },
     "midday": {
      "wMedian": 140,
-     "p75": 158,
+     "p75": 163,
      "days": 3,
      "golden": false
     },
@@ -922,9 +922,9 @@
     },
     "12": {
      "wMedian": 140,
-     "p75": 150,
+     "p75": 160,
      "min": 130,
-     "max": 150,
+     "max": 160,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -1129,9 +1129,9 @@
     },
     "12": {
      "wMedian": 60,
-     "p75": 65,
+     "p75": 70,
      "min": 30,
-     "max": 65,
+     "max": 70,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -2095,9 +2095,9 @@
     },
     "12": {
      "wMedian": 40,
-     "p75": 48,
+     "p75": 45,
      "min": 15,
-     "max": 47.5,
+     "max": 45,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -3366,9 +3366,9 @@
     },
     "12": {
      "wMedian": 110,
-     "p75": 135,
+     "p75": 150,
      "min": 75,
-     "max": 135,
+     "max": 150,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
@@ -4557,7 +4557,7 @@
     },
     "midday": {
      "wMedian": 35,
-     "p75": 37,
+     "p75": 35,
      "days": 3,
      "golden": false
     },
@@ -4603,9 +4603,9 @@
     },
     "12": {
      "wMedian": 35,
-     "p75": 38,
+     "p75": 35,
      "min": 35,
-     "max": 37.5,
+     "max": 35,
      "days": 3,
      "sampleDates": [
       "2026-12-11",
