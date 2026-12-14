@@ -14,6 +14,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      65
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5
@@ -41,6 +47,12 @@
       45,
       45,
       50
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
+      55
      ],
      "down": false
     },
@@ -74,6 +86,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      35
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       55
@@ -104,6 +122,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      105
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15
@@ -130,6 +154,12 @@
       70,
       65,
       65,
+      65
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       65
      ],
      "down": false
@@ -164,6 +194,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      80
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       10
@@ -194,6 +230,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      75
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15
@@ -220,6 +262,12 @@
       55,
       45,
       45,
+      45
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       45
      ],
      "down": false
@@ -254,6 +302,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       40
@@ -280,6 +334,12 @@
       5,
       5,
       5,
+      30
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       30
      ],
      "down": false
@@ -314,6 +374,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      60
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30
@@ -340,6 +406,12 @@
       45,
       45,
       60,
+      60
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       60
      ],
      "down": false
@@ -374,6 +446,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      55
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30
@@ -400,6 +478,12 @@
       45,
       45,
       75,
+      65
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       65
      ],
      "down": false
@@ -434,6 +518,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      35
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25
@@ -460,6 +550,12 @@
       90,
       100,
       100,
+      110
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       110
      ],
      "down": false
@@ -494,6 +590,10 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [],
+     "down": true
+    },
     "08": {
      "samples": [
       5
@@ -524,6 +624,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      15
+     ],
+     "down": false
+    },
     "09": {
      "samples": [
       15
@@ -544,6 +650,12 @@
       20
      ],
      "down": false
+    },
+    "11": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -555,6 +667,12 @@
      "samples": [
       35,
       35,
+      35
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       35
      ],
      "down": false
@@ -571,6 +689,24 @@
       30
      ],
      "down": false
+    },
+    "11": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "d3c43748-0d52-4446-9231-c9f815901364": {
+   "name": "Hello Kitty's Ribbon Collection",
+   "key": null,
+   "hours": {
+    "11": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   }
@@ -584,6 +720,7 @@
   "10:00": "2026-12-14T01:12:28.093Z",
   "10:15": "2026-12-14T01:27:28.463Z",
   "10:30": "2026-12-14T01:42:27.635Z",
-  "10:45": "2026-12-14T01:57:28.073Z"
+  "10:45": "2026-12-14T01:57:28.073Z",
+  "11:00": "2026-12-14T02:12:28.318Z"
  }
 }
