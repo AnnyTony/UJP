@@ -88,6 +88,8 @@ let changedVisits = new Set();
 let timelineBlocks = [];
 let hasAutoScrolledTimeline = false;
 let gapTarget = "";
+let gapUpdatedMinute = -1;
+let gapGpsNode;
 let preview = null;
 let previewRest = 0;
 let rescueOriginPicked = false;
@@ -1831,6 +1833,7 @@ function renderRoute() {
   renderAdjustment();
   renderPreparation();
   renderLive();
+  if ($("gap-dialog").open) renderGap();
   tick();
 }
 
@@ -2012,12 +2015,11 @@ function gapContext(anchor) {
   const before = visits.find(visit => visit.key === row.previousKey) ?? knownVisit(row.previousKey);
   const schedule = state.adjustment ?? baselineSchedule();
   const departure = Schedule.minutes(state.finished[before?.key]?.time) || before?.forecast?.end || schedule.start;
-  const liveClock = state.simulatedTime || Live.jstDate() === TRIP_DATE;
-  const deadline = anchor.timedEnd ? row.anchorStart : row.meetBy ?? row.start;
+  const deadline = anchor.timedEnd ? Schedule.minutes(anchor.timedStart) : row.meetBy ?? row.anchorStart;
   const windows = Schedule.reservedWindows(visits.filter(visit => !isDone(visit) && !isSkipped(visit) && !visit.extra));
   const barriers = windows.filter(slot => slot.key !== anchor.key && slot.start < deadline && slot.end > departure);
-  const now = Math.max(departure, liveClock ? clockMinute() : departure, ...barriers.map(slot => slot.end));
-  if (deadline - now < 15) return null;
+  const now = Math.max(departure, progressMinute(schedule), ...barriers.map(slot => slot.end));
+  if (!Number.isFinite(deadline) || deadline - now < 15) return null;
   const gps = before && (isDone(before) || anchor === nextStop) ? gpsOrigin() : null;
   const origin = gps ? { ...gps, restrictedArea: Walkways.inNintendo(gps) ? "nintendo" : "" } : before ?? knownVisit("1");
   return { anchor, before, origin, now, deadline, row, crowded: walkFactor(), windows };
@@ -2040,20 +2042,29 @@ function gapCandidates(context) {
   });
 }
 
-function gapRestStop({ origin, anchor, now, deadline, crowded }) {
+function gapRestStop(context) {
+  const { origin, anchor, crowded } = context;
   const direct = Walkways.minutes(origin, anchor, crowded);
   const options = AMENITIES.filter(place => (place.kind === "wc" || place.food === "snack")
     && (place.restrictedArea ?? "") === (origin.restrictedArea ?? "")).map(place => {
     const outbound = Walkways.minutes(origin, place, crowded);
     const onward = Walkways.minutes(place, anchor, crowded);
     const dwell = EXTRA_PLACES.get("extra:" + place.id).dwell;
-    return { place, outbound, dwell, onward, detour: outbound + onward - direct };
-  }).filter(item => item.detour <= 5 && now + item.outbound + item.dwell + item.onward <= deadline - 5)
+    const timing = Schedule.gapTiming(context, { place, outbound, wait: 0, dwell, back: onward });
+    return timing && { ...timing, detour: outbound + onward - direct };
+  }).filter(item => item && item.detour <= 5)
     .sort((a, b) => a.detour - b.detour || a.outbound - b.outbound);
   return options[0];
 }
 
+function fittingGapOptions(context) {
+  return Schedule.gapOptions({ ...context, candidates: gapCandidates(context) })
+    .map(option => projectGapOption(option, context)).filter(Boolean);
+}
+
 function renderGap() {
+  gapUpdatedMinute = clockMinute();
+  gapGpsNode = gpsOrigin()?.walkNode;
   const context = gapContext(visits.find(visit => visit.key === gapTarget));
   if (!context) {
     optionalText("gap-empty", "Khoảng trống này đã đổi. Mở lịch để chọn khoảng khác.");
@@ -2062,33 +2073,34 @@ function renderGap() {
     return;
   }
   const { anchor, now, deadline } = context;
-  setText("gap-context", Schedule.clock(now) + "–" + Schedule.clock(deadline) + " giờ Nhật · " + anchor.shortName);
-  const options = Schedule.gapOptions({ ...context, candidates: gapCandidates(context) })
-    .flatMap(option => projectGapOption(option, context) ?? []);
+  setText("gap-context", scheduleRange(now, deadline) + " giờ Nhật · " + (deadline - now) + " phút"
+    + " · Tới " + anchor.shortName + " chậm nhất " + Schedule.clock(deadline - Schedule.GAP_BUFFER)
+    + " (dự phòng " + Schedule.GAP_BUFFER + "′)");
+  const options = fittingGapOptions(context);
   const area = context.before?.event ? "Gramercy Park" : context.before?.shortName ?? anchor.shortName;
   optionalText("gap-empty", options.length ? "" : "Không có trò nào kịp. Nghỉ chân hoặc chụp ảnh ở " + area + ".");
   if (!options.length) {
     const stop = gapRestStop(context);
     $("gap-options").replaceChildren();
     if (stop) {
-      const { place, outbound, dwell, onward } = stop;
+      const { place, outbound, dwell, back } = stop;
       const li = element("li", "gap-option");
       li.append(element("strong", "", place.name), element("p", "data-source",
-        (outbound ? "Đi " + outbound + "′" : "Ngay tại đây") + " · Dừng " + dwell + "′ · Đi tiếp " + onward + "′ tới " + anchor.shortName
-        + " · Rời " + (place.kind === "wc" ? "WC" : "quán") + " trước " + Schedule.clock(deadline - onward - 5)));
+        (outbound ? "Đi " + outbound + "′" : "Ngay tại đây") + " · Dừng " + dwell + "′ · Đi tiếp " + back + "′ tới " + anchor.shortName
+        + " · Rời " + (place.kind === "wc" ? "WC" : "quán") + " trước " + Schedule.clock(deadline - back - Schedule.GAP_BUFFER)));
       li.append(routeAction("Dẫn đường", () => startGuidance(place)));
       $("gap-options").append(li);
     }
     return;
   }
   $("gap-options").replaceChildren(...options.map(option => {
-    const { place, outbound, wait, dwell, back, returns, starts, end } = option;
+    const { place, outbound, arrival, wait, dwell, back, returns, starts, end } = option;
     const li = element("li", "gap-option");
     const time = place.scheduled ? "Suất " + Schedule.clock(starts)
       + (Live.jstDate() !== TRIP_DATE ? " (tham khảo)" : "") + " · " : "";
-    li.append(element("strong", "", place.name), element("p", "data-source", scheduleRange(starts, end) + " · " + time + "Đi " + outbound + "′ · Chờ "
-      + wait + "′ · " + (place.kind ? "Dừng" : "Chơi/xem") + " " + dwell + "′ · Quay lại " + back
-      + "′ · Tổng " + (returns - now) + "′ · Tới " + Schedule.clock(returns) + " trước " + anchor.shortName));
+    li.append(element("strong", "", place.name), element("p", "data-source", scheduleRange(arrival, end) + " · " + time + "Đi " + outbound + "′ · Chờ "
+      + wait + "′ · " + (place.kind ? "Dừng" : "Chơi/xem") + " " + dwell + "′ · Đi tiếp " + back
+      + "′ · Tới " + anchor.shortName + " lúc " + Schedule.clock(returns) + " · Dư " + (deadline - returns) + "′"));
     li.append(routeAction("Chèn vào lịch", () => insertGapOption(option)));
     return li;
   }));
@@ -2193,7 +2205,7 @@ function openGap(key) {
 
 function projectGapOption(option, context) {
   const { place, wait, dwell, starts } = option;
-  const item = { key: place.key, before: gapTarget, wait, dwell, slot: place.scheduled ? starts : null };
+  const item = { key: place.key, before: context.anchor.key, wait, dwell, slot: place.scheduled ? starts : null };
   const order = visits.flatMap(visit => visit.key === context.anchor.key ? [place.key, visit.key] : [visit.key]);
   const current = state.adjustment ?? baselineSchedule();
   const immediate = isDone(context.before ?? context.anchor) || context.anchor === nextStop;
@@ -2209,17 +2221,20 @@ function projectGapOption(option, context) {
   }
   const added = result.rows.find(row => row.key === place.key && !row.excluded);
   const next = result.rows.find(row => row.key === context.anchor.key && !row.excluded);
-  if (!added || !next || next.previousKey !== place.key || added.arrival < context.now || next.arrival > context.deadline - 5) return null;
-  return { ...option, starts: added.start, end: added.end, outbound: added.walk,
-    wait: added.standby + (place.scheduled ? added.gap : 0), back: next.walk, returns: next.arrival,
-    result, item };
+  if (!added || !next || next.previousKey !== place.key) return null;
+  const timing = Schedule.gapTiming(context, {
+    place, depart: added.arrival - added.walk, outbound: added.walk, wait: added.standby + added.gap,
+    dwell: added.dwell, back: next.walk
+  });
+  if (!timing || timing.end !== added.end || timing.returns !== next.arrival) return null;
+  return { ...timing, result, item };
 }
 
 function insertGapOption(selected) {
   const context = gapContext(visits.find(visit => visit.key === gapTarget));
-  const option = context && Schedule.gapOptions({ ...context, candidates: gapCandidates(context) })
-    .filter(item => item.place.key === selected.place.key).map(item => projectGapOption(item, context)).find(Boolean);
-  if (!option || option.starts !== selected.starts || option.end !== selected.end || option.returns !== selected.returns) {
+  const option = context && fittingGapOptions(context).find(item => item.place.key === selected.place.key);
+  if (!option || option.arrival !== selected.arrival || option.starts !== selected.starts
+      || option.end !== selected.end || option.returns !== selected.returns) {
     renderGap();
     toast("Giờ vừa thay đổi. Kiểm tra lại phương án chèn.", undefined, $("gap-dialog"));
     return;
@@ -2227,7 +2242,7 @@ function insertGapOption(selected) {
   state.insertedStops.push(option.item);
   applyAdjustment(option.result);
   $("gap-dialog").close();
-  toast("Đã chèn " + option.place.name + " lúc " + Schedule.clock(option.starts) + " vào lịch.");
+  toast("Đã chèn " + option.place.name + " lúc " + Schedule.clock(option.arrival) + " vào lịch.");
 }
 
 function addMeal(place) {
@@ -2657,6 +2672,7 @@ function tick() {
   setText("timeline-current", "Hiện tại: " + Schedule.clock(clockMinute()) + " giờ Nhật" + (state.simulatedTime ? " · Giả lập" : ""));
   updateWaitSchedule(now.getTime(), true);
   const clock = clockMinute();
+  if ($("gap-dialog").open && (clock !== gapUpdatedMinute || gpsOrigin()?.walkNode !== gapGpsNode)) renderGap();
   const current = visits.find(visit => isPending(visit) && !visit.forecast?.excluded
     && visit.forecast?.start <= clock && clock < visit.forecast.end);
   for (const button of document.querySelectorAll("#timeline-list .timeline-button")) {

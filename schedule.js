@@ -5,6 +5,7 @@ const Schedule = (() => {
   const EXPRESS_RIDES = { 3: ["mario", "yoshi"], 4: ["mine"], 5: ["forbidden"], 7: ["jaws"], 8: ["blast", "mayhem"] };
   const EXPRESS_SOURCE = Object.fromEntries(Object.entries(EXPRESS_RIDES).map(([id, rides]) => [id, rides[0]]));
   const MAX_TRIM_SHORTFALL = 15;
+  const GAP_BUFFER = 5;
 
   function minutes(time) {
     const parts = /^(\d{2}):(\d{2})/.exec(time ?? "");
@@ -272,19 +273,32 @@ const Schedule = (() => {
     return best;
   }
 
-  function gapOptions({ origin, anchor, now, deadline, crowded, candidates, windows = [] }) {
-    const due = deadline - 5;
+  // deadline là giờ mở vé hoặc giờ cần có mặt (đã trừ thời gian giữ chỗ).
+  function gapTiming({ now, deadline, windows = [] }, { place, depart = now, outbound, wait, dwell, back }) {
+    if (![now, deadline, depart, outbound, wait, dwell, back].every(value => Number.isFinite(value) && value >= 0)
+        || depart < now || dwell === 0 || ((place.scheduled || place.slots) && wait < 5)) return null;
+    const arrival = depart + outbound;
+    const starts = arrival + wait;
+    const end = starts + dwell;
+    const returns = end + back;
+    if (returns + GAP_BUFFER > deadline || overlapsWindow(depart, returns + GAP_BUFFER, windows, place.key)) return null;
+    return { place, outbound, arrival, wait, starts, dwell, end, back, returns };
+  }
+
+  function gapOptions(context) {
+    const { origin, anchor, now, deadline, crowded, candidates } = context;
     const ranked = candidates.filter(place => place.kind !== "wc").flatMap(place => {
       const outbound = Walkways.minutes(origin, place, crowded);
       const back = Walkways.minutes(place, anchor, crowded);
       const arrival = now + outbound;
-      const slots = place.slots ?? [{ start: arrival + place.wait, dwell: place.dwell }];
-      const fits = slots.map(slot => ({
-        place, outbound, back, arrival, starts: slot.start, dwell: slot.dwell, wait: slot.start - arrival,
-        returns: slot.start + slot.dwell + back
-      })).filter(option => option.returns <= due && option.wait >= (place.slots ? 5 : 0)
-        && !overlapsWindow(option.arrival, option.starts + option.dwell, windows, place.key));
-      return fits.length ? [fits.at(-1)] : [];
+      if (!place.scheduled && !place.slots) {
+        return gapTiming(context, { place, outbound, back, wait: place.wait, dwell: place.dwell }) ?? [];
+      }
+      for (const slot of (place.slots ?? []).slice().reverse()) {
+        const fit = gapTiming(context, { place, outbound, back, dwell: slot.dwell, wait: slot.start - arrival });
+        if (fit) return fit;
+      }
+      return [];
     }).sort((a, b) => b.returns - a.returns || a.outbound + a.back - b.outbound - b.back || a.wait - b.wait);
     const top = ranked.slice(0, 3);
     if (deadline - now >= 25 && !top.some(option => option.place.kind === "food")) {
@@ -485,6 +499,6 @@ const Schedule = (() => {
     return { ...result, rows: merged, unplaced, walk: merged.reduce((sum, row) => sum + (row.excluded ? 0 : row.walk), 0) };
   }
 
-  return { optimize, planWishlist, gapOptions, reservedWindows, overlapsWindow,
+  return { optimize, planWishlist, gapOptions, gapTiming, GAP_BUFFER, reservedWindows, overlapsWindow,
     minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
 })();
