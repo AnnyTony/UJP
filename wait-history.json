@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-14T00:12:30.292Z",
+ "updatedAt": "2026-12-14T00:27:31.561Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-14"
@@ -511,7 +511,7 @@
     "09": {
      "wMedian": 70,
      "p75": 100,
-     "min": 15,
+     "min": 12.5,
      "max": 100,
      "days": 3,
      "sampleDates": [
@@ -529,10 +529,10 @@
    "name": "Jurassic Park - The Ride",
    "dayMedian": 43,
    "bestHour": "20",
-   "worstHour": "09",
+   "worstHour": "12",
    "blocks": {
     "morning": {
-     "wMedian": 47,
+     "wMedian": 45,
      "p75": 47,
      "days": 3,
      "golden": false
@@ -734,17 +734,17 @@
      "downRate": 0
     },
     "09": {
-     "wMedian": 53,
+     "wMedian": 50,
      "p75": 53,
      "min": 37.5,
-     "max": 55,
+     "max": 52.5,
      "days": 3,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13",
       "2026-12-14"
      ],
-     "relRatio": 1.25,
+     "relRatio": 1.18,
      "downRate": 0
     }
    }
@@ -1110,7 +1110,7 @@
     "09": {
      "wMedian": 165,
      "p75": 170,
-     "min": 55,
+     "min": 90,
      "max": 170,
      "days": 3,
      "sampleDates": [
@@ -1469,7 +1469,7 @@
     "09": {
      "wMedian": 90,
      "p75": 120,
-     "min": 30,
+     "min": 42.5,
      "max": 120,
      "days": 3,
      "sampleDates": [
@@ -1692,7 +1692,7 @@
     "09": {
      "wMedian": 110,
      "p75": 125,
-     "min": 40,
+     "min": 55,
      "max": 125,
      "days": 3,
      "sampleDates": [
@@ -1916,7 +1916,7 @@
     "09": {
      "wMedian": 70,
      "p75": 70,
-     "min": 15,
+     "min": 20,
      "max": 70,
      "days": 3,
      "sampleDates": [
@@ -2367,7 +2367,7 @@
      "wMedian": 30,
      "p75": 30,
      "min": 25,
-     "max": 40,
+     "max": 32.5,
      "days": 3,
      "sampleDates": [
       "2026-12-12",
@@ -3476,7 +3476,7 @@
     "09": {
      "wMedian": 68,
      "p75": 70,
-     "min": 35,
+     "min": 50,
      "max": 70,
      "days": 3,
      "sampleDates": [
@@ -3701,7 +3701,7 @@
     "09": {
      "wMedian": 80,
      "p75": 90,
-     "min": 15,
+     "min": 20,
      "max": 90,
      "days": 3,
      "sampleDates": [
@@ -4341,7 +4341,7 @@
     "09": {
      "wMedian": 98,
      "p75": 120,
-     "min": 15,
+     "min": 25,
      "max": 120,
      "days": 3,
      "sampleDates": [
@@ -4552,7 +4552,7 @@
     "09": {
      "wMedian": 240,
      "p75": 280,
-     "min": 120,
+     "min": 175,
      "max": 280,
      "days": 3,
      "sampleDates": [
