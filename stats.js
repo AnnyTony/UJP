@@ -486,47 +486,62 @@ const WaitStats = (() => {
       origin = visit;
       ends = Math.max(ends, row.end);
     }
-    if (ends < PARK_TIMES.last) gaps.push({ origin, next: trip.gate, start: ends, end: PARK_TIMES.last });
+    if (ends < PARK_TIMES.last) gaps.push({ origin, next: null, start: ends, end: PARK_TIMES.last });
     return gaps;
+  }
+
+  function hourStats(ride, column, view) {
+    const hour = ride.hours[code(column.start)];
+    return { minutes: fitted(hour, view, column.start), days: hour?.days ?? null, redAlert: hour?.redAlert };
   }
 
   function opportunities(trip, view) {
     const firstMinute = view.mode === "forecast" ? view.today.minute : PARK_TIMES.first;
     const gaps = freeTime(trip, firstMinute);
     const rides = new Map(data.rides.map(ride => [ride.key, ride]));
-    const candidates = trip.candidates.filter(place => rides.has(place.key));
-    return WINDOWS.map(window => {
-      const best = new Map();
-      for (const gap of gaps) {
+    const columns = HOURS.map(start => ({ start, end: start + 1, phase: columnPhase({ start, end: start + 1 }, view.minute) }));
+    const candidates = trip.candidates.filter(place => rides.has(place.key)).map(place => {
+      const ride = rides.get(place.key);
+      const hours = rowCells(ride, columns, hourStats, view, null, trip.ratio, true).filter(cell => cell.shown !== null);
+      const peak = hours.reduce((top, cell) => !top || cell.shown > top.shown ? cell : top, null);
+      return { place, ride, hours, peak };
+    });
+    const picks = [];
+    for (const gap of gaps) {
+      let best;
+      // Sau chặng cuối vẫn chừa thời gian ra cổng, không coi cổng là một chặng.
+      const destination = gap.next ?? trip.gate;
+      const straight = Walkways.minutes(gap.origin, destination, trip.walkFactor);
+      for (const window of WINDOWS) {
         const start = Math.max(gap.start, window.start);
         const end = Math.min(gap.end, window.end, view.mode === "forecast" ? view.today.closes : PARK_TIMES.last);
         if (end <= start) continue;
-        const straight = Walkways.minutes(gap.origin, gap.next, trip.walkFactor);
-        for (const place of candidates) {
+        for (const { place, ride, hours, peak } of candidates) {
           if (place.restrictedArea !== (gap.origin.restrictedArea ?? "")) continue;
-          const ride = rides.get(place.key);
-          const worst = Math.max(...Object.values(ride.hours).map(row => Math.round(row[view.field] * view.factor)));
           const outbound = Walkways.minutes(gap.origin, place, trip.walkFactor);
-          const onward = Walkways.minutes(place, gap.next, trip.walkFactor);
+          const onward = Walkways.minutes(place, destination, trip.walkFactor);
           const walk = outbound + onward;
-          for (const hour of HOURS) {
+          for (const cell of hours) {
+            const hour = cell.column.start;
             const arrival = Math.max(hour * 60, start + outbound);
             if (arrival >= (hour + 1) * 60 || arrival >= end) continue;
-            const wait = fitted(ride.hours[code(hour)], view, hour);
-            if (wait === null || (view.mode === "forecast" && place.liveDown && hour === Math.floor(view.today.minute / 60))) continue;
-            const saved = worst - wait;
-            const cost = walk + wait + place.dwell;
+            // Xét đủ thời gian theo số phút gốc, so sánh theo đúng hai số trên bảng từng giờ.
+            const wait = cell.actual ? cell.shown : fitted(ride.hours[code(hour)], view, hour);
+            const saved = peak.shown - cell.shown;
             if (arrival + wait + place.dwell + onward > end || saved <= 0
                 || Schedule.overlapsWindow(arrival, arrival + wait + place.dwell, trip.windows)) continue;
-            const option = { ride, window, arrival, outbound, onward, saved, cost, origin: gap.origin.shortName,
-              score: saved - Math.max(0, walk - straight) };
-            const prior = best.get(place.key);
-            if (option.score > 0 && (!prior || compareOptions(option, prior) < 0)) best.set(place.key, option);
+            const detour = Math.max(0, walk - straight);
+            if (saved <= detour) continue;
+            const option = { ride, window, arrival, outbound, onward, saved, cost: walk + wait + place.dwell,
+              origin: gap.origin.shortName, optional: !gap.next, shown: cell.shown, peak,
+              score: gap.next ? saved : saved - detour - wait / 2 };
+            if (option.score > 0 && (!best || compareOptions(option, best) < 0)) best = option;
           }
         }
       }
-      return { window, options: [...best.values()].sort(compareOptions).slice(0, 2) };
-    });
+      if (best) picks.push(best);
+    }
+    return picks;
   }
 
   function compareOptions(a, b) {
@@ -535,12 +550,13 @@ const WaitStats = (() => {
 
   function suggestion(option) {
     const item = node("li");
-    const { window, ride, arrival, outbound, onward, saved, origin } = option;
-    const duration = minutes => roundMinutes(minutes) ? "khoảng " + roundMinutes(minutes) + " phút" : "dưới 5 phút";
-    const from = outbound ? "Đi bộ " + duration(outbound) + " từ " + origin : "Ngay tại " + origin;
+    const { window, ride, arrival, outbound, onward, saved, origin, optional, shown, peak } = option;
+    const from = outbound ? "Đi bộ " + outbound + "′ từ " + origin : "Ngay tại " + origin;
     item.append(node("strong", window.label + " · " + Schedule.clock(arrival) + " · " + ride.name));
-    item.append(node("p", "Đỡ chờ " + duration(saved) + " so với giờ đông nhất. " + from
-      + (onward ? ", thêm " + duration(onward) + " đi bộ tới chặng kế." : ".")));
+    item.append(node("p", "Chờ ~" + shown + "′ · Đỡ chờ " + saved + "′ so với đỉnh lúc "
+      + hourLabel(peak.column.start) + " (~" + peak.shown + "′)."));
+    item.append(node("p", (optional ? "Tùy chọn sau chặng cuối nếu còn sức. " : "") + from
+      + (!optional && onward ? ", thêm " + onward + "′ đi bộ tới chặng kế." : ".")));
     return item;
   }
 
@@ -553,9 +569,13 @@ const WaitStats = (() => {
       return (visit.activities ?? []).flatMap(key => {
         const ride = byKey.get(key);
         const current = HOURS.filter(hour => hour * 60 < end && (hour + 1) * 60 > start)
-          .map(hour => ({ hour, rate: ride?.hours[code(hour)]?.downRate }))
-          .filter(({ rate }) => rate >= 0.25).sort((a, b) => b.rate - a.rate)[0];
-        return current ? [{ ride, visit, ...current }] : [];
+          .map(hour => ({ hour, sample: ride?.hours[code(hour)] }))
+          // days chỉ đếm ngày có số chờ. Mẫu số của downRate còn gồm ngày chỉ có sự cố.
+          // Tỷ lệ làm tròn do một ngày sự cố không thể vượt quá 1 / days.
+          .filter(({ sample }) => sample?.days && sample.downRate >= 0.25
+            && sample.downRate > Math.round(100 / sample.days) / 100)
+          .map(({ hour, sample }) => ({ hour, rate: sample.downRate })).sort((a, b) => b.rate - a.rate)[0];
+        return current ? [{ ride, ...current }] : [];
       });
     }).sort((a, b) => b.rate - a.rate).slice(0, 2);
   }
@@ -579,26 +599,23 @@ const WaitStats = (() => {
         + " (" + comparable.length + " trò đủ mẫu)."));
 
     if (view.today?.reason) return;
-    const groups = opportunities(trip, view).filter(group => group.options.length);
-    const picks = groups.map(group => group.options[0]).sort(compareOptions);
+    const picks = opportunities(trip, view).sort(compareOptions);
     const list = node("ul");
     list.append(...picks.slice(0, 3).map(suggestion));
     if (picks.length) parent.append(list);
     else parent.append(node("p", "Chưa có gợi ý vừa khoảng trống và khớp các mốc trong lịch."));
-    if (groups.length > 3 || groups.some(group => group.options.length > 1)) {
+    if (picks.length > 3) {
       const details = node("details");
       details.open = detailsOpen;
-      details.append(node("summary", "Xem gợi ý theo từng khoảng trống"));
+      details.append(node("summary", "Xem các khoảng trống còn lại"));
       const all = node("ul");
-      all.append(...groups.flatMap(group => group.options.map(suggestion)));
+      all.append(...picks.slice(3).map(suggestion));
       details.append(all);
       parent.append(details);
     }
-    for (const { ride, visit, hour, rate } of risks(trip)) {
-      const warning = node("p", ride.name + " từng tạm dừng ở khung " + hourLabel(hour) + " trong "
-        + Math.round(rate * 100) + "% số ngày có quan sát. "
-        + (visit.timedStart ? "Kiểm tra giờ chờ trực tiếp trước đầu khung vé " + visit.timedStart + "."
-          : "Kiểm tra trạng thái trong tab Lịch trình trước khi đi."));
+    for (const { ride, hour, rate } of risks(trip)) {
+      const warning = node("p", ride.name + " · Từng tạm dừng trong khung " + hourLabel(hour)
+        + " ở " + Math.round(rate * 100) + "% số ngày có mẫu.");
       warning.className = "stats-risk";
       parent.append(warning);
     }
@@ -616,10 +633,7 @@ const WaitStats = (() => {
     drawTable("stats-table", BLOCKS, rows, blockStats, view, trip.ratio);
     if (byId("stats-hourly").open) {
       const columns = HOURS.map(hour => ({ label: hourLabel(hour), start: hour, end: hour + 1 }));
-      drawTable("stats-hour-table", columns, rows, (ride, column, selectedView) => {
-        const hour = ride.hours[code(column.start)];
-        return { minutes: fitted(hour, selectedView, column.start), days: hour?.days ?? null, redAlert: hour?.redAlert };
-      }, view, trip.ratio);
+      drawTable("stats-hour-table", columns, rows, hourStats, view, trip.ratio);
     } else byId("stats-hour-table").replaceChildren();
   }
 

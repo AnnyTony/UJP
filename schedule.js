@@ -79,6 +79,7 @@ const Schedule = (() => {
     let totalLate = 0;
     let previousKey = request.origin?.key ?? "";
     const rows = [];
+    const minionIndex = visits.findIndex(visit => visit.id === 8);
 
     for (const visit of visits) {
       const info = config.timings.get(visit.key);
@@ -114,6 +115,14 @@ const Schedule = (() => {
         // Tính phần trò đã bỏ cả khi vòng chơi đã được rút ngắn để kịp vé Nintendo.
         const available = latest - arrival - row.standby - (visit.childDwellCut ?? 0);
         row.dwell = Math.min(row.dwell, Math.max(0, available));
+      }
+      if (visit.oneShow) {
+        // Giữ nguyên thời lượng cả suất. Nếu không kịp, chỉ dừng nghỉ trên đường sang Minion.
+        const cutoff = minionIndex > rows.length ? minutes(visits[minionIndex].timedStart) - 10 : Infinity;
+        if (!visit.indoorKey || (!inProgress && start + row.standby + row.dwell >= cutoff)) {
+          row.standby = 0;
+          row.dwell = minDwell = Math.max(0, Math.min(10, cutoff - 1 - start));
+        } else row.indoorKey = visit.indoorKey;
       }
       if (info.anchor) {
         row.anchor = true;

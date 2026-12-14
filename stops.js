@@ -26,7 +26,7 @@ const STOPS = [
   },
   {
     id: 3, name: "SUPER NINTENDO WORLD (Mario Kart & Yoshi)", shortName: "Nintendo",
-    type: "express-timed", timedStart: "10:30", timedEnd: "11:30", dwellMinutes: 45,
+    type: "express-timed", timedStart: "10:30", timedEnd: "11:30", dwellMinutes: 40,
     lat: 34.667908, lng: 135.430204, walkNode: "nintendo", restrictedArea: "nintendo", activities: ["mario", "yoshi"],
     landmarks: "Từ Wonderland theo bảng SUPER NINTENDO WORLD → cổng hình ống cống xanh.",
     tips: "Chơi Mario Kart rồi Yoshi’s Adventure. Ở lại trong khu để đi tiếp sang Donkey Kong Country.",
@@ -37,21 +37,26 @@ const STOPS = [
     type: "express-timed", timedStart: "11:30", timedEnd: "12:00", dwellMinutes: 15,
     lat: 34.669277, lng: 135.430621, walkNode: "donkey", restrictedArea: "nintendo", activities: ["mine"],
     landmarks: "Từ khu Mario, gần cửa hàng 1UP Factory → qua đường hầm đá sang khu Donkey Kong.",
-    tips: "Mine Cart Madness là tàu lượn gia đình có đoạn lao dốc và cua gắt. Ai dễ chóng mặt có thể chờ ở khu Donkey Kong. Dời mua quà Nintendo sang lượt tối hoặc rút bớt Ollivanders nếu muốn mua ngay.",
+    tips: "Mine Cart Madness là tàu lượn gia đình có đoạn lao dốc và cua gắt. Ai dễ chóng mặt có thể chờ ở khu Donkey Kong. Để dành việc mua quà Nintendo cho lượt tối nếu lấy được suất.",
     tipTemplate: "Dự kiến xong lúc {departure}. Dùng khung vé ở đầu bảng để canh giờ vào."
   },
   {
-    id: 5, name: "Harry Potter (Forbidden Journey, Ollivanders & Ăn trưa)", shortName: "Harry Potter",
+    id: 5, name: "Harry Potter — Forbidden Journey & ăn trưa nhanh", shortName: "Harry Potter",
     type: "express-anytime", lat: 34.668194, lng: 135.431755, walkNode: "castle",
-    activities: ["forbidden", "ollivanders", "hippogriff"],
+    activities: ["forbidden", "hippogriff"],
     landmarks: "Ra ống cống Nintendo, đi qua Jurassic Park rồi theo đường chính qua khu Amity. Đi thẳng qua khu JAWS, không rẽ vào trò JAWS. Theo biển Harry Potter qua rừng thông tới tàu lửa đỏ.",
-    // 65 phút tham quan và ăn trưa + khoảng 15 phút chờ Express độc lập.
-    dwellMinutes: 65, minDwell: 50,
-    tips: "Chơi Forbidden Journey trước khi ăn. Ghế mô phỏng chuyển động mạnh, ai dễ say có thể chờ. Ăn tại Three Broomsticks và ngồi nghỉ nếu kịp. Nếu trễ, ghé cửa hàng đũa thay suất Ollivanders. Bỏ Flight of the Hippogriff theo quyết định gia đình.",
-    tipsWithoutOllivanders: "Chơi Forbidden Journey rồi ăn trưa. Có thể ăn tại Three Broomsticks hoặc chọn món nhanh nếu sát giờ. Đã bỏ suất Ollivanders để giữ giờ diễu hành.",
+    // 15 phút chơi và 15–20 phút ăn nhanh. Thời gian chờ Express tính riêng.
+    dwellMinutes: 35, minDwell: 30,
+    tips: "Chơi Forbidden Journey rồi ăn nhanh tại Three Broomsticks. Nếu quán đông, chọn món mang đi. Ai dễ say có thể chờ bên ngoài.",
     tipTemplate: "Rời Harry Potter khoảng {departure}. {paradeAdvice}",
     planOverrides: {
-      B: { tipTemplate: "Rời Harry Potter khoảng {departure} để theo tuyến trong nhà." }
+      B: {
+        name: "Harry Potter — Forbidden Journey, Ollivanders & ăn trưa",
+        activities: ["forbidden", "ollivanders", "hippogriff"],
+        dwellMinutes: 65, minDwell: 60,
+        tipTemplate: "Rời Harry Potter khoảng {departure} để theo tuyến trong nhà.",
+        tips: "Chơi Forbidden Journey rồi ăn trưa tại Three Broomsticks. Dành 30 phút cho Ollivanders nếu kịp."
+      }
     }
   },
   {
@@ -96,7 +101,9 @@ const STOPS = [
     tipTemplate: "Dự kiến ở Hollywood từ {start} đến {departure}. Chọn suất kết thúc trước giờ rời khu.",
     planOverrides: {
       B: {
-        tipTemplate: "Dự kiến ở Hollywood từ {start} đến {departure}. Chọn một suất trong nhà, rồi theo tuyến tới Minion Park."
+        name: "Hollywood — Một show ngắn trong nhà", oneShow: true,
+        tipTemplate: "Rời Hollywood lúc {departure} để tới Minion Park.",
+        tips: "Chỉ xem một suất kết thúc kịp giờ rời khu. Nếu phải chờ lâu, nghỉ chân rồi đi thẳng tới Minion Park."
       }
     }
   }
@@ -110,11 +117,12 @@ const CHRISTMAS_VISIT = {
   tipTemplate: "{christmasAdvice}"
 };
 
+const CASTLE_TIPS = "Dạo khu Hogsmeade và ngắm lâu đài. Nếu đã lấy suất Nintendo tối, canh giờ tới cổng khu Nintendo theo vé.";
 const HARRY_EVENING_VISIT = {
-  id: 12, key: "5:evening", locationId: 5, name: "Harry Potter — Ngắm lâu đài lên đèn", shortName: "Lâu đài tối",
-  type: "non-express", activities: [], dwellMinutes: 20, minDwell: 20, softShows: ["hogwartsNights"],
+  id: 12, key: "5:evening", locationId: 5, name: "Harry Potter — Ollivanders & lâu đài lên đèn", shortName: "Lâu đài tối",
+  type: "non-express", activities: ["ollivanders"], dwellMinutes: 20 + OLLIVANDERS_MINUTES, minDwell: 20 + OLLIVANDERS_MINUTES, softShows: ["hogwartsNights"],
   landmarks: "Từ Amity Village theo biển Harry Potter → qua cổng làng Hogsmeade để nhìn về lâu đài.",
-  tips: "Dạo khu Hogsmeade và ngắm lâu đài. Nếu đã lấy suất Nintendo tối, canh giờ tới cổng khu Nintendo theo vé.",
+  tips: "Dành 30 phút cho Ollivanders nếu còn suất. " + CASTLE_TIPS,
   tipTemplate: "Dự kiến ghé Hogsmeade lúc {start}."
 };
 
@@ -150,7 +158,7 @@ const ATTRACTIONS = {
   jaws: { name: "JAWS", id: "1158df36-8506-4d7c-97ff-143194d71060", redAlertId: "379313a6-d0b9-4278-9cc5-cf32f0aea176" },
   dream: { name: "Hollywood Dream — The Ride", id: "568847eb-f470-44c8-bd67-33bd95bf205f" },
   dinosaur: { name: "The Flying Dinosaur", id: "9fcbfbff-3212-42d4-83ce-02912477037d" },
-  ollivanders: { name: "Ollivanders", id: "8a917001-0510-4fab-93bb-908997efe8f5", hint: "Ghé nếu còn giờ sau bữa trưa. Ưu tiên giữ giờ diễu hành." },
+  ollivanders: { name: "Ollivanders", id: "8a917001-0510-4fab-93bb-908997efe8f5", hint: "Phương án A ghé khi quay lại lâu đài buổi tối. Phương án B ghé sau bữa trưa nếu kịp." },
   sing: { name: "SING on Tour", id: "413fc496-091b-42d2-9802-97b58d60ce84", hint: "Nhạc kịch trong nhà. Xếp hàng theo suất." },
   george: { name: "Playing with Curious George", id: "515ead6c-5ed1-4d51-8187-593ee1fdec30", hint: "Show tương tác trong nhà. Kiểm tra giờ vào rạp." },
   monsters: { name: "Universal Monsters Live: Rock and Roll Show", id: "abe7f4a3-28d3-4db4-b26e-27727ce7d98e", hint: "Nhạc rock trong rạp kín, khoảng 30 phút." },
