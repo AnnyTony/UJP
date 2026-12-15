@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-15T04:42:29.087Z",
+ "updatedAt": "2026-12-15T04:57:28.049Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-15"
@@ -148,7 +148,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 50,
+     "wMedian": 53,
      "p75": 58,
      "min": 45,
      "max": 100,
@@ -160,7 +160,7 @@
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 0.82,
+     "relRatio": 0.87,
      "downRate": 0
     },
     "14": {
@@ -398,7 +398,7 @@
     "13": {
      "wMedian": 68,
      "p75": 110,
-     "min": 50,
+     "min": 52.5,
      "max": 120,
      "days": 5,
      "sampleDates": [
@@ -638,7 +638,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 30,
+     "wMedian": 28,
      "p75": 50,
      "min": 25,
      "max": 57.5,
@@ -650,7 +650,7 @@
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 0.8,
+     "relRatio": 0.75,
      "downRate": 0
     },
     "14": {
@@ -1041,7 +1041,7 @@
     "13": {
      "wMedian": 130,
      "p75": 130,
-     "min": 110,
+     "min": 105,
      "max": 140,
      "days": 5,
      "sampleDates": [
@@ -2873,7 +2873,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 25,
+     "wMedian": 28,
      "p75": 30,
      "min": 15,
      "max": 40,
@@ -2885,7 +2885,7 @@
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 0.83,
+     "relRatio": 0.93,
      "downRate": 0
     },
     "14": {
@@ -3342,7 +3342,7 @@
     "13": {
      "wMedian": 70,
      "p75": 80,
-     "min": 60,
+     "min": 65,
      "max": 95,
      "days": 5,
      "sampleDates": [
@@ -4066,7 +4066,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 40,
+     "wMedian": 43,
      "p75": 65,
      "min": 40,
      "max": 90,
@@ -4078,7 +4078,7 @@
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 0.71,
+     "relRatio": 0.76,
      "downRate": 0
     },
     "14": {
@@ -5324,12 +5324,12 @@
   "de53a85f-a692-4422-97fb-39fe130d406a": {
    "key": null,
    "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
-   "dayMedian": 9,
+   "dayMedian": 8,
    "bestHour": "14",
    "worstHour": "17",
    "blocks": {
     "midday": {
-     "wMedian": 10,
+     "wMedian": 8,
      "p75": 20,
      "days": 2,
      "golden": false
@@ -5349,16 +5349,16 @@
    },
    "hours": {
     "13": {
-     "wMedian": 10,
+     "wMedian": 8,
      "p75": 20,
-     "min": 10,
+     "min": 7.5,
      "max": 20,
      "days": 2,
      "sampleDates": [
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 1.14,
+     "relRatio": 1.07,
      "downRate": 0
     },
     "14": {
@@ -5370,7 +5370,7 @@
      "sampleDates": [
       "2026-12-14"
      ],
-     "relRatio": 0.57,
+     "relRatio": 0.67,
      "downRate": 0
     },
     "15": {
@@ -5383,7 +5383,7 @@
       "2026-12-11",
       "2026-12-14"
      ],
-     "relRatio": 2.29,
+     "relRatio": 2.67,
      "downRate": 0
     },
     "16": {
@@ -5396,7 +5396,7 @@
       "2026-12-11",
       "2026-12-14"
      ],
-     "relRatio": 3.43,
+     "relRatio": 4,
      "downRate": 0
     },
     "17": {
@@ -5409,7 +5409,7 @@
       "2026-12-11",
       "2026-12-14"
      ],
-     "relRatio": 3.43,
+     "relRatio": 4,
      "downRate": 0
     },
     "18": {
@@ -5422,7 +5422,7 @@
       "2026-12-11",
       "2026-12-14"
      ],
-     "relRatio": 0.91,
+     "relRatio": 1.07,
      "downRate": 0
     },
     "19": {
@@ -5434,7 +5434,7 @@
      "sampleDates": [
       "2026-12-14"
      ],
-     "relRatio": 0.57,
+     "relRatio": 0.67,
      "downRate": 0
     },
     "20": {
@@ -5446,7 +5446,7 @@
      "sampleDates": [
       "2026-12-14"
      ],
-     "relRatio": 0.57,
+     "relRatio": 0.67,
      "downRate": 0
     }
    }
