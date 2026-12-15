@@ -32,6 +32,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      45
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25
@@ -77,6 +83,12 @@
       75,
       75,
       75
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
+      50
      ],
      "down": false
     },
@@ -128,6 +140,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      35
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       55
@@ -172,6 +190,12 @@
       120,
       120,
       110,
+      110
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
       110
      ],
      "down": false
@@ -224,6 +248,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      75
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       10
@@ -268,6 +298,12 @@
       85,
       90,
       90,
+      90
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
       90
      ],
      "down": false
@@ -320,6 +356,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      75
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25
@@ -368,6 +410,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      40
+     ],
+     "down": false
+    },
     "08": {
      "samples": [],
      "down": true
@@ -411,6 +459,12 @@
       25,
       25,
       20
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
+      25
      ],
      "down": false
     },
@@ -462,6 +516,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       40
@@ -506,6 +566,12 @@
       35,
       35,
       35,
+      35
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
       35
      ],
      "down": false
@@ -558,6 +624,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      55
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       40
@@ -602,6 +674,12 @@
       45,
       50,
       50,
+      50
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
       50
      ],
      "down": false
@@ -654,6 +732,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      70
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25
@@ -698,6 +782,12 @@
       40,
       35,
       40,
+      45
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
       45
      ],
      "down": false
@@ -750,6 +840,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      100
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5
@@ -794,6 +890,12 @@
       200,
       200,
       180,
+      180
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
       180
      ],
      "down": false
@@ -846,6 +948,12 @@
      ],
      "down": false
     },
+    "13": {
+     "samples": [
+      15
+     ],
+     "down": false
+    },
     "09": {
      "samples": [
       20
@@ -884,6 +992,12 @@
       30
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      25
+     ],
+     "down": false
     }
    }
   },
@@ -914,6 +1028,12 @@
       35,
       35,
       35,
+      90
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
       90
      ],
      "down": false
@@ -949,6 +1069,12 @@
       30
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -973,6 +1099,12 @@
       45
      ],
      "down": false
+    },
+    "13": {
+     "samples": [
+      45
+     ],
+     "down": false
     }
    }
   },
@@ -992,6 +1124,24 @@
       30,
       30,
       30
+     ],
+     "down": false
+    },
+    "13": {
+     "samples": [
+      25
+     ],
+     "down": false
+    }
+   }
+  },
+  "de53a85f-a692-4422-97fb-39fe130d406a": {
+   "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
+   "key": null,
+   "hours": {
+    "13": {
+     "samples": [
+      15
      ],
      "down": false
     }
@@ -1015,6 +1165,7 @@
   "12:00": "2026-12-15T03:12:30.345Z",
   "12:15": "2026-12-15T03:27:28.224Z",
   "12:30": "2026-12-15T03:42:31.335Z",
-  "12:45": "2026-12-15T03:57:29.689Z"
+  "12:45": "2026-12-15T03:57:29.689Z",
+  "13:00": "2026-12-15T04:12:27.290Z"
  }
 }
