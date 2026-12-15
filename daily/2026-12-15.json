@@ -14,6 +14,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      65
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25
@@ -41,6 +47,12 @@
       35,
       45,
       45
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
+      55
      ],
      "down": false
     },
@@ -74,6 +86,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      35
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       55
@@ -104,6 +122,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      145
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5
@@ -130,6 +154,12 @@
       80,
       85,
       90,
+      85
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       85
      ],
      "down": false
@@ -164,6 +194,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      70
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       10
@@ -190,6 +226,12 @@
       70,
       70,
       75,
+      100
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       100
      ],
      "down": false
@@ -224,6 +266,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      40
+     ],
+     "down": false
+    },
     "08": {
      "samples": [],
      "down": true
@@ -249,6 +297,12 @@
       20,
       25,
       20
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
+      35
      ],
      "down": false
     },
@@ -282,6 +336,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       40
@@ -308,6 +368,12 @@
       40,
       40,
       40,
+      65
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       65
      ],
      "down": false
@@ -342,6 +408,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      70
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       40
@@ -368,6 +440,12 @@
       45,
       40,
       50,
+      50
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       50
      ],
      "down": false
@@ -402,6 +480,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      65
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25
@@ -432,6 +516,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      25
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       25
@@ -458,6 +548,12 @@
       95,
       95,
       95,
+      95
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       95
      ],
      "down": false
@@ -492,6 +588,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      220
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5
@@ -522,6 +624,12 @@
      ],
      "down": false
     },
+    "11": {
+     "samples": [
+      15
+     ],
+     "down": false
+    },
     "09": {
      "samples": [
       20
@@ -542,6 +650,12 @@
       30
      ],
      "down": false
+    },
+    "11": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -554,6 +668,12 @@
       35,
       35,
       35,
+      35
+     ],
+     "down": false
+    },
+    "11": {
+     "samples": [
       35
      ],
      "down": false
@@ -571,6 +691,24 @@
       30
      ],
      "down": false
+    },
+    "11": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "d3c43748-0d52-4446-9231-c9f815901364": {
+   "name": "Hello Kitty's Ribbon Collection",
+   "key": null,
+   "hours": {
+    "11": {
+     "samples": [
+      45
+     ],
+     "down": false
     }
    }
   }
@@ -584,6 +722,7 @@
   "10:00": "2026-12-15T01:12:28.315Z",
   "10:15": "2026-12-15T01:27:27.807Z",
   "10:30": "2026-12-15T01:42:28.939Z",
-  "10:45": "2026-12-15T01:57:28.699Z"
+  "10:45": "2026-12-15T01:57:28.699Z",
+  "11:00": "2026-12-15T02:12:27.098Z"
  }
 }
