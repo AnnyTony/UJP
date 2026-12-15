@@ -7,6 +7,7 @@
    "hours": {
     "10": {
      "samples": [
+      35,
       35
      ],
      "down": false
@@ -34,7 +35,8 @@
    "hours": {
     "10": {
      "samples": [
-      45
+      45,
+      35
      ],
      "down": false
     },
@@ -61,7 +63,8 @@
    "hours": {
     "10": {
      "samples": [
-      45
+      45,
+      50
      ],
      "down": false
     },
@@ -88,7 +91,8 @@
    "hours": {
     "10": {
      "samples": [
-      150
+      150,
+      160
      ],
      "down": false
     },
@@ -115,7 +119,8 @@
    "hours": {
     "10": {
      "samples": [
-      80
+      80,
+      85
      ],
      "down": false
     },
@@ -142,7 +147,8 @@
    "hours": {
     "10": {
      "samples": [
-      80
+      80,
+      85
      ],
      "down": false
     },
@@ -169,6 +175,7 @@
    "hours": {
     "10": {
      "samples": [
+      70,
       70
      ],
      "down": false
@@ -196,7 +203,8 @@
    "hours": {
     "10": {
      "samples": [
-      60
+      60,
+      50
      ],
      "down": false
     },
@@ -221,6 +229,7 @@
    "hours": {
     "10": {
      "samples": [
+      20,
       20
      ],
      "down": false
@@ -248,6 +257,7 @@
    "hours": {
     "10": {
      "samples": [
+      10,
       10
      ],
      "down": false
@@ -275,6 +285,7 @@
    "hours": {
     "10": {
      "samples": [
+      40,
       40
      ],
      "down": false
@@ -302,6 +313,7 @@
    "hours": {
     "10": {
      "samples": [
+      80,
       80
      ],
      "down": false
@@ -329,7 +341,8 @@
    "hours": {
     "10": {
      "samples": [
-      45
+      45,
+      40
      ],
      "down": false
     },
@@ -356,6 +369,7 @@
    "hours": {
     "10": {
      "samples": [
+      65,
       65
      ],
      "down": false
@@ -383,7 +397,8 @@
    "hours": {
     "10": {
      "samples": [
-      15
+      15,
+      35
      ],
      "down": false
     },
@@ -410,6 +425,7 @@
    "hours": {
     "10": {
      "samples": [
+      95,
       95
      ],
      "down": false
@@ -437,6 +453,7 @@
    "hours": {
     "10": {
      "samples": [
+      230,
       230
      ],
      "down": false
@@ -464,6 +481,7 @@
    "hours": {
     "10": {
      "samples": [
+      15,
       15
      ],
      "down": false
@@ -482,6 +500,7 @@
    "hours": {
     "10": {
      "samples": [
+      30,
       30
      ],
      "down": false
@@ -494,7 +513,20 @@
    "hours": {
     "10": {
      "samples": [
+      35,
       35
+     ],
+     "down": false
+    }
+   }
+  },
+  "515ead6c-5ed1-4d51-8187-593ee1fdec30": {
+   "name": "Playing with Curious George™",
+   "key": "george",
+   "hours": {
+    "10": {
+     "samples": [
+      30
      ],
      "down": false
     }
@@ -507,6 +539,7 @@
   "09:15": "2026-12-15T00:27:27.008Z",
   "09:30": "2026-12-15T00:42:26.724Z",
   "09:45": "2026-12-15T00:57:27.633Z",
-  "10:00": "2026-12-15T01:12:28.315Z"
+  "10:00": "2026-12-15T01:12:28.315Z",
+  "10:15": "2026-12-15T01:27:27.807Z"
  }
 }
