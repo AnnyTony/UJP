@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-16T07:42:29.267Z",
+ "updatedAt": "2026-12-16T07:57:28.468Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-16"
@@ -352,7 +352,7 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 90,
+     "wMedian": 85,
      "p75": 120,
      "days": 6,
      "golden": false
@@ -465,7 +465,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 90,
+     "wMedian": 85,
      "p75": 120,
      "min": 70,
      "max": 140,
@@ -478,7 +478,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.29,
+     "relRatio": 1.21,
      "downRate": 0
     },
     "17": {
@@ -1453,7 +1453,7 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 90,
+     "wMedian": 95,
      "p75": 128,
      "days": 6,
      "golden": false
@@ -1566,7 +1566,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 90,
+     "wMedian": 95,
      "p75": 140,
      "min": 85,
      "max": 145,
@@ -1579,7 +1579,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1,
+     "relRatio": 1.06,
      "downRate": 0
     },
     "17": {
@@ -1708,7 +1708,7 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 105,
+     "wMedian": 110,
      "p75": 145,
      "days": 6,
      "golden": false
@@ -1821,7 +1821,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 105,
+     "wMedian": 110,
      "p75": 150,
      "min": 90,
      "max": 150,
@@ -1834,7 +1834,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.02,
+     "relRatio": 1.07,
      "downRate": 0
     },
     "17": {
@@ -1947,7 +1947,7 @@
    "name": "Flight of the Hippogriff™",
    "dayMedian": 78,
    "bestHour": "21",
-   "worstHour": "17",
+   "worstHour": "16",
    "blocks": {
     "morning": {
      "wMedian": 45,
@@ -2075,7 +2075,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 90,
+     "wMedian": 100,
      "p75": 105,
      "min": 70,
      "max": 120,
@@ -2088,7 +2088,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.16,
+     "relRatio": 1.29,
      "downRate": 0
     },
     "17": {
