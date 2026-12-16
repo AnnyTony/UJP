@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-16T07:27:29.225Z",
+ "updatedAt": "2026-12-16T07:42:29.267Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-16"
@@ -352,7 +352,7 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 80,
+     "wMedian": 90,
      "p75": 120,
      "days": 6,
      "golden": false
@@ -465,7 +465,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 80,
+     "wMedian": 90,
      "p75": 120,
      "min": 70,
      "max": 140,
@@ -478,7 +478,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.14,
+     "relRatio": 1.29,
      "downRate": 0
     },
     "17": {
@@ -1153,7 +1153,7 @@
      "wMedian": 130,
      "p75": 130,
      "min": 105,
-     "max": 152.5,
+     "max": 150,
      "days": 6,
      "sampleDates": [
       "2026-12-11",
@@ -1691,7 +1691,7 @@
   "644bb2aa-6882-488b-b8c7-d758be2dde45": {
    "key": null,
    "name": "Hollywood Dream - The Ride: Backdrop",
-   "dayMedian": 101,
+   "dayMedian": 103,
    "bestHour": "21",
    "worstHour": "18",
    "blocks": {
@@ -1708,7 +1708,7 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 103,
+     "wMedian": 105,
      "p75": 145,
      "days": 6,
      "golden": false
@@ -1734,7 +1734,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.99,
+     "relRatio": 0.98,
      "downRate": 0
     },
     "11": {
@@ -1750,7 +1750,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1.02,
      "downRate": 0
     },
     "12": {
@@ -1767,7 +1767,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.89,
+     "relRatio": 0.88,
      "downRate": 0
     },
     "13": {
@@ -1784,7 +1784,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.99,
+     "relRatio": 0.98,
      "downRate": 0
     },
     "14": {
@@ -1800,7 +1800,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.09,
+     "relRatio": 1.07,
      "downRate": 0.2
     },
     "15": {
@@ -1817,11 +1817,11 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.94,
+     "relRatio": 0.93,
      "downRate": 0
     },
     "16": {
-     "wMedian": 103,
+     "wMedian": 105,
      "p75": 150,
      "min": 90,
      "max": 150,
@@ -1850,7 +1850,7 @@
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 1.07,
+     "relRatio": 1.05,
      "downRate": 0
     },
     "18": {
@@ -1865,7 +1865,7 @@
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 1.19,
+     "relRatio": 1.17,
      "downRate": 0
     },
     "19": {
@@ -1880,7 +1880,7 @@
       "2026-12-14",
       "2026-12-15"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1.02,
      "downRate": 0
     },
     "20": {
@@ -1893,7 +1893,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.74,
+     "relRatio": 0.73,
      "downRate": 0
     },
     "21": {
@@ -1937,7 +1937,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.09,
+     "relRatio": 1.07,
      "downRate": 0
     }
    }
@@ -5608,7 +5608,7 @@
     "16": {
      "wMedian": 55,
      "p75": 60,
-     "min": 20,
+     "min": 30,
      "max": 60,
      "days": 6,
      "sampleDates": [
@@ -5737,7 +5737,7 @@
      "downRate": 0
     },
     "16": {
-     "wMedian": 18,
+     "wMedian": 20,
      "p75": 30,
      "min": 5,
      "max": 30,
@@ -5748,7 +5748,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 3.6,
+     "relRatio": 4,
      "downRate": 0
     },
     "17": {
