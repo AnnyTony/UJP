@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-16T00:12:29.551Z",
+ "updatedAt": "2026-12-16T00:27:29.153Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-16"
@@ -310,7 +310,7 @@
     "09": {
      "wMedian": 65,
      "p75": 75,
-     "min": 15,
+     "min": 12.5,
      "max": 75,
      "days": 5,
      "sampleDates": [
@@ -561,7 +561,7 @@
     "09": {
      "wMedian": 70,
      "p75": 100,
-     "min": 5,
+     "min": 10,
      "max": 100,
      "days": 5,
      "sampleDates": [
@@ -1225,7 +1225,7 @@
     "09": {
      "wMedian": 165,
      "p75": 170,
-     "min": 30,
+     "min": 50,
      "max": 170,
      "days": 5,
      "sampleDates": [
@@ -1625,7 +1625,7 @@
     "09": {
      "wMedian": 90,
      "p75": 120,
-     "min": 30,
+     "min": 40,
      "max": 120,
      "days": 5,
      "sampleDates": [
@@ -1872,7 +1872,7 @@
     "09": {
      "wMedian": 110,
      "p75": 125,
-     "min": 50,
+     "min": 70,
      "max": 125,
      "days": 5,
      "sampleDates": [
@@ -2372,7 +2372,7 @@
     "09": {
      "wMedian": 60,
      "p75": 70,
-     "min": 25,
+     "min": 20,
      "max": 70,
      "days": 5,
      "sampleDates": [
@@ -2624,7 +2624,7 @@
      "wMedian": 25,
      "p75": 30,
      "min": 22.5,
-     "max": 40,
+     "max": 35,
      "days": 5,
      "sampleDates": [
       "2026-12-12",
@@ -2875,7 +2875,7 @@
      "wMedian": 23,
      "p75": 30,
      "min": 10,
-     "max": 40,
+     "max": 30,
      "days": 5,
      "sampleDates": [
       "2026-12-12",
@@ -3357,7 +3357,7 @@
     "09": {
      "wMedian": 80,
      "p75": 85,
-     "min": 30,
+     "min": 22.5,
      "max": 85,
      "days": 5,
      "sampleDates": [
@@ -3859,7 +3859,7 @@
     "09": {
      "wMedian": 68,
      "p75": 70,
-     "min": 30,
+     "min": 42.5,
      "max": 70,
      "days": 5,
      "sampleDates": [
@@ -4121,7 +4121,7 @@
       "2026-12-16"
      ],
      "relRatio": 1.07,
-     "downRate": 0.2
+     "downRate": 0.4
     }
    }
   },
@@ -4822,7 +4822,7 @@
     "09": {
      "wMedian": 98,
      "p75": 120,
-     "min": 15,
+     "min": 42.5,
      "max": 120,
      "days": 5,
      "sampleDates": [
@@ -5058,7 +5058,7 @@
     "09": {
      "wMedian": 240,
      "p75": 280,
-     "min": 120,
+     "min": 180,
      "max": 280,
      "days": 5,
      "sampleDates": [
