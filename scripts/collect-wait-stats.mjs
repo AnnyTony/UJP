@@ -169,7 +169,7 @@ function aggregate(dataDir, { keys, jawsRedAlertId }) {
         wMedian: Math.round(wMedian), p75: Math.round(p75),
         min: Math.min(...vals), max: Math.max(...vals),
         days: withMedian.length, sampleDates: withMedian.map(e => e.date),
-        relRatio: 0, downRate: round2(downDays / entries.length),
+        relRatio: 0, downDays, observedDays: entries.length, downRate: round2(downDays / entries.length),
       };
       if (withMedian.some(entry => entry.redAlert)) hours[hh].redAlert = true;
       hourMedians.push(wMedian);

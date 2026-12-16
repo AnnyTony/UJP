@@ -26,10 +26,10 @@ const STOPS = [
   },
   {
     id: 3, name: "SUPER NINTENDO WORLD (Mario Kart & Yoshi)", shortName: "Nintendo",
-    type: "express-timed", timedStart: "10:30", timedEnd: "11:30", dwellMinutes: 40,
+    type: "express-timed", timedStart: "10:30", timedEnd: "11:30", timedEnds: { mario: "11:00" }, dwellMinutes: 40,
     lat: 34.667908, lng: 135.430204, walkNode: "nintendo", restrictedArea: "nintendo", activities: ["mario", "yoshi"],
     landmarks: "Từ Wonderland theo bảng SUPER NINTENDO WORLD → cổng hình ống cống xanh.",
-    tips: "Chơi Mario Kart rồi Yoshi’s Adventure. Ở lại trong khu để đi tiếp sang Donkey Kong Country.",
+    tips: "Vào Mario Kart từ 10:30 đến 11:00, rồi tới Yoshi’s Adventure trước 11:30. Ở lại trong khu để đi tiếp sang Donkey Kong Country.",
     tipTemplate: "Dự kiến vào khoảng {start} và xong khoảng {departure}."
   },
   {
@@ -75,7 +75,7 @@ const STOPS = [
   },
   {
     id: 8, name: "Minion Park (Villain-Con & Minion Mayhem)", shortName: "Minion Park",
-    type: "express-timed", timedStart: "15:00", timedEnd: "15:30", softShows: ["minionsWinter"],
+    type: "express-timed", timedStart: "15:00", timedEnd: "15:30", flexibleRides: ["mayhem"], softShows: ["minionsWinter"],
     // Hai trò và phần giới thiệu chiếm 55 phút, cộng chờ Express theo dữ liệu.
     dwellMinutes: 55, minDwell: 40,
     lat: 34.663839, lng: 135.432276, walkNode: "minion", activities: ["blast", "mayhem", "minionsWinter"],

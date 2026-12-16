@@ -805,7 +805,7 @@ function renderWaitChart() {
     button.append(header);
     if (minutes.childElementCount) button.append(minutes);
     const shows = SHOW_KEYS.has(row.key) || MEET_KEYS.has(row.key);
-    if (!row.external && (shows || (row.visit?.timedStart && EXPRESS_KEYS.has(row.key)))) {
+    if (!row.external && (shows || Schedule.timedTicket(row.visit, row.key))) {
       const timing = element("span", "wait-row-timing");
       timing.hidden = true;
       const clock = element("time", "");
@@ -942,8 +942,8 @@ function updateWaitSchedule(epoch = Date.now(), clockOnly = false) {
     item.dataset.phase = phase;
   });
   for (const { row, timing, clock, clockKind, label, detail, shows, status, initialStatus } of waitTimingRows) {
-    const slot = row.visit && (row.visit.event || row.visit.showExtra
-      || (row.visit.timedStart && EXPRESS_KEYS.has(row.key))) ? visitTimeSlot(row.visit) : null;
+    const entry = row.visit?.event || row.visit?.showExtra ? row.visit : Schedule.timedTicket(row.visit, row.key);
+    const slot = entry ? visitTimeSlot(entry) : null;
     const show = shows && (!slot || (slot.type === "show" && Live.jstDate(slot.start) === date)) ? waitShowDetails(row, now) : null;
     if (shows) {
       const interrupted = row.status === "DOWN" || row.status === "REFURBISHMENT";

@@ -59,6 +59,7 @@ const WaitStats = (() => {
         ? [...new Set(row.sampleDates.filter(date => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)))] : [];
       const days = Number.isInteger(row.days) && row.days > 0 ? row.days : null;
       return [[key, { wMedian, p75, days, sampleDates, golden: row.golden === true,
+        downDays: row.downDays, observedDays: row.observedDays,
         downRate: hour ? downRate : null, redAlert: row.redAlert === true }]];
     }));
   }
@@ -151,12 +152,12 @@ const WaitStats = (() => {
   }
 
   function forecast(now, minute) {
-    if (!navigator.onLine) return { reason: "đang mất mạng." };
     if (!Live.parkIsOpen(now)) {
       const opens = Schedule.minutes(Live.opening(Live.jstDate(now)));
-      return { reason: minute < (Number.isFinite(opens) ? opens : PARK_TIMES.first)
-        ? "công viên chưa mở cửa." : "công viên đã đóng cửa." };
+      return { outside: minute < Math.max(PARK_TIMES.first, opens || 0)
+        ? "Công viên chưa mở cửa" : "Công viên đã đóng cửa" };
     }
+    if (!navigator.onLine) return { reason: "đang mất mạng." };
     if (!Live.isFresh(now)) return { reason: "đang chờ số trực tiếp." };
     const waits = CROWD_SAMPLE.map(key => Live.wait(ATTRACTIONS[key]).minutes).filter(Number.isFinite);
     if (!waits.length) return { reason: "đang chờ số trực tiếp của các trò mẫu." };
@@ -173,12 +174,14 @@ const WaitStats = (() => {
   function settings(now) {
     const date = Live.jstDate(now);
     const minute = Schedule.minutes(Live.jstTime(now));
-    const mode = modeChoice || (date >= TRIP_DATE ? "forecast" : "usual");
-    const today = mode === "forecast" ? forecast(now, minute) : null;
+    const selected = modeChoice || (date >= TRIP_DATE ? "forecast" : "usual");
+    const today = selected === "forecast" ? forecast(now, minute) : null;
+    // Giữ lựa chọn Hôm nay để tự trở lại số trực tiếp khi mở cửa.
+    const mode = today?.outside ? "usual" : selected;
     const live = navigator.onLine && Live.isFresh(now);
     const liveAt = Live.fetchedAt();
     const savedAt = liveAt && Live.jstDate(liveAt) === date ? liveAt : 0;
-    return { mode, field: mode === "holiday" ? "p75" : "wMedian", minute, now, date, live, savedAt, today, factor: today?.factor ?? 1 };
+    return { mode, selected, field: mode === "holiday" ? "p75" : "wMedian", minute, now, date, live, savedAt, today, factor: today?.factor ?? 1 };
   }
 
   function fitted(row, view, hour) {
@@ -251,14 +254,12 @@ const WaitStats = (() => {
     return { minutes, label, redAlert, unavailable, saved: !view.live && minutes !== null };
   }
 
-  function expressTimes(visit) {
+  function expressTimes(visit, key) {
     if (!visit) return null;
-    if (visit.timedStart) {
-      const start = Schedule.minutes(visit.timedStart);
-      return { start, end: Schedule.minutes(visit.timedEnd) };
-    }
+    const ticket = Schedule.timedTicket(visit, key);
+    if (ticket) return { start: Schedule.minutes(ticket.timedStart), end: Schedule.minutes(ticket.timedEnd) };
     const start = visit.forecast?.start ?? Schedule.minutes(visit.time);
-    return Number.isFinite(start) ? { start, end: start + 1, flexible: true } : null;
+    return Number.isFinite(start) ? { start, flexible: true, shared: visit.flexibleRides?.includes(key) } : null;
   }
 
   function columnPhase(column, minute) {
@@ -266,7 +267,12 @@ const WaitStats = (() => {
     return column.start * 60 > minute ? "future" : "current";
   }
 
-  function rowCells(ride, columns, readCell, view, expressWindow, ratio, hourly) {
+  function ticketExpired(ticket, view) {
+    return view.mode === "forecast" && !ticket.flexible
+      && (view.date > TRIP_DATE || (view.date === TRIP_DATE && view.minute > ticket.end));
+  }
+
+  function rowCells(ride, columns, readCell, view, expressWindow, ratio) {
     const today = view.mode === "forecast";
     const actual = today && columns.some(column => column.phase === "current") ? currentWait(ride, view) : null;
     return columns.map(column => {
@@ -279,66 +285,120 @@ const WaitStats = (() => {
         : projected?.minutes != null ? roundMinutes(projected.minutes) : null;
       const start = column.start * 60;
       const end = column.end * 60;
-      const ticket = expressWindow && expressWindow.start < end && expressWindow.end > start
-        && (!hourly || typicalMinutes !== null || shown !== null || expressWindow.start >= start);
+      // Gắn một lần theo giờ bắt đầu, kể cả khi vé vắt qua hai khung.
+      const ticket = expressWindow && expressWindow.start >= start && expressWindow.start < end;
       const days = projected ? projected.days : typical.days;
       const redAlert = !today ? typical.redAlert : current ? actual.redAlert : projected?.redAlert;
-      const expressWait = ticket && shown !== null ? roundMinutes(Schedule.estimateExpress(shown, ratio)) : null;
+      const expressWait = ticket && shown !== null && !ticketExpired(expressWindow, view) ? expressEstimate(shown, ratio) : null;
       const difference = current && !actual.saved && shown !== null && typicalMinutes !== null ? shown - typicalMinutes : null;
       return { column, typicalMinutes, shown, actual: current ? actual : null, difference, past, predicted: projected && shown !== null,
         ticket, expressWait, redAlert, days, golden: !today && shown !== null && days >= MINIMUM_DAYS && typical.golden };
     });
   }
 
-  function historicalConclusion(cells) {
-    const ranked = cells.filter(cell => cell.shown !== null).sort((a, b) => a.shown - b.shown);
-    if (!ranked.length) return "Chưa có mẫu giờ chờ.";
-    const [best] = ranked;
-    const worst = ranked.at(-1);
-    const sparse = ranked.some(cell => (cell.days ?? 0) < MINIMUM_DAYS) ? " (mẫu còn ít)." : ".";
-    if (ranked.length === 1) return "Mới có số khung " + best.column.label + " · " + best.shown + "′" + sparse;
-    if (best.shown === worst.shown) return "Các khung có mẫu chờ khoảng " + best.shown + "′" + sparse;
-    return "Đỡ nhất khung " + best.column.label + " " + best.shown + "′, thấp hơn " + worst.column.label + " "
-      + (worst.shown - best.shown) + "′" + sparse;
+  function expressEstimate(standby, ratio) {
+    return roundMinutes(Schedule.estimateExpress(standby, ratio));
   }
 
-  function todayConclusion(cells, view, expressWindow) {
+  function expressConclusion(cells, ticket, view, ratio) {
+    const cell = cells.find(item => item.ticket);
+    const time = Schedule.clock(ticket.start);
+    const today = view.mode === "forecast";
+    const tripDay = today && view.date === TRIP_DATE;
+    const expired = ticketExpired(ticket, view);
+    const active = tripDay && !ticket.flexible && !expired && view.minute >= ticket.start;
+    const band = cell?.column.label;
+    const title = ticket.flexible
+      ? "Lịch nhà mình · " + (band ?? "Ngoài khung") + (ticket.shared ? "" : " " + time)
+      : (expired ? "Đã qua giờ vé " : active ? "Vé đang mở " : "Vé nhà mình ") + time + "–" + Schedule.clock(ticket.end);
+    if (!cell) return { title, detail: "Giờ dự kiến nằm ngoài các khung có mẫu." };
+
+    // Không lấy số hiện tại sau giờ vé để tính lợi ích của vé đã qua.
+    const history = today && (expired || cell.past || cell.shown === null);
+    const normal = history ? cell.typicalMinutes : cell.shown;
+    const status = cell.actual?.unavailable && !expired ? cell.actual.label : "";
+    if (normal === null) return { title, status, detail: "Chưa có số khung " + band + " để ước tính Express." };
+    const express = history ? expressEstimate(normal, ratio) : cell.expressWait;
+    const saved = roundMinutes(normal - express);
+    const source = history ? "theo mẫu khung " + band : cell.predicted ? "khung " + band + " dự đoán"
+      : cell.actual?.saved ? "đã lưu lúc " + Live.jstTime(view.savedAt) : cell.actual ? "bây giờ" : "khung " + band;
+    const detail = "Hàng thường " + source + " " + (cell.predicted ? "~" : "") + normal + "′ · Express ~" + express + "′";
+    return { title, detail, status, saving: saved > 0 ? "Tiết kiệm ~" + saved + "′" : "Chưa thấy lợi thế" };
+  }
+
+  function bandNames(cells) {
+    const names = cells.map(cell => cell.column.label);
+    return names.length < 2 ? names[0] : names.slice(0, -1).join(", ") + " và " + names.at(-1);
+  }
+
+  function historicalConclusion(cells) {
+    const ranked = cells.filter(cell => cell.shown !== null).sort((a, b) => a.shown - b.shown);
+    if (!ranked.length) return { title: "Chưa có mẫu giờ chờ." };
+    const [best] = ranked;
+    const worst = ranked.at(-1);
+    const sparse = ranked.some(cell => (cell.days ?? 0) < MINIMUM_DAYS) ? " Mẫu còn ít." : "";
+    if (ranked.length === 1) return { title: "Mới có số khung " + best.column.label + " · " + best.shown + "′." + sparse };
+    const low = ranked.filter(cell => cell.shown === best.shown);
+    const high = ranked.filter(cell => cell.shown === worst.shown);
+    if (best.shown === worst.shown) return { title: bandNames(low) + " cùng " + best.shown + "′." + sparse };
+    const title = low.length === 1 ? best.column.label + " chờ ít nhất (" + best.shown + "′)."
+      : bandNames(low) + " cùng " + best.shown + "′, thấp nhất trong các khung có số.";
+    return { title, detail: "Ít hơn " + (worst.shown - best.shown) + "′ so với khung đông nhất ("
+      + bandNames(high) + (high.length > 1 ? " cùng " : " ") + worst.shown + "′)." + sparse };
+  }
+
+  function todayConclusion(cells) {
     const current = cells.find(cell => cell.actual);
     const later = cells.filter(cell => cell.predicted).sort((a, b) => a.shown - b.shown);
     const best = later[0];
-    const outlook = best ? best.column.label + " dự đoán ~" + best.shown + "′." : "";
-    const eligible = expressWindow && (view.date < TRIP_DATE || expressWindow.end > view.minute);
-    const express = eligible && cells.find(cell => cell.expressWait !== null && !cell.past);
-    const expressLine = express ? " Có Express" + (express === current ? "" : " khung " + express.column.label)
-      + ", chờ ước tính ~" + express.expressWait + "′." : "";
-    if (!current) return outlook ? outlook + expressLine
-      : cells.every(cell => cell.past) ? "Các khung hôm nay đã qua." : "Chưa tới khung đầu tiên.";
+    const ties = later.filter(cell => cell.shown === best.shown);
+    const outlook = best ? bandNames(ties) + " dự đoán ~" + best.shown + "′." : "";
+    if (!current) return outlook || "Chưa có số chờ trực tiếp.";
     if (current.actual.saved) return "Đang xem giờ chờ đã lưu.";
     if (current.actual.unavailable) return current.actual.label + (best ? ". Nếu mở lại, " + outlook : ".");
-    if (current.shown === null) return (current.actual.label ? current.actual.label + "." : outlook || "Chưa có số chờ trực tiếp.") + expressLine;
+    if (current.shown === null) return current.actual.label ? current.actual.label + "." : outlook || "Chưa có số chờ trực tiếp.";
 
     const now = current.shown;
     const delta = current.difference;
-    const betterLater = best && now - best.shown >= MEANINGFUL_WAIT;
     const higher = "Hôm nay đông hơn các ngày trước.";
-    if (delta !== null && delta <= -MEANINGFUL_WAIT) return "Hôm nay đỡ hơn các ngày trước, đi bây giờ tốt." + expressLine;
-    if (betterLater && express === current && express.expressWait <= best.shown && delta >= MEANINGFUL_WAIT) {
-      return higher + expressLine;
-    }
-    if (betterLater) {
+    if (best && now === best.shown) return "Bây giờ chờ " + now + "′. " + bandNames(ties) + " dự đoán cũng khoảng " + now + "′.";
+    if (best && now - best.shown >= MEANINGFUL_WAIT) {
       const next = cells.find(cell => cell.predicted);
       const intro = delta >= MEANINGFUL_WAIT ? higher + " " : "";
+      if (ties.length > 1) return intro + bandNames(ties) + " cùng dự đoán ~" + best.shown + "′, đỡ hơn bây giờ.";
       if (next !== best && now - next.shown >= MEANINGFUL_WAIT) {
         return intro + "Chờ tới " + next.column.label + " đỡ hơn (~" + next.shown + "′), "
-          + best.column.label + " còn đỡ hơn (~" + best.shown + "′)." + expressLine;
+          + best.column.label + " còn đỡ hơn (~" + best.shown + "′).";
       }
       const preview = next === best ? "" : next.column.label + " dự đoán ~" + next.shown + "′. ";
-      return intro + preview + "Chờ tới " + best.column.label + " có thể đỡ hơn (~" + best.shown + "′)." + expressLine;
+      return intro + preview + "Chờ tới " + best.column.label + " có thể đỡ hơn (~" + best.shown + "′).";
     }
-    if (best && now <= best.shown) return "Khung này đang đỡ nhất trong các khung còn lại có số." + expressLine;
-    if (delta === null) return "Chưa có dữ liệu các ngày trước để so sánh." + expressLine;
-    const verdict = delta >= MEANINGFUL_WAIT ? higher : "Hôm nay gần như các ngày trước.";
-    return verdict + expressLine;
+    if (delta !== null && delta <= -MEANINGFUL_WAIT) return "Hôm nay đỡ hơn các ngày trước, đi bây giờ tốt.";
+    if (best && now < best.shown) return "Chờ bây giờ ngắn hơn dự đoán ở các khung còn lại.";
+    if (delta === null) return "Chưa có dữ liệu các ngày trước để so sánh.";
+    return delta >= MEANINGFUL_WAIT ? higher : "Hôm nay gần như các ngày trước.";
+  }
+
+  function summaryRow(cells, ticket, view, ratio) {
+    const verdict = ticket ? expressConclusion(cells, ticket, view, ratio)
+      : view.mode === "forecast" ? { title: todayConclusion(cells) } : historicalConclusion(cells);
+    const row = node("tr");
+    row.className = "stats-row-summary";
+    const cell = node("td");
+    cell.colSpan = cells.length;
+    const line = node("div");
+    line.className = "stats-verdict";
+    if (ticket) {
+      cell.className = "stats-ticket-summary";
+      line.append(node("strong", verdict.title));
+      if (verdict.status) line.append(" ", node("strong", verdict.status));
+      else if (verdict.saving) line.append(" ", node("b", verdict.saving));
+    } else if (verdict.detail) line.append(node("strong", verdict.title));
+    else line.textContent = verdict.title;
+    cell.append(line);
+    if (verdict.detail) cell.append(" ", node("span", verdict.detail));
+    row.append(cell);
+    return row;
   }
 
   function drawTable(id, columns, rides, readCell, view, ratio) {
@@ -357,16 +417,24 @@ const WaitStats = (() => {
       const th = node("th", column.label);
       th.scope = "col";
       if (!hourly) th.append(node("span", hourLabel(column.start) + "–" + hourLabel(column.end)));
-      if (column.phase === "current") th.setAttribute("aria-current", "time");
-      if (forecast || column.phase === "current") {
+      if (column.phase === "current" && !view.today?.outside) th.setAttribute("aria-current", "time");
+      if (forecast) {
         th.dataset.phase = column.phase;
         const label = node("span", phaseLabels[column.phase]);
         label.className = "stats-phase";
         th.append(label);
-      }
+      } else if (hourly) th.append(node("span", view.mode === "holiday" ? "Khi đông như ngày lễ" : "Các ngày trước thường"));
       headings.append(th);
     }
     head.append(headings);
+    if (!forecast && !hourly) {
+      const row = node("tr");
+      const hint = node("th", view.mode === "holiday" ? "Khi đông như ngày lễ, dự kiến chờ bao lâu?" : "Các ngày trước thường chờ bao lâu?");
+      hint.className = "stats-column-hint";
+      hint.colSpan = columns.length;
+      row.append(hint);
+      head.append(row);
+    }
     const bodies = rides.map(({ ride, expressWindow }) => {
       const body = node("tbody");
       const row = node("tr");
@@ -380,7 +448,7 @@ const WaitStats = (() => {
         title.append(name);
         body.append(title);
       }
-      const cells = rowCells(ride, timeline, readCell, view, expressWindow, ratio, hourly);
+      const cells = rowCells(ride, timeline, readCell, view, expressWindow, ratio);
       for (const { column, shown, actual, typicalMinutes, difference, days, past, predicted, ticket, golden, expressWait, redAlert } of cells) {
         const cell = node("td");
         const alertCell = !hourly && ride.key === "jaws" && column.key === "evening" && !past && !actual && !view.today?.reason;
@@ -390,7 +458,7 @@ const WaitStats = (() => {
         cell.classList.toggle("stats-sparse", sparse);
         if (ticket) cell.dataset.ticket = expressWindow.flexible ? "flexible" : "timed";
         cell.dataset.heat = shown === null ? "empty" : crowdLevel(shown).tone;
-        const empty = actual?.label || (alertCell ? "Chưa có mẫu" : ticket && !actual ? "" : "—");
+        const empty = actual?.label || (alertCell ? "Chưa có mẫu" : "—");
         const regular = node("span", past ? "Đã qua" : shown === null ? empty : (predicted ? "~" : "") + shown + "′");
         regular.className = "stats-regular";
         if (shown === null) regular.classList.add("stats-no-wait");
@@ -400,12 +468,11 @@ const WaitStats = (() => {
           label.className = "stats-wait-label";
           regular.prepend(label, " ");
         }
-        if (ticket || golden) {
-          const marks = node("span", (ticket ? "🎫" : "") + (golden ? "★" : ""));
+        if (golden) {
+          const marks = node("span", "★");
           marks.className = "stats-marks";
           marks.setAttribute("aria-hidden", "true");
-          if (past) regular.prepend(marks, " ");
-          else regular.append(marks);
+          regular.append(marks);
         }
         cell.append(regular);
         const baseline = [];
@@ -418,12 +485,17 @@ const WaitStats = (() => {
           typical.append(...baseline.map(label => node("span", label)));
           cell.append(typical);
         }
+        if (ticket) {
+          const mark = node("span", expressWindow.flexible ? "Linh hoạt" : "🎫 " + Schedule.clock(expressWindow.start));
+          mark.className = "stats-ticket-time";
+          cell.append(mark);
+        }
         if (expressWait !== null) {
           const estimate = node("span", "Express ~" + expressWait + "′");
           estimate.className = "stats-express";
           cell.append(estimate);
         }
-        const redAlertLabel = !past && redAlert ? "Red Alert"
+        const redAlertLabel = !past && redAlert ? (actual ? "Red Alert" : "Có mẫu Red Alert")
           : alertCell ? (shown === null ? "Red Alert" : "Red Alert · chưa có mẫu") : "";
         if (redAlertLabel) {
           const variant = node("span", redAlertLabel);
@@ -431,10 +503,11 @@ const WaitStats = (() => {
           cell.append(variant);
         }
         const source = predicted ? "dự đoán khoảng " : actual
-          ? (actual.saved ? "đã lưu lúc " + Live.jstTime(view.savedAt) + ", " : "bây giờ ") : "khoảng ";
+          ? (actual.saved ? "đã lưu lúc " + Live.jstTime(view.savedAt) + ", " : "bây giờ ")
+          : view.mode === "holiday" ? "khi đông như ngày lễ " : "các ngày trước thường ";
         const missing = actual ? actual.label || "chưa có số trực tiếp" : view.today?.reason ? "chưa dự báo được" : "chưa có mẫu";
         const regularLabel = past ? "khung đã qua" : shown === null ? missing : source + shown + " phút hàng thường";
-        const ticketLabel = !ticket ? "" : expressWindow.flexible ? ", dự kiến dùng Express lúc " + Schedule.clock(expressWindow.start)
+        const ticketLabel = !ticket ? "" : expressWindow.flexible ? ", dự kiến dùng Express linh hoạt"
           : ", có khung vé Express " + Schedule.clock(expressWindow.start) + "–" + Schedule.clock(expressWindow.end);
         cell.setAttribute("aria-label", column.label + ", " + regularLabel + (baseline.length ? ", " + baseline.join(", ") : "")
           + ticketLabel + (expressWait === null ? "" : ", Express ước tính " + expressWait + " phút")
@@ -442,15 +515,7 @@ const WaitStats = (() => {
         row.append(cell);
       }
       body.append(row);
-      if (!hourly) {
-        const verdict = forecast ? todayConclusion(cells, view, expressWindow) : historicalConclusion(cells);
-        const summary = node("tr");
-        summary.className = "stats-row-summary";
-        const cell = node("td", "Kết luận · " + verdict);
-        cell.colSpan = columns.length;
-        summary.append(cell);
-        body.append(summary);
-      }
+      if (!hourly) body.append(summaryRow(cells, expressWindow, view, ratio));
       return body;
     });
     byId(id).replaceChildren(head, ...bodies);
@@ -469,7 +534,8 @@ const WaitStats = (() => {
       }
     }
     const rows = data.rides.map(ride => {
-      return { ride, expressWindow: expressTimes(express.get(ride.key)), order: route.get(ride.key) ?? Infinity,
+      const visit = express.get(ride.key) ?? STOPS.find(stop => Schedule.timedTicket(stop, ride.key));
+      return { ride, expressWindow: expressTimes(visit, ride.key), order: route.get(ride.key) ?? Infinity,
         onRoute: route.has(ride.key), omitted: Boolean(WISHLIST[ride.key]?.locked || trip.unpicked.includes(ride.key)) };
     });
     return rows.sort((a, b) => a.order - b.order || Number(a.omitted) - Number(b.omitted) || a.ride.name.localeCompare(b.ride.name, "vi"));
@@ -481,7 +547,8 @@ const WaitStats = (() => {
     let ends = Math.max(trip.starts, now);
     for (const visit of trip.remaining) {
       const row = visit.forecast;
-      const deadline = Math.min(row.start, row.meetBy ?? row.start);
+      const cutoff = visit.timedStart ? Schedule.minutes(visit.timedStart) : Math.min(row.start, row.meetBy ?? row.start);
+      const deadline = cutoff - (row.anchor ? Schedule.GAP_BUFFER : 0);
       if (deadline > ends) gaps.push({ origin, next: visit, start: ends, end: deadline });
       origin = visit;
       ends = Math.max(ends, row.end);
@@ -502,7 +569,7 @@ const WaitStats = (() => {
     const columns = HOURS.map(start => ({ start, end: start + 1, phase: columnPhase({ start, end: start + 1 }, view.minute) }));
     const candidates = trip.candidates.filter(place => rides.has(place.key)).map(place => {
       const ride = rides.get(place.key);
-      const hours = rowCells(ride, columns, hourStats, view, null, trip.ratio, true).filter(cell => cell.shown !== null);
+      const hours = rowCells(ride, columns, hourStats, view, null, trip.ratio).filter(cell => cell.shown !== null);
       const peak = hours.reduce((top, cell) => !top || cell.shown > top.shown ? cell : top, null);
       return { place, ride, hours, peak };
     });
@@ -532,7 +599,7 @@ const WaitStats = (() => {
                 || Schedule.overlapsWindow(arrival, arrival + wait + place.dwell, trip.windows)) continue;
             const detour = Math.max(0, walk - straight);
             if (saved <= detour) continue;
-            const option = { ride, window, arrival, outbound, onward, saved, cost: walk + wait + place.dwell,
+            const option = { ride, arrival, outbound, onward, saved, cost: walk + wait + place.dwell,
               origin: gap.origin.shortName, optional: !gap.next, shown: cell.shown, peak,
               score: gap.next ? saved : saved - detour - wait / 2 };
             if (option.score > 0 && (!best || compareOptions(option, best) < 0)) best = option;
@@ -548,74 +615,101 @@ const WaitStats = (() => {
     return b.score - a.score || a.cost - b.cost || a.arrival - b.arrival;
   }
 
-  function suggestion(option) {
+  function suggestion(option, view) {
     const item = node("li");
-    const { window, ride, arrival, outbound, onward, saved, origin, optional, shown, peak } = option;
+    const { ride, arrival, outbound, onward, saved, origin, optional, shown, peak } = option;
+    const block = BLOCKS.find(b => b.start * 60 <= arrival && arrival < b.end * 60);
+    const forecast = view.mode === "forecast";
+    const current = forecast && columnPhase(block, view.minute) === "current";
+    const typical = blockStats(ride, block, current ? USUAL_VIEW : view).minutes;
     const from = outbound ? "Đi bộ " + outbound + "′ từ " + origin : "Ngay tại " + origin;
-    item.append(node("strong", window.label + " · " + Schedule.clock(arrival) + " · " + ride.name));
-    item.append(node("p", "Chờ ~" + shown + "′ · Đỡ chờ " + saved + "′ so với đỉnh lúc "
-      + hourLabel(peak.column.start) + " (~" + peak.shown + "′)."));
+    const hourly = current && Math.floor(arrival / 60) === Math.floor(view.minute / 60)
+      ? "Bây giờ chờ " : forecast ? "Dự đoán chờ ~" : view.mode === "holiday" ? "Khi đông chờ ~" : "Thường chờ ~";
+    const band = typical === null ? "" : " (cả khung " + block.label
+      + (current ? " các ngày trước" : forecast ? " dự đoán" : view.mode === "holiday" ? " khi đông" : " thường")
+      + " " + (forecast && !current ? "~" : "") + roundMinutes(typical) + "′)";
+    const peakTime = peak.actual ? Live.jstTime(view.now) : hourLabel(peak.column.start);
+    item.append(node("strong", Schedule.clock(arrival) + " · " + ride.name));
+    item.append(node("p", hourly + shown + "′" + band + ". Ít hơn khoảng " + saved
+      + "′ so với giờ đông nhất" + (forecast ? " còn lại" : "") + " lúc " + peakTime + " (" + (peak.actual ? "" : "~") + peak.shown + "′)."));
     item.append(node("p", (optional ? "Tùy chọn sau chặng cuối nếu còn sức. " : "") + from
       + (!optional && onward ? ", thêm " + onward + "′ đi bộ tới chặng kế." : ".")));
     return item;
   }
 
+  function downCounts(sample) {
+    if (!sample) return null;
+    const { downDays, observedDays, downRate, days } = sample;
+    if (Number.isInteger(observedDays) && observedDays >= days && observedDays > 0
+        && Number.isInteger(downDays) && downDays >= 0 && downDays <= observedDays) {
+      return { downDays, observedDays };
+    }
+    // Bản cũ chỉ có tỷ lệ làm tròn. Ngày chỉ có DOWN không nằm trong days.
+    // Chỉ khôi phục khi tìm được đúng một cặp số nguyên phù hợp với mẫu.
+    if (!days || !(downRate > 0)) return null;
+    let match;
+    for (let total = days; total <= Math.min(data.days, 31); total++) {
+      const count = Math.round(downRate * total);
+      if (count < total - days || Math.round(count * 100 / total) !== Math.round(downRate * 100)) continue;
+      if (match) return null;
+      match = { downDays: count, observedDays: total };
+    }
+    return match;
+  }
+
   function risks(trip) {
     const byKey = new Map(data.rides.map(ride => [ride.key, ride]));
-    return trip.visits.flatMap(visit => {
-      const start = Schedule.minutes(visit.timedStart) || visit.forecast?.start || Schedule.minutes(visit.time);
-      const end = Schedule.minutes(visit.timedEnd) || start + 1;
-      if (!Number.isFinite(start)) return [];
-      return (visit.activities ?? []).flatMap(key => {
-        const ride = byKey.get(key);
-        const current = HOURS.filter(hour => hour * 60 < end && (hour + 1) * 60 > start)
-          .map(hour => ({ hour, sample: ride?.hours[code(hour)] }))
-          // days chỉ đếm ngày có số chờ. Mẫu số của downRate còn gồm ngày chỉ có sự cố.
-          // Tỷ lệ làm tròn do một ngày sự cố không thể vượt quá 1 / days.
-          .filter(({ sample }) => sample?.days && sample.downRate >= 0.25
-            && sample.downRate > Math.round(100 / sample.days) / 100)
-          .map(({ hour, sample }) => ({ hour, rate: sample.downRate })).sort((a, b) => b.rate - a.rate)[0];
-        return current ? [{ ride, ...current }] : [];
-      });
-    }).sort((a, b) => b.rate - a.rate).slice(0, 2);
+    return trip.visits.flatMap(visit => (visit.activities ?? []).flatMap(key => {
+      const ride = byKey.get(key);
+      if (!ride) return [];
+      const ticket = Schedule.timedTicket(visit, key);
+      const start = ticket ? Schedule.minutes(ticket.timedStart) : visit.forecast?.start ?? Schedule.minutes(visit.time);
+      const end = ticket ? Schedule.minutes(ticket.timedEnd) : start + 1;
+      return HOURS.filter(hour => hour * 60 < end && (hour + 1) * 60 > start).flatMap(hour => {
+        const counts = downCounts(ride.hours[code(hour)]);
+        if (!counts || counts.downDays < 2 || counts.downDays / counts.observedDays < 0.25) return [];
+        return [{ ride, hour, ...counts, rate: counts.downDays / counts.observedDays }];
+      }).sort((a, b) => b.rate - a.rate).slice(0, 1);
+    })).sort((a, b) => b.rate - a.rate).slice(0, 2);
   }
 
   function renderQuick(trip, view, rows) {
     const parent = byId("stats-quick");
     const detailsOpen = parent.querySelector("details")?.open ?? false;
     parent.replaceChildren();
-    // Compare the same route rides in all four blocks, so a sparse block cannot win by omission.
-    const comparable = rows.filter(row => row.onRoute).map(({ ride }) => BLOCKS.map(block => blockStats(ride, block, USUAL_VIEW)))
+    // Chỉ so các trò tự chọn giờ, có đủ mẫu ở cả bốn khung.
+    const comparable = rows.filter(row => row.onRoute && !row.expressWindow)
+      .map(({ ride }) => BLOCKS.map(block => blockStats(ride, block, view.mode === "forecast" ? USUAL_VIEW : view)))
       .filter(cells => cells.every(cell => cell.days >= MINIMUM_DAYS && cell.minutes !== null));
     if (!comparable.length) {
-      parent.append(node("p", "Chưa đủ dữ liệu để kết luận khung đỡ đông nhất."));
-      return;
+      parent.append(node("p", "Chưa đủ mẫu để so sánh cả bốn khung giờ."));
+    } else {
+      const waits = BLOCKS.map((block, index) => median(comparable.map(cells => roundMinutes(cells[index].minutes))));
+      const best = BLOCKS.filter((block, index) => waits[index] === Math.min(...waits));
+      const source = view.mode === "holiday" ? "Khi đông" : "Theo mẫu đã thu";
+      parent.append(node("p", best.length === BLOCKS.length ? "Bốn khung có mức chờ tương đương nhau."
+        : source + ", " + best.map(block => block.label).join(" và ") + " có mức chờ chung thấp nhất ("
+          + comparable.length + " trò ngoài vé đủ mẫu)."));
+      if (!view.today?.reason) {
+        const picks = opportunities(trip, view).sort(compareOptions);
+        const list = node("ul");
+        list.append(...picks.slice(0, 3).map(option => suggestion(option, view)));
+        if (picks.length) parent.append(list);
+        else parent.append(node("p", "Chưa có trò nào vừa khoảng trống trong lịch."));
+        if (picks.length > 3) {
+          const details = node("details");
+          details.open = detailsOpen;
+          details.append(node("summary", "Xem các khoảng trống còn lại"));
+          const all = node("ul");
+          all.append(...picks.slice(3).map(option => suggestion(option, view)));
+          details.append(all);
+          parent.append(details);
+        }
+      }
     }
-    const waits = BLOCKS.map((block, index) => median(comparable.map(cells => cells[index].minutes)));
-    const shortest = Math.min(...waits);
-    const best = BLOCKS.filter((block, index) => waits[index] === shortest);
-    parent.append(node("p", best.length === BLOCKS.length ? "Bốn khung có mức chờ tương đương nhau."
-      : "Khung đỡ đông nhất cho tuyến nhà mình · " + best.map(block => block.label).join(" / ")
-        + " (" + comparable.length + " trò đủ mẫu)."));
-
-    if (view.today?.reason) return;
-    const picks = opportunities(trip, view).sort(compareOptions);
-    const list = node("ul");
-    list.append(...picks.slice(0, 3).map(suggestion));
-    if (picks.length) parent.append(list);
-    else parent.append(node("p", "Chưa có gợi ý vừa khoảng trống và khớp các mốc trong lịch."));
-    if (picks.length > 3) {
-      const details = node("details");
-      details.open = detailsOpen;
-      details.append(node("summary", "Xem các khoảng trống còn lại"));
-      const all = node("ul");
-      all.append(...picks.slice(3).map(suggestion));
-      details.append(all);
-      parent.append(details);
-    }
-    for (const { ride, hour, rate } of risks(trip)) {
-      const warning = node("p", ride.name + " · Từng tạm dừng trong khung " + hourLabel(hour)
-        + " ở " + Math.round(rate * 100) + "% số ngày có mẫu.");
+    for (const { ride, hour, downDays, observedDays } of risks(trip)) {
+      const warning = node("p", ride.name + " · Từng tạm dừng trong giờ " + hourLabel(hour)
+        + " ở " + downDays + " trong " + observedDays + " ngày có mẫu.");
       warning.className = "stats-risk";
       parent.append(warning);
     }
@@ -660,14 +754,17 @@ const WaitStats = (() => {
       : view.savedAt ? "Giờ chờ trực tiếp chưa cập nhật. Đang xem số đã lưu."
         : navigator.onLine ? "Đang chờ giờ chờ trực tiếp." : "Đang mất mạng.";
     for (const button of document.querySelectorAll("[data-stats-mode]")) {
-      button.setAttribute("aria-pressed", String(button.dataset.statsMode === view.mode));
+      button.setAttribute("aria-pressed", String(button.dataset.statsMode === view.selected));
     }
     const note = byId("stats-mode-note");
-    byId("stats-reading-note").textContent = view.mode === "forecast" ? "" : "Các số là phút chờ của những ngày đã thu mẫu.";
+    byId("stats-reading-note").textContent = "Số lớn là phút chờ hàng thường. Express là ước tính."
+      + (view.mode === "forecast" && view.date !== TRIP_DATE ? " Giờ vé theo lịch 25/12." : "");
     note.dataset.unavailable = String(Boolean(view.today?.reason));
     const nowText = "Bây giờ " + time + " giờ Nhật.";
-    if (view.today?.reason) {
-      note.textContent = nowText + " Chưa dự báo được: " + view.today.reason;
+    if (view.today?.outside) {
+      note.textContent = view.today.outside + (available ? " · Đang xem mức chờ thường thấy các ngày trước." : ".");
+    } else if (view.today?.reason) {
+      note.textContent = nowText + " Chưa dự báo được vì " + view.today.reason;
     } else if (view.mode === "forecast") {
       const change = Math.round((view.factor - 1) * 100);
       const crowd = change ? "Giờ chờ " + (change > 0 ? "cao" : "thấp") + " hơn thường khoảng " + Math.abs(change) + "%"
@@ -682,6 +779,7 @@ const WaitStats = (() => {
     } else {
       note.textContent = "Mức chờ thường thấy trong các ngày đã thu.";
     }
+    byId("stats-view").style.setProperty("--stats-top", Math.ceil(byId("view-tools").getBoundingClientRect().height) + "px");
     if (!available) return;
     const trip = context();
     const rows = getRows(trip);

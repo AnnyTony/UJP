@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.11.4 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.11.5 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,7 +10,7 @@ PWA tiếng Việt v3.11.4 cho chuyến đi Universal Studios Japan ngày **25/1
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.11.4** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.11.5** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B dành chỗ cho một show ngắn ở Hollywood. Nếu xếp hàng và xem trọn suất sẽ muộn giờ rời khu, app gợi ý nghỉ chân trước khi tới Minion. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
 4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. **Đã qua** có bộ đếm riêng. Nếu giờ xong vượt qua khung Express, app nêu rõ vé nào đã hết hạn và cho giữ vé còn hạn. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
@@ -40,11 +40,18 @@ Khung **Giờ chờ trong công viên** hiện giờ Nhật và tối đa ba m�
 
 ## Thống kê giờ chờ
 
-Mở tab **Thống kê** khi có mạng để lưu mẫu gần nhất cho lần xem ngoại tuyến. Bảng đánh dấu khung giờ Nhật đang diễn ra và ghi nguồn mẫu ở đầu tab. Tab đang mở tự kiểm tra mẫu mới mỗi 15 phút và khi sang ngày Nhật mới. Mặc định bảng xếp trò theo thứ tự tuyến. Dùng **Xem tất cả trò** để mở rộng danh sách. Thẻ **Đọc nhanh** so sánh bốn khung trên cùng nhóm trò có từ 3 ngày mẫu ở mỗi khung. Mỗi khoảng trống chỉ gợi ý tối đa một trò. Số phút đỡ chờ so với giờ cao điểm dùng hai số trên bảng từng giờ. Sau chặng cuối, gợi ý là tùy chọn và đã tính thời gian đi về cổng.
+Mở tab **Thống kê** khi có mạng để lưu mẫu gần nhất cho lần xem ngoại tuyến. Bảng đánh dấu khung giờ Nhật đang diễn ra và ghi nguồn mẫu ở đầu tab. Tab đang mở tự kiểm tra mẫu mới mỗi 15 phút và khi sang ngày Nhật mới. Mặc định bảng xếp trò theo thứ tự tuyến. Dùng **Xem tất cả trò** để mở rộng danh sách. Thẻ **Đọc nhanh** so sánh bốn khung trên cùng nhóm trò ngoài vé có từ 3 ngày mẫu ở mỗi khung. Mỗi khoảng trống chỉ gợi ý tối đa một trò. Số phút đỡ chờ so với giờ cao điểm dùng hai số trên bảng từng giờ. Sau chặng cuối, gợi ý là tùy chọn và đã tính thời gian đi về cổng.
 
 **Ngày thường** và **Ngày lễ đông** dùng mẫu đã thu. Bốn khung giờ Nhật cố định là Sáng 08:00–11:00, Trưa 11:00–14:00, Chiều 14:00–17:00 và Tối 17:00–22:00. Trong **Hôm nay**, ô **Bây giờ** dùng phút chờ trực tiếp, dòng **Các ngày trước thường** lấy mức lịch sử, và ô khung sau ghi `~` trước số dự đoán. Khi gợi ý chờ, app nêu cả khung sắp tới có dự đoán và khung có thời gian chờ ngắn nhất nếu hai khung khác nhau. Khi thiếu mẫu giờ hiện tại, dự đoán có thể dùng mẫu giờ gần nhất trong vòng 2 giờ. Viền 🎫 đánh dấu khung vé hoặc khung dự kiến dùng vé Express linh hoạt. Số Express là ước tính. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
 
 Bộ thu lưu mẫu mỗi 15 phút trong khung 08:00–21:59 giờ Nhật từ 11 đến 24/12. Cloudflare kích hoạt GitHub Actions khi thiếu lượt. Lỗi API hoặc lỗi ghi nhánh `stats-data` hiện là lần chạy thất bại trong Actions.
+
+### Thay đổi ở v3.11.5
+
+- **Vé hẹn giờ** có một dấu 🎫 ở khung bắt đầu. Mario Kart 10:30–11:00, Yoshi 10:30–11:30, Mine Cart 11:30–12:00 và Villain-Con 15:00–15:30. **Vé linh hoạt** theo giờ dự kiến ghé Forbidden Journey, Minion Mayhem và JAWS của phương án đang chọn.
+- **Phút tiết kiệm** lấy số hàng thường trong ô đánh dấu trừ ước tính Express, làm tròn 5 phút. App ước tính Express theo tỷ lệ đã ghi nhận khi đi, mặc định 20% hàng thường, giới hạn 10–25 phút. API chỉ cung cấp số hàng thường.
+- **Trò ngoài vé** nêu cả các khung bằng nhau và so với khung đông nhất. ★ nghĩa là thấp hơn thường lệ rõ rệt với ít nhất 3 ngày mẫu. Đọc nhanh phân biệt mức từng giờ với mức cả khung và ghi số ngày tạm dừng trên tổng số ngày có quan sát, kể cả ngày chỉ ghi nhận tạm dừng.
+- **Hôm nay** ngoài giờ mở cửa hiển thị mức thường thấy của các ngày đã thu. Khi công viên mở lại, bảng tự chuyển về dữ liệu hôm nay. Kiểm tra bằng `node --test tests/*.test.mjs`.
 
 ## Hiệu chỉnh tọa độ
 

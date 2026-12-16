@@ -51,6 +51,12 @@ const Schedule = (() => {
     return standby == null ? 15 : clamp(Math.round(standby * ratio), 10, 25);
   }
 
+  // Giờ của cả chặng có thể bao gồm nhiều vé khác nhau.
+  function timedTicket(visit, key) {
+    if (!visit?.timedStart || !EXPRESS_RIDES[visit.id]?.includes(key) || visit.flexibleRides?.includes(key)) return null;
+    return { timedStart: visit.timedStart, timedEnd: visit.timedEnds?.[key] ?? visit.timedEnd };
+  }
+
   function timing(visit, waits, ratio, start) {
     const open = Number.isFinite(visit.eventStart) ? visit.eventStart : minutes(visit.timedStart);
     const planStart = visit.forecastStart ?? (Number.isFinite(open) ? open : start);
@@ -500,5 +506,5 @@ const Schedule = (() => {
   }
 
   return { optimize, planWishlist, gapOptions, gapTiming, GAP_BUFFER, reservedWindows, overlapsWindow,
-    minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, estimateExpress, waitRatio };
+    minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, timedTicket, estimateExpress, waitRatio };
 })();
