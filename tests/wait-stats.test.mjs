@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 const scripts = ["stops.js", "walkways.js", "schedule.js", "stats.js"]
   .map(file => readFileSync(new URL("../" + file, import.meta.url), "utf8")).join("\n");
 const model = scripts.replace("return { open, update };", `return {
-  BLOCKS, expressTimes, rowCells, expressConclusion, historicalConclusion, settings,
+  BLOCKS, expressTimes, rowCells, conclusion, historicalConclusion, settings,
   downCounts, setHistory: value => { data = value; }
 };`);
 const Live = {
@@ -16,10 +16,14 @@ const Live = {
 };
 const { STOPS, WaitStats, Schedule } = runInNewContext(model + "\n({ STOPS, WaitStats, Schedule })",
   { Live, navigator: { onLine: false } });
-const { BLOCKS, rowCells, expressTimes, expressConclusion, historicalConclusion, settings, downCounts } = WaitStats;
-const usual = { mode: "usual" };
-const cells = (numbers, ticket, columns = BLOCKS) => rowCells({}, columns,
-  (_, col) => ({ minutes: numbers[columns.indexOf(col)], days: 5 }), usual, ticket, 0.2);
+const { BLOCKS, rowCells, expressTimes, conclusion, historicalConclusion, settings, downCounts } = WaitStats;
+const usual = { mode: "usual", field: "wMedian", factor: 1 };
+const holiday = { ...usual, mode: "holiday", field: "p75" };
+const cells = (numbers, ticket, columns = BLOCKS, ride = {}, view = usual) => rowCells(ride, columns,
+  (_, col) => ({ minutes: numbers[columns.indexOf(col)], days: 5 }), view, ticket, 0.2);
+const sample = (key, hour, wMedian, p75 = wMedian) => ({
+  key, hours: { [hour]: { wMedian, p75, days: 5 } }
+});
 const ticketFor = (key, start) => expressTimes({
   ...STOPS.find(stop => stop.activities?.includes(key)), forecast: { start: Schedule.minutes(start) }
 }, key);
@@ -31,31 +35,81 @@ test("Bốn vé hẹn giờ chỉ đánh dấu khung và giờ bắt đầu, k�
     ["mine", "11:30", "12:00", "Trưa"], ["blast", "15:00", "15:30", "Chiều"]
   ]) {
     const t = ticketFor(key, "19:00");
-    const row = cells([155, 175, 55, 10], t);
+    const ride = sample(key, start.slice(0, 2), 115, 125);
+    const row = cells([100, 175, 55, 10], t, BLOCKS, ride);
     const marked = row.filter(c => c.ticket);
     assert.equal(marked.length, 1);
     assert.equal(marked[0].column.label, band);
-    const hourly = cells(hours.map(() => 65), t, hours).filter(c => c.ticket);
+    const hourly = cells(hours.map(() => 65), t, hours, ride).filter(c => c.ticket);
     assert.equal(hourly.length, 1);
     assert.equal(hourly[0].column.start, Number(start.slice(0, 2)));
-    const result = expressConclusion(row, t, usual, 0.2);
+    assert.equal(hourly[0].shown, 115);
+    assert.equal(marked[0].shown, 115);
+    const result = conclusion(ride, row, t, usual);
     assert.equal(result.title, "Vé nhà mình " + start + "–" + end);
     assert.equal(result.saving, "Tiết kiệm ~" + (marked[0].shown - marked[0].expressWait) + "′");
-    assert.ok(result.detail.includes(band + " " + marked[0].shown + "′"));
+    assert.ok(result.detail.includes("quanh " + start + " khoảng 115′"));
+    assert.equal(conclusion(ride, cells([100, 175, 55, 10], t, BLOCKS, ride, holiday), t, holiday).saving, "Tiết kiệm ~100′");
   }
 });
 
 test("Express linh hoạt theo lịch A/B, Mayhem không nhận giờ đóng vé của Villain-Con", () => {
   for (const [key, start, band, saving] of [
-    ["forbidden", "12:25", "Trưa", 40], ["mayhem", "15:10", "Chiều", 55],
-    ["jaws", "18:10", "Tối", 40], ["jaws", "16:16", "Chiều", 55]
+    ["forbidden", "12:14", "Trưa", 40], ["mayhem", "15:10", "Chiều", 45],
+    ["forbidden", "14:00", "Chiều", 40]
   ]) {
     const t = ticketFor(key, start);
     assert.ok(t.flexible);
-    const result = expressConclusion(cells([10, 50, 70, 50], t), t, usual, 0.2);
-    assert.ok(result.title.includes(band));
+    const ride = sample(key, start.slice(0, 2), key === "mayhem" ? 55 : 50);
+    const result = conclusion(ride, cells([10, 25, 70, 50], t, BLOCKS, ride), t, usual);
+    assert.equal(result.title, "Lịch nhà mình · " + band);
     assert.equal(result.saving, "Tiết kiệm ~" + saving + "′");
     assert.doesNotMatch(result.title, /15:00–15:30/);
+  }
+});
+
+test("JAWS luôn hỏi về Choice B, không quy ra phút tiết kiệm ở cả A lẫn B", () => {
+  for (const start of ["18:09", "16:19"]) {
+    const t = ticketFor("jaws", start);
+    const ride = sample("jaws", start.slice(0, 2), 75, 90);
+    for (const view of [usual, holiday]) {
+      const row = cells([20, 30, 60, 50], t, BLOCKS, ride, view);
+      const result = conclusion(ride, row, t, view);
+      assert.equal(result.saving, undefined);
+      assert.equal(row.find(c => c.ticket).expressWait, null);
+      assert.match(result.detail, /Nếu Express dùng được/);
+      assert.match(result.note, /Choice B.*Red Alert/);
+      if (start === "18:09") {
+        assert.match(result.title, /Tối 18:10/);
+        assert.match(result.note, /trước 18:00/);
+      } else assert.match(result.title, /Chiều 16:20/);
+    }
+  }
+});
+
+test("Hippogriff có vé nhưng không chơi ở cả ba chế độ", () => {
+  for (const view of [usual, holiday, { mode: "forecast" }]) {
+    const result = conclusion({ key: "hippogriff" }, cells([100, 90, 85, 65]), null, view);
+    assert.match(result.title, /Có vé 13:50–14:20 nhưng nhà mình không chơi/);
+    assert.equal(result.saving, undefined);
+    assert.equal(result.detail, undefined);
+  }
+});
+
+test("Dự đoán theo đúng giờ 10 dù bây giờ là 09:00, giờ đã qua dùng mẫu giờ 10", () => {
+  const t = ticketFor("yoshi", "10:30");
+  const ride = sample("yoshi", "10", 115, 120);
+  for (const minute of [540, 700]) {
+    const view = { ...usual, mode: "forecast", factor: 1.2, minute, date: "2026-12-25", today: { minute, closes: 1260 } };
+    const timeline = BLOCKS.map(col => ({ ...col, phase: col.end * 60 <= minute ? "past"
+      : col.start * 60 > minute ? "future" : "current" }));
+    const row = cells([100, 95, 55, 60], t, timeline, ride, view);
+    const result = conclusion(ride, row, t, view);
+    if (minute === 540) assert.match(result.detail, /Dự đoán.*10:30 khoảng 140′/);
+    else {
+      assert.match(result.title, /Đã qua giờ vé/);
+      assert.match(result.detail, /Theo mẫu.*10:30 khoảng 115′/);
+    }
   }
 });
 
@@ -69,8 +123,12 @@ test("Trò ngoài vé nêu rõ cả các khung bằng nhau, khung đông nhất 
 
 test("Thiếu mẫu đúng giờ vé hoặc hàng thường quá ngắn không được hứa tiết kiệm", () => {
   const t = ticketFor("mario", "10:30");
-  const result = n => expressConclusion(cells([n, 125, 140, 100], t), t, usual, 0.2);
-  assert.match(result(null).detail, /Chưa có số khung Sáng/);
+  const result = n => {
+    const ride = n === null ? sample("mario", "09", 95) : sample("mario", "10", n);
+    return conclusion(ride, cells([100, 125, 140, 100], t, BLOCKS, ride), t, usual);
+  };
+  assert.match(result(null).detail, /Chưa có mẫu quanh 10:30/);
+  assert.equal(result(null).saving, undefined);
   assert.doesNotMatch(result(0).saving, /Tiết kiệm/);
   assert.equal(result(155).saving, "Tiết kiệm ~130′");
 });

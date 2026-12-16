@@ -51,6 +51,8 @@
 .stats-heatmap td { border-radius: 6px; padding: 4px 2px; height: 32px; font-weight: 740; font-variant-numeric: tabular-nums; }
 .stats-regular { display: block; font-size: 1rem; }
 .stats-wait-label { font-size: .63rem; font-weight: 660; white-space: nowrap; }
+.stats-history-label { display: block; margin: 0 auto 2px; font-size: .69rem; font-weight: 550; text-wrap: balance; line-height: 1.15; }
+.stats-heatmap td:has(.stats-history-label) { vertical-align: top; padding-block: 6px; }
 .stats-express, .stats-variant, .stats-no-wait, .stats-baseline { display: block; margin-top: 2px; font-size: .69rem; font-weight: 650; }
 .stats-baseline { color: #405569; font-weight: 580; }
 .stats-baseline span + span::before { content: " · "; }
@@ -62,7 +64,8 @@
 .stats-ticket-time { display: block; color: #453476; margin-top: 2px; font-size: .72rem; font-weight: 740; }
 .stats-express { color: #453476; }
 .stats-variant { text-wrap: balance; }
-.stats-row-summary td > span { display: block; }
+.stats-row-summary td > span { display: block; text-wrap: pretty; }
+.stats-row-summary small { display: block; margin-top: 4px; border-left: 3px solid #aa631d; border-radius: 3px; padding: 4px 6px; color: #673512; background: #fff3dd; font-size: .765rem; font-weight: 650; }
 .stats-marks { margin-inline-start: 2px; font-size: .7rem; line-height: 1; white-space: nowrap; }
 .stats-heatmap [data-heat="empty"] { background: #e4eaf0; color: #495d72; }
 .stats-heatmap [data-heat="low"] { background: #e1f3e9; color: #1c533d; }
@@ -98,4 +101,5 @@
   .stats-regular:has(.stats-wait-label) { font-size: .87rem; }
   .stats-wait-label { font-size: .6rem; }
   .stats-express { font-size: .66rem; }
+  .stats-history-label { font-size: .65rem; }
 }

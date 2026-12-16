@@ -657,7 +657,8 @@ function expressBadge(visit, key, ratio, old) {
   const parts = [
     activity.name,
     actual != null ? "Chờ Express thực tế " + actual + " phút"
-      : status === "OPERATING" || !status ? "Express ~" + Schedule.estimateExpress(minutes, ratio) + " phút (ước tính)" : "",
+      : key === "jaws" ? "Hỏi nhân viên về Choice B cho Red Alert"
+        : status === "OPERATING" || !status ? "Express ~" + Schedule.estimateExpress(minutes, ratio) + " phút (ước tính)" : "",
     minutes != null ? "Hàng thường " + minutes + " phút" + (old ? " (đã lưu)" : "") : "",
     label
   ];
@@ -792,7 +793,7 @@ function renderWaitChart() {
       normal.dataset.tone = level?.tone ?? "empty";
       minutes.append(normal);
       const express = row.visit && EXPRESS_KEYS.has(row.key) && (!row.status || row.status === "OPERATING");
-      minutes.append(express
+      minutes.append(express && row.key === "jaws" ? waitMetric("Choice B", "Hỏi nhân viên", "wait-express") : express
         ? waitMetric("Express (ước tính)", "~" + Schedule.estimateExpress(row.minutes, ratio) + " phút", "wait-express")
         : waitMetric("Express", "—", "wait-express-empty"));
     }
@@ -1132,7 +1133,7 @@ function activityRow(key, open = false) {
     return item;
   }
   if (activity.id || activity.fallbackName) title.append(liveBadge(key));
-  if (open && visits.some(visit => visit.activities?.includes(key) && !isSkipped(visit) && !visit.forecast?.excluded)) {
+  if (open && !WISHLIST[key]?.locked && visits.some(visit => visit.activities?.includes(key) && !isSkipped(visit) && !visit.forecast?.excluded)) {
     title.append(element("span", "activity-kind activity-in-route", "Đã có trong lịch"));
   }
   const config = WISHLIST[key];

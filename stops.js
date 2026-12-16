@@ -64,11 +64,11 @@ const STOPS = [
     type: "express-anytime", lat: 34.666217, lng: 135.431691, walkNode: "jaws", dwellMinutes: 15,
     activities: ["jaws"],
     landmarks: "Theo lối ven hồ tới Amity Village → tìm mô hình cá mập treo gần lối vào JAWS.",
-    tips: "Dùng Choice B theo vé. Hiệu ứng lửa trên hồ dễ thấy hơn vào buổi tối.",
+    tips: "Hỏi nhân viên trước 18:00 xem Choice B có áp dụng cho JAWS Red Alert không.",
     tipTemplate: "Dự kiến ghé JAWS khoảng {start}.",
     planOverrides: {
       B: {
-        tips: "Dùng Choice B khi JAWS mở. Mưa to có thể làm trò ngoài trời tạm dừng. Nếu chưa mở, có thể đợi trong nhà và ghé lại sau show Giáng sinh.",
+        tips: "Nếu là Red Alert, hỏi nhân viên xem có dùng được Choice B không. Nếu JAWS tạm dừng vì mưa, có thể ghé lại sau show Giáng sinh.",
         tipTemplate: "Dự kiến ghé JAWS khoảng {start}. {christmasAfterJaws}"
       }
     }
@@ -152,7 +152,7 @@ const ATTRACTIONS = {
   yoshi: { name: "Yoshi’s Adventure", id: "dfce9bc6-a057-4589-b694-8015a858e9a8", thrill: "Nhẹ", dwell: 15, description: "Cưỡi Yoshi đi chậm quanh khu Nintendo và tìm trứng." },
   mine: { name: "Mine Cart Madness", id: "e1bee688-c11a-477a-bec3-866037d2601d", thrill: "Vừa", description: "Tàu lượn gia đình có đoạn lao dốc và cua gắt." },
   forbidden: { name: "Forbidden Journey", id: "7fb500a9-0716-4b1b-b905-0b3b0e3b174a", thrill: "Mạnh", dwell: 15, description: "Ghế mô phỏng nghiêng và lật mạnh, dễ say chuyển động." },
-  hippogriff: { name: "Flight of the Hippogriff", id: "7c98a4dd-cc2a-4c0b-8d70-e825a33dc55b", hint: "Bỏ theo quyết định gia đình." },
+  hippogriff: { name: "Flight of the Hippogriff", id: "7c98a4dd-cc2a-4c0b-8d70-e825a33dc55b", hint: "Có vé 13:50–14:20 nhưng nhà mình không chơi." },
   blast: { name: "Villain-Con Minion Blast", id: "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306" },
   mayhem: { name: "Minion Mayhem", id: "a5fd26f6-ef34-4606-9c70-e23355d8a9b9" },
   jaws: { name: "JAWS", id: "1158df36-8506-4d7c-97ff-143194d71060", redAlertId: "379313a6-d0b9-4278-9cc5-cf32f0aea176" },

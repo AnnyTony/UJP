@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.11.5 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.11.6 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,7 +10,7 @@ PWA tiếng Việt v3.11.5 cho chuyến đi Universal Studios Japan ngày **25/1
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.11.5** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.11.6** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B dành chỗ cho một show ngắn ở Hollywood. Nếu xếp hàng và xem trọn suất sẽ muộn giờ rời khu, app gợi ý nghỉ chân trước khi tới Minion. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
 4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. **Đã qua** có bộ đếm riêng. Nếu giờ xong vượt qua khung Express, app nêu rõ vé nào đã hết hạn và cho giữ vé còn hạn. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
@@ -45,6 +45,12 @@ Mở tab **Thống kê** khi có mạng để lưu mẫu gần nhất cho lần 
 **Ngày thường** và **Ngày lễ đông** dùng mẫu đã thu. Bốn khung giờ Nhật cố định là Sáng 08:00–11:00, Trưa 11:00–14:00, Chiều 14:00–17:00 và Tối 17:00–22:00. Trong **Hôm nay**, ô **Bây giờ** dùng phút chờ trực tiếp, dòng **Các ngày trước thường** lấy mức lịch sử, và ô khung sau ghi `~` trước số dự đoán. Khi gợi ý chờ, app nêu cả khung sắp tới có dự đoán và khung có thời gian chờ ngắn nhất nếu hai khung khác nhau. Khi thiếu mẫu giờ hiện tại, dự đoán có thể dùng mẫu giờ gần nhất trong vòng 2 giờ. Viền 🎫 đánh dấu khung vé hoặc khung dự kiến dùng vé Express linh hoạt. Số Express là ước tính. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
 
 Bộ thu lưu mẫu mỗi 15 phút trong khung 08:00–21:59 giờ Nhật từ 11 đến 24/12. Cloudflare kích hoạt GitHub Actions khi thiếu lượt. Lỗi API hoặc lỗi ghi nhánh `stats-data` hiện là lần chạy thất bại trong Actions.
+
+### Thay đổi ở v3.11.6
+
+- Ô viền tím và kết luận lấy mẫu của giờ bắt đầu vé hoặc giờ dự kiến ghé theo phương án đang dùng. Vé 10:30 dùng mẫu 10:00–10:59. Các ô còn lại vẫn mô tả cả khung. Mỗi ô có nhãn cho biết mức thường thấy hay mức khi đông.
+- **Ngày thường** dùng trung vị có trọng số của giờ đó. **Ngày lễ đông** dùng phân vị 75. **Hôm nay** giữ số trực tiếp ở ô Bây giờ và dùng dự báo theo giờ trong kết luận. Khi giờ đã qua hoặc thiếu dự báo, app ghi rõ nếu dùng mẫu cũ của cùng giờ. Thiếu cả mẫu giờ thì bỏ ước tính.
+- **JAWS** chỉ ước tính thời gian chờ nếu dùng được Express. Cần hỏi nhân viên về Choice B cho Red Alert trước 18:00 hoặc trước khi xếp hàng nếu đi sớm hơn. **Hippogriff** có vé 13:50–14:20 nhưng gia đình không chơi. Cả hai đều không tính phút tiết kiệm.
 
 ### Thay đổi ở v3.11.5
 
