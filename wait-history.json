@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-16T08:12:29.799Z",
+ "updatedAt": "2026-12-16T08:27:29.563Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-16"
@@ -37,7 +37,7 @@
    "p75": 130
   },
   "17": {
-   "wMedian": 105,
+   "wMedian": 108,
    "p75": 125
   },
   "18": {
@@ -1589,7 +1589,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 105,
+     "wMedian": 108,
      "p75": 125,
      "min": 90,
      "max": 155,
@@ -1602,7 +1602,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.2,
      "downRate": 0
     },
     "18": {
@@ -1700,7 +1700,7 @@
    "name": "Hollywood Dream - The Ride: Backdrop",
    "dayMedian": 103,
    "bestHour": "21",
-   "worstHour": "18",
+   "worstHour": "17",
    "blocks": {
     "morning": {
      "wMedian": 80,
@@ -1845,7 +1845,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 120,
+     "wMedian": 123,
      "p75": 140,
      "min": 100,
      "max": 165,
@@ -1858,7 +1858,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.2,
      "downRate": 0
     },
     "18": {
@@ -2103,7 +2103,7 @@
      "wMedian": 90,
      "p75": 100,
      "min": 70,
-     "max": 115,
+     "max": 112.5,
      "days": 6,
      "sampleDates": [
       "2026-12-11",
@@ -3137,7 +3137,7 @@
      "wMedian": 35,
      "p75": 45,
      "min": 20,
-     "max": 50,
+     "max": 45,
      "days": 6,
      "sampleDates": [
       "2026-12-11",
