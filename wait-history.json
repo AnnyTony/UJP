@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T08:42:29.131Z",
+ "updatedAt": "2026-12-17T08:57:28.348Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -2131,7 +2131,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 110,
+     "wMedian": 118,
      "p75": 140,
      "min": 100,
      "max": 165,
@@ -2145,7 +2145,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.16,
+     "relRatio": 1.24,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -2427,7 +2427,7 @@
     "17": {
      "wMedian": 90,
      "p75": 100,
-     "min": 70,
+     "min": 62.5,
      "max": 110,
      "days": 7,
      "sampleDates": [
@@ -2558,7 +2558,7 @@
    "name": "Harry Potter and the Forbidden Journey™",
    "dayMedian": 50,
    "bestHour": "21",
-   "worstHour": "17",
+   "worstHour": "16",
    "blocks": {
     "morning": {
      "wMedian": 30,
@@ -2724,7 +2724,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 70,
+     "wMedian": 68,
      "p75": 90,
      "min": 50,
      "max": 100,
@@ -2738,7 +2738,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.4,
+     "relRatio": 1.36,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -4200,7 +4200,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 75,
+     "wMedian": 73,
      "p75": 95,
      "min": 55,
      "max": 100,
@@ -4214,7 +4214,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.11,
+     "relRatio": 1.08,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -5102,7 +5102,7 @@
     "17": {
      "wMedian": 45,
      "p75": 65,
-     "min": 30,
+     "min": 27.5,
      "max": 75,
      "days": 7,
      "sampleDates": [
@@ -5808,7 +5808,7 @@
     },
     "evening": {
      "wMedian": 138,
-     "p75": 165,
+     "p75": 163,
      "days": 7,
      "golden": false
     }
@@ -5953,7 +5953,7 @@
     },
     "17": {
      "wMedian": 175,
-     "p75": 200,
+     "p75": 195,
      "min": 110,
      "max": 215,
      "days": 7,
@@ -6586,7 +6586,7 @@
    "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
    "dayMedian": 5,
    "bestHour": "14",
-   "worstHour": "13",
+   "worstHour": "17",
    "blocks": {
     "midday": {
      "wMedian": 8,
@@ -6693,7 +6693,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 5,
+     "wMedian": 8,
      "p75": 30,
      "min": 5,
      "max": 30,
@@ -6705,7 +6705,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1,
+     "relRatio": 1.6,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
