@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T01:12:27.507Z",
+ "updatedAt": "2026-12-17T01:27:27.647Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -2817,7 +2817,7 @@
     "10": {
      "wMedian": 20,
      "p75": 48,
-     "min": 15,
+     "min": 17.5,
      "max": 55,
      "days": 6,
      "sampleDates": [
@@ -3966,7 +3966,7 @@
     "10": {
      "wMedian": 60,
      "p75": 80,
-     "min": 20,
+     "min": 37.5,
      "max": 85,
      "days": 6,
      "sampleDates": [
@@ -4552,7 +4552,7 @@
     "10": {
      "wMedian": 65,
      "p75": 88,
-     "min": 30,
+     "min": 27.5,
      "max": 105,
      "days": 6,
      "sampleDates": [
@@ -4845,7 +4845,7 @@
     "10": {
      "wMedian": 38,
      "p75": 68,
-     "min": 10,
+     "min": 15,
      "max": 80,
      "days": 6,
      "sampleDates": [
@@ -5384,7 +5384,7 @@
     "10": {
      "wMedian": 103,
      "p75": 115,
-     "min": 60,
+     "min": 55,
      "max": 120,
      "days": 6,
      "sampleDates": [
@@ -5949,7 +5949,7 @@
    },
    "hours": {
     "10": {
-     "wMedian": 20,
+     "wMedian": 18,
      "p75": 40,
      "min": 15,
      "max": 45,
@@ -5962,7 +5962,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1,
+     "relRatio": 0.9,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
