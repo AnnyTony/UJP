@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T01:27:27.647Z",
+ "updatedAt": "2026-12-17T01:42:28.599Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -10,7 +10,7 @@
   "maeMinutes": 20,
   "within15Pct": 54,
   "within30Pct": 81,
-  "points": 876,
+  "points": 873,
   "testDays": [
    "2026-12-14",
    "2026-12-15",
@@ -1455,7 +1455,7 @@
     "midday": {
      "wMedian": 30,
      "p75": 55,
-     "days": 6,
+     "days": 7,
      "golden": false
     },
     "afternoon": {
@@ -1474,20 +1474,21 @@
    "hours": {
     "10": {
      "wMedian": 30,
-     "p75": 50,
+     "p75": 30,
      "min": 30,
      "max": 50,
-     "days": 5,
+     "days": 6,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13",
       "2026-12-14",
       "2026-12-15",
-      "2026-12-16"
+      "2026-12-16",
+      "2026-12-17"
      ],
      "relRatio": 0.92,
      "downDays": 0,
-     "observedDays": 5,
+     "observedDays": 6,
      "downRate": 0
     },
     "11": {
@@ -1669,9 +1670,9 @@
       "2026-12-17"
      ],
      "relRatio": 1.06,
-     "downDays": 0,
+     "downDays": 1,
      "observedDays": 6,
-     "downRate": 0
+     "downRate": 0.17
     },
     "11": {
      "wMedian": 100,
@@ -1958,9 +1959,9 @@
       "2026-12-17"
      ],
      "relRatio": 1,
-     "downDays": 0,
+     "downDays": 1,
      "observedDays": 6,
-     "downRate": 0
+     "downRate": 0.17
     },
     "11": {
      "wMedian": 105,
@@ -2245,9 +2246,9 @@
       "2026-12-17"
      ],
      "relRatio": 0.99,
-     "downDays": 0,
+     "downDays": 1,
      "observedDays": 6,
-     "downRate": 0
+     "downRate": 0.17
     },
     "11": {
      "wMedian": 90,
@@ -2817,7 +2818,7 @@
     "10": {
      "wMedian": 20,
      "p75": 48,
-     "min": 17.5,
+     "min": 20,
      "max": 55,
      "days": 6,
      "sampleDates": [
@@ -3978,9 +3979,9 @@
       "2026-12-17"
      ],
      "relRatio": 0.89,
-     "downDays": 0,
+     "downDays": 1,
      "observedDays": 6,
-     "downRate": 0
+     "downRate": 0.17
     },
     "11": {
      "wMedian": 78,
@@ -4552,7 +4553,7 @@
     "10": {
      "wMedian": 65,
      "p75": 88,
-     "min": 27.5,
+     "min": 25,
      "max": 105,
      "days": 6,
      "sampleDates": [
@@ -4845,7 +4846,7 @@
     "10": {
      "wMedian": 38,
      "p75": 68,
-     "min": 15,
+     "min": 20,
      "max": 80,
      "days": 6,
      "sampleDates": [
@@ -5384,7 +5385,7 @@
     "10": {
      "wMedian": 103,
      "p75": 115,
-     "min": 55,
+     "min": 50,
      "max": 120,
      "days": 6,
      "sampleDates": [
@@ -5676,7 +5677,7 @@
     "10": {
      "wMedian": 185,
      "p75": 210,
-     "min": 175,
+     "min": 170,
      "max": 230,
      "days": 6,
      "sampleDates": [
@@ -5919,7 +5920,7 @@
    "key": null,
    "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
    "dayMedian": 20,
-   "bestHour": "15",
+   "bestHour": "10",
    "worstHour": "14",
    "blocks": {
     "morning": {
@@ -5949,7 +5950,7 @@
    },
    "hours": {
     "10": {
-     "wMedian": 18,
+     "wMedian": 15,
      "p75": 40,
      "min": 15,
      "max": 45,
@@ -5962,7 +5963,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.9,
+     "relRatio": 0.75,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
