@@ -47,8 +47,79 @@ const Schedule = (() => {
     return clamp(samples.reduce((sum, sample) => sum + sample, 0) / samples.length, 0.05, 0.5);
   }
 
-  function estimateExpress(standby, ratio) {
+  // Preserve the original time budget for route optimization and quick completion.
+  // The separate risk check below never moves an itinerary stop.
+  function itineraryQueueBudget(standby, ratio) {
     return standby == null ? 15 : clamp(Math.round(standby * ratio), 10, 25);
+  }
+
+  function expressQueueRange(standby) {
+    if (!Number.isFinite(standby) || standby < 0) return null;
+    return { min: clamp(Math.round(standby * 0.14), 10, 25), max: clamp(Math.round(standby * 0.24), 15, 40) };
+  }
+
+  function expressLabel(range) {
+    return range ? range.min + "–" + range.max + "′" : "—";
+  }
+
+  function targetGateArrival(waits, plan) {
+    return minutes(plan === "B" || waits.mario >= 150 || waits.mine >= 200 ? "10:15" : "10:20");
+  }
+
+  const FAMILY_BUFFER = 3;
+  function leaveBy(origin, destination, target, now, factor) {
+    const walk = Walkways.minutes(origin, destination, factor);
+    const meters = Math.round(Walkways.pathMeters(origin, destination));
+    const leave = target - walk - FAMILY_BUFFER;
+    const remaining = leave - now;
+    return { walk, meters, target, leave, remaining, buffer: FAMILY_BUFFER,
+      level: remaining > 20 ? "safe" : remaining >= 5 ? "soon" : "urgent" };
+  }
+
+  // Fallback only for the risk preview. Rounded historical standby medians on
+  // 17 Dec for Mario/Yoshi (10h) and Mine Cart (11h), never shown as live data.
+  const sampleStandby = { mario: 155, yoshi: 105, mine: 170 };
+  const rideCycleMinutes = { mario: 12, yoshi: 8, mine: 6 };
+  const NINTENDO_KEYS = Object.keys(rideCycleMinutes);
+  const INTERNAL_WALK = 2, DK_WALK = 5;
+  function nintendoSequence({ now, walk, walkToMine = DK_WALK, waits, entered = {}, played = [], down = [], omitted = [] }) {
+    const [zone, dk] = [3, 4].map(id => STOPS.find(stop => stop.id === id));
+    const limits = { mario: minutes(zone.timedEnds.mario), yoshi: minutes(zone.timedEnd), mine: minutes(dk.timedEnd) };
+    const safeMine = limits.mine - 15;
+    // A later queue entry supersedes earlier reminders but never marks a ride played.
+    const reached = NINTENDO_KEYS.findLastIndex(key => entered[key] != null || played.includes(key));
+    const active = key => !played.includes(key) && !omitted.includes(key)
+      && NINTENDO_KEYS.indexOf(key) >= reached && (now <= limits[key] || entered[key] != null);
+    const queue = Object.fromEntries(NINTENDO_KEYS.map(key => [key, expressQueueRange(waits[key] ?? sampleStandby[key])]));
+    const pressure = Math.max(...NINTENDO_KEYS.map(key => waits[key] ?? 0));
+    const areaScanBuffer = pressure >= 180 ? 10 : pressure >= 150 ? 8 : 5;
+    const entryTime = Math.max(minutes(zone.timedStart), now + walk);
+    const rows = {};
+    function ride(key, expected) {
+      if (!active(key)) return now;
+      const entry = entered[key] ?? expected;
+      const finish = entry + queue[key].max + rideCycleMinutes[key];
+      rows[key] = { entry, finish, deadline: limits[key], margin: limits[key] - entry,
+        queued: entered[key] != null, range: queue[key] };
+      return Math.max(now, finish);
+    }
+    const marioFinish = ride("mario", entryTime + areaScanBuffer);
+    const yoshiEntry = active("mario") || played.includes("mario") ? marioFinish + INTERNAL_WALK : entryTime + areaScanBuffer;
+    const yoshiFinish = ride("yoshi", yoshiEntry);
+    const direct = Math.max(minutes(dk.timedStart), active("mario") || played.includes("mario")
+      ? marioFinish + DK_WALK : now + walkToMine);
+    const mineEntry = active("yoshi") ? yoshiFinish + DK_WALK : active("mario") ? marioFinish + DK_WALK : now + walk;
+    ride("mine", Math.max(minutes(dk.timedStart), mineEntry));
+    const stopped = down.filter(active);
+    const canDecide = !down.length && active("yoshi") && active("mine") && !omitted.includes("mario")
+      && entered.yoshi == null && entered.mine == null;
+    const cutoff = safeMine - DK_WALK - rideCycleMinutes.yoshi - queue.yoshi.max - INTERNAL_WALK;
+    const urgent = ["mario", "mine"].find(key => active(key) && entered[key] == null
+      && now >= limits[key] - (key === "mario" ? 10 : 15) && now <= limits[key]);
+    return { rows, entryTime, areaScanBuffer, safeMine, direct, stopped, urgent,
+      fallback: NINTENDO_KEYS.some(key => active(key) && waits[key] == null),
+      earlyWarning: !stopped.length && active("mario") && now >= minutes("09:30") && now <= minutes("10:15") && waits.mario >= 180,
+      cutoff: canDecide ? cutoff : null };
   }
 
   // Giờ của cả chặng có thể bao gồm nhiều vé khác nhau.
@@ -72,7 +143,7 @@ const Schedule = (() => {
     return {
       planStart, dwell, minDwell: Math.min(dwell, visit.minDwell ?? dwell), open, anchor, deadline,
       meetBy: visit.timedEnd ? deadline : open - meetAhead,
-      express: expressKeys.length ? estimateExpress(waits[expressKeys[0]], ratio) : 0,
+      express: expressKeys.length ? itineraryQueueBudget(waits[expressKeys[0]], ratio) : 0,
       standby: visit.extraWait ?? Math.min(standby, originalStandby)
     };
   }
@@ -506,5 +577,6 @@ const Schedule = (() => {
   }
 
   return { optimize, planWishlist, gapOptions, gapTiming, GAP_BUFFER, reservedWindows, overlapsWindow,
-    minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, timedTicket, estimateExpress, waitRatio };
+    minutes, clock, EXPRESS_SOURCE, EXPRESS_RIDES, timedTicket, expressQueueRange, expressLabel,
+    targetGateArrival, leaveBy, nintendoSequence, NINTENDO_KEYS };
 })();

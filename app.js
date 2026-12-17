@@ -76,6 +76,8 @@ let waitScheduleKey = "";
 let waitClockMinute = -1;
 let expressStop = null;
 let urgentExpressStop = null;
+let queueAlert = null;
+let lastAdviceMinute = "";
 let currentView;
 let installPrompt = null;
 let offlineReady = false;
@@ -134,7 +136,7 @@ let gpsError = "";
 
 function blankState() {
   return {
-    progressModel: 2, plan: "A", done: [], passed: {}, skipped: [], arrived: {}, finished: {}, notes: {}, prepared: [], skipOllivanders: false,
+    progressModel: 2, plan: "A", done: [], passed: {}, skipped: [], arrived: {}, queuedAt: {}, finished: {}, notes: {}, prepared: [], skipOllivanders: false,
     evening: "", parade: "", christmas: "", gate: "", gateOpen: "", simulatedTime: "",
     adjustment: null, rescueRestore: null, baselineSchedule: null, insertedStops: [], deferredRides: [], pickedRides: [], urgentRides: [], unpickedRides: [], playedRides: []
   };
@@ -174,6 +176,8 @@ function readProgress(stored) {
     STOP_KEYS.has(key) && done.includes(source) && key !== source && !done.includes(key) && !skipped.includes(key)));
   const arrived = Object.fromEntries(Object.entries(stored.arrived ?? {}).filter(([key, time]) =>
     STOP_KEYS.has(key) && validTime(time) && (!finished[key] || time <= finished[key].time)));
+  const queuedAt = Object.fromEntries(Object.entries(stored.queuedAt ?? {}).filter(([key, record]) =>
+    Schedule.NINTENDO_KEYS.includes(key) && validTime(record?.time) && typeof record.day === "string"));
   const rides = (list, accept) => Array.isArray(list)
     ? [...new Set(list.filter(key => Object.hasOwn(WISHLIST, key) && accept(WISHLIST[key])))] : [];
   const unpickedRides = rides(stored.unpickedRides, place => place.parentStopId && !place.locked);
@@ -188,7 +192,7 @@ function readProgress(stored) {
       && !(activity === "ollivanders" && stored.skipOllivanders) && !stored.deferredRides?.includes?.(activity));
   });
   return {
-    progressModel: 2, plan, done, passed, skipped, arrived, finished, skipOllivanders: stored.skipOllivanders === true,
+    progressModel: 2, plan, done, passed, skipped, arrived, queuedAt, finished, skipOllivanders: stored.skipOllivanders === true,
     evening: validTime(stored.evening), gate: validTime(stored.gate), gateOpen: validTime(stored.gateOpen),
     insertedStops,
     pickedRides: rides(stored.pickedRides, place => !place.parentStopId),
@@ -650,7 +654,7 @@ function crowdTag(minutes) {
   return tag;
 }
 
-function expressBadge(visit, key, ratio, old) {
+function expressBadge(visit, key, old) {
   const activity = ATTRACTIONS[key];
   const { status, minutes, label } = Live.describe(activity);
   const actual = Schedule.EXPRESS_SOURCE[visit.id] === key ? state.finished[visit.key]?.wait : null;
@@ -658,7 +662,7 @@ function expressBadge(visit, key, ratio, old) {
     activity.name,
     actual != null ? "Chờ Express thực tế " + actual + " phút"
       : key === "jaws" ? "Hỏi nhân viên về Choice B cho Red Alert"
-        : status === "OPERATING" || !status ? "Express ~" + Schedule.estimateExpress(minutes, ratio) + " phút (ước tính)" : "",
+        : minutes != null ? "Express ước tính " + Schedule.expressLabel(Schedule.expressQueueRange(minutes)) : "",
     minutes != null ? "Hàng thường " + minutes + " phút" + (old ? " (đã lưu)" : "") : "",
     label
   ];
@@ -709,6 +713,8 @@ function setPlayedRide(key, checked) {
   } else {
     saveState();
     renderWaitChart();
+    refreshTripAdvice();
+    updateExpress(Date.now());
     renderDetailLive();
     if ($("ride-dialog").open) $("ride-info").replaceChildren(activityRow(key));
     if ($("wishlist-dialog").open) renderWishlist();
@@ -753,7 +759,6 @@ function renderWaitChart() {
     ? rows.filter(row => row.minutes !== null).sort((a, b) => b.minutes - a.minutes
       || a.activity.name.localeCompare(b.activity.name, "vi")).slice(0, waitShowAll ? undefined : WAIT_CHART_MAX)
     : routeFilter ? rows.sort((a, b) => Number(isPassed(a.visit)) - Number(isPassed(b.visit))) : rows;
-  const ratio = Schedule.waitRatio(state.finished);
   waitTimingRows = [];
   const focus = document.activeElement;
   const focusKey = focus.dataset.playedRide ?? focus.dataset.openRide;
@@ -794,7 +799,7 @@ function renderWaitChart() {
       minutes.append(normal);
       const express = row.visit && EXPRESS_KEYS.has(row.key) && (!row.status || row.status === "OPERATING");
       minutes.append(express && row.key === "jaws" ? waitMetric("Choice B", "Hỏi nhân viên", "wait-express") : express
-        ? waitMetric("Express (ước tính)", "~" + Schedule.estimateExpress(row.minutes, ratio) + " phút", "wait-express")
+        ? waitMetric("Express (ước tính)", Schedule.expressLabel(Schedule.expressQueueRange(row.minutes)), "wait-express")
         : waitMetric("Express", "—", "wait-express-empty"));
     }
     const statusText = row.label === "Đang mở" ? "Đang mở" : row.label;
@@ -1240,20 +1245,20 @@ function renderLive() {
   setText("alternatives-source", Live.summary() + " · Giờ chờ của hàng thường");
   optionalText("crowd-estimate", crowdEstimate()?.text ?? "");
   renderWaitChart();
-  const ratio = Schedule.waitRatio(state.finished);
   const old = !Live.isFresh();
   for (const container of document.querySelectorAll(".timeline-live")) {
     const key = container.closest("[data-visit]").dataset.visit;
     const visit = visits.find(item => item.key === key);
     const rides = Schedule.EXPRESS_RIDES[visit.id];
     if (rides) {
-      const badges = rides.map(item => expressBadge(visit, item, ratio, old));
-      if (ticketWindow(visit) && rides.some(item => Live.wait(ATTRACTIONS[item]).status === "DOWN")) {
+      const badges = rides.map(item => expressBadge(visit, item, old));
+      if (visit.id === 8 && rides.some(item => Live.wait(ATTRACTIONS[item]).status === "DOWN")) {
         badges.push(element("span", "express-downtime", EXPRESS_DOWN_HELP));
       }
       container.replaceChildren(...badges);
     } else container.replaceChildren(...visit.activities.map(item => liveBadge(item, true)).filter(Boolean));
   }
+  refreshTripAdvice();
   refreshPinWaits();
   renderAlternatives();
   renderDetailLive();
@@ -1364,7 +1369,7 @@ function gpsLocation(coords) {
 
 function gpsOrigin(coords = gpsPosition) {
   const location = gpsLocation(coords);
-  if (!location || coords.accuracy > 100 || !Walkways.inPark(location)) return null;
+  if (!location || !Number.isFinite(coords.accuracy) || coords.accuracy < 0 || coords.accuracy > 100 || !Walkways.inPark(location)) return null;
   const walkNode = Walkways.nearest(location, 115);
   return walkNode ? { ...location, walkNode, fromGPS: true } : null;
 }
@@ -1483,7 +1488,7 @@ function projectedText(visit) {
   const row = visit.forecast;
   if (!row) return "";
   if (row.reason === "wonderland") {
-    return "Dự kiến tới " + Schedule.clock(row.arrival) + ". Bỏ Wonderland và ra cổng Nintendo lúc 10:20.";
+    return "Dự kiến tới " + Schedule.clock(row.arrival) + ". Bỏ Wonderland và đi thẳng tới cổng Nintendo.";
   }
   if (row.reason === "late") {
     if (visit.timedEnd) return "Có nguy cơ lỡ vé " + ticketWindow(visit) + " · Dự kiến tới " + Schedule.clock(row.arrival);
@@ -1548,8 +1553,9 @@ function stopTip(visit) {
   const paradeTime = eventTime("parade").time;
   const christmasTime = eventTime("christmas").time;
   const gateArrival = Schedule.clock(gateMinute());
+  const nintendoLeave = visit.key === "2" ? Schedule.leaveBy(visit, BY_ID.get(3), nintendoTarget(), 0, walkFactor()).leave : null;
   const info = {
-    start: visitStart(visit), departure: forecastEnd(visit) || visitStart(visit),
+    start: visitStart(visit), departure: nintendoLeave == null ? forecastEnd(visit) || visitStart(visit) : Schedule.clock(nintendoLeave),
     gateArrival, hotelLeave: Schedule.clock(Schedule.minutes(gateArrival) - 30),
     nintendoOpen: BY_ID.get(3).timedStart,
     paradeAdvice: showTip(parade, paradeTime, "diễu hành"),
@@ -1754,7 +1760,8 @@ function card(visit, compact) {
   const arrived = state.arrived[visit.key];
   if (arrived && !compact) copy.append(element("span", "stop-meta arrival-state", "Đã tới lúc " + arrived));
   const end = window && forecastEnd(visit);
-  if (end) copy.append(element("span", "stop-meta ticket-estimate", "Dự kiến xong " + end));
+  if (end) copy.append(element("span", "stop-meta ticket-estimate",
+    (visit.key === "3" || visit.key === "4" ? "Theo lịch · Xong " : "Dự kiến xong ") + end));
   if (visit.forecast && !passed) copy.append(element("span", "stop-meta forecast-meta", projectedText(visit)));
   if (!passed && visit.forecast?.showKey) {
     copy.append(element("span", "stop-meta showtimes", "Có thể xem " + ATTRACTIONS[visit.forecast.showKey].name
@@ -1808,6 +1815,13 @@ function renderRoute() {
       + { done: "Đã xong", next: "Điểm tiếp theo", pending: "Sắp tới", passed: "Đã qua", skipped: "Bỏ qua" }[status]);
     rowBody.append(dot, card(visit, false));
     item.append(rowBody);
+    if (visit.key === "3" || visit.key === "4") {
+      const group = element("section", "nintendo-steps");
+      group.id = "chain-" + visit.key;
+      group.hidden = true;
+      group.setAttribute("aria-label", "Ước tính khi phải chờ lâu ở " + visit.shortName);
+      item.append(group);
+    }
     const actions = element("div", "timeline-item-actions");
     if (harryAction && visit.key === ollivandersStop() && !isDone(visit) && !isSkipped(visit)) {
       actions.append(routeAction(harryAction, toggleOllivanders));
@@ -2043,7 +2057,8 @@ function gapContext(anchor) {
   const before = visits.find(visit => visit.key === row.previousKey) ?? knownVisit(row.previousKey);
   const schedule = state.adjustment ?? baselineSchedule();
   const departure = Schedule.minutes(state.finished[before?.key]?.time) || before?.forecast?.end || schedule.start;
-  const deadline = anchor.timedEnd ? Schedule.minutes(anchor.timedStart) : row.meetBy ?? row.anchorStart;
+  const deadline = anchor.key === "3" ? nintendoTarget()
+    : anchor.timedEnd ? Schedule.minutes(anchor.timedStart) : row.meetBy ?? row.anchorStart;
   const windows = Schedule.reservedWindows(visits.filter(visit => !isDone(visit) && !isSkipped(visit) && !visit.extra));
   const barriers = windows.filter(slot => slot.key !== anchor.key && slot.start < deadline && slot.end > departure);
   const now = Math.max(departure, progressMinute(schedule), ...barriers.map(slot => slot.end));
@@ -2519,7 +2534,7 @@ function statsContext() {
   return { starts, origin, gate, visits: itinerary, remaining, candidates,
     unpicked: state.skipOllivanders ? [...state.unpickedRides, "ollivanders"] : state.unpickedRides,
     windows: Schedule.reservedWindows(itinerary.filter(visit => !isDone(visit) && !visit.extra)),
-    ratio: Schedule.waitRatio(state.finished), walkFactor: walkFactor() };
+    walkFactor: walkFactor() };
 }
 
 function scrollBelowTabs(target) {
@@ -2641,6 +2656,14 @@ function updateExpress(now) {
     $("countdown").hidden = true;
     $("express-chip").hidden = true;
   }
+  const alert = $("express-alert");
+  if (queueAlert) {
+    urgentExpressStop = queueAlert.visit;
+    alert.dataset.queue = queueAlert.key;
+    optionalText("express-alert", queueAlert.message);
+    return;
+  }
+  delete alert.dataset.queue;
   const urgent = future && countdownLevel(future.start - now) === "urgent" ? future : null;
   urgentExpressStop = urgent?.visit ?? null;
   optionalText("express-alert", urgent ? "🎫 " + urgent.visit.shortName + " mở vé " + urgent.visit.timedStart
@@ -2706,6 +2729,11 @@ function tick() {
     && visit.forecast?.start <= clock && clock < visit.forecast.end);
   for (const button of document.querySelectorAll("#timeline-list .timeline-button")) {
     button.classList.toggle("is-current-time", button.dataset.visit === current?.key);
+  }
+  const adviceMinute = [jstDate, clock, useCurrentQuickTime, state.simulatedTime].join("|");
+  if (lastAdviceMinute !== adviceMinute) {
+    lastAdviceMinute = adviceMinute;
+    refreshTripAdvice();
   }
   updateExpress(now.getTime());
   updateParade(now.getTime());
@@ -3080,6 +3108,198 @@ function fallbackOrigin() {
   return { ...stop, name: stop.shortName };
 }
 
+const QUEUE_NAMES = { mario: "Mario Kart", yoshi: "Yoshi", mine: "Mine Cart" };
+const DOWN_ADVICE = "Giữ QR, hỏi nhân viên ở cổng Express cách đi bù khi mở lại.";
+
+function nintendoTarget() {
+  return Schedule.targetGateArrival({
+    mario: Live.wait(ATTRACTIONS.mario).minutes, mine: Live.wait(ATTRACTIONS.mine).minutes
+  }, state.plan);
+}
+
+function queueDay() {
+  return (state.simulatedTime ? "sim:" : "") + Live.jstDate();
+}
+
+function departureOrigin(now, preview, entered) {
+  const gps = gpsOrigin(gpsPosition ?? (Date.now() - guidance?.fixAt < 60000 ? guidance.fix : null));
+  if (gps) return gps;
+  const last = fallbackOrigin();
+  const confirmed = Schedule.minutes(state.finished[last.key]?.time) || 0;
+  const located = visits.map(visit => ({
+    visit, at: Math.max(Schedule.minutes(state.arrived[visit.key]) || 0,
+      visit.key === "3" ? entered.yoshi ?? entered.mario ?? 0 : visit.key === "4" ? entered.mine ?? 0 : 0)
+  })).filter(({ visit, at }) => at && !isSkipped(visit) && !isDone(visit) && at >= confirmed && at <= now)
+    .sort((a, b) => b.at - a.at)[0];
+  if (located) return located.visit;
+  if (state.adjustment?.rescue && state.adjustment.start >= confirmed) {
+    const start = visits.find(v => v.key === state.adjustment.fromKey);
+    if (start) return start;
+  }
+  // At 0/11 distinguish the planned starting point from a recorded position.
+  if (!state.done.length) {
+    const baseline = baselineSchedule().rows.find(row => row.key === "2");
+    const planned = visits.find(v => v.key === "2" && isPending(v) && !v.forecast?.excluded
+      && (preview || (Math.min(baseline?.start ?? Infinity, v.forecast?.start ?? Infinity) <= now && now <= v.forecast?.end)));
+    if (planned) return planned;
+  }
+  return last;
+}
+
+function departureCard(origin, now, preview, chain, factor) {
+  const panel = $("leave-by");
+  const direct = chain.cutoff != null && now > chain.cutoff && !chain.urgent;
+  const pending = direct ? "mine" : Schedule.NINTENDO_KEYS.find(key => chain.rows[key] && !chain.rows[key].queued);
+  if (pending && now >= Schedule.minutes(BY_ID.get(3).timedStart)) {
+    const paused = chain.stopped.length > 0;
+    const name = paused ? chain.stopped[0] : pending;
+    const row = chain.rows[name];
+    const entry = direct ? chain.direct : row.entry;
+    const margin = row.deadline - entry;
+    panel.hidden = false;
+    panel.dataset.level = chain.urgent || margin < 5 ? "urgent" : "soon";
+    setText("leave-target", (direct ? "Đi thẳng · " : "Sắp tới · ") + QUEUE_NAMES[name]);
+    setText("leave-goal", paused ? "Tạm dừng" : "Còn " + (row.deadline - now) + "′ để vào");
+    setText("leave-time", "Hạn vào " + Schedule.clock(row.deadline));
+    setText("leave-origin", paused ? "Giữ QR" : chain.urgent ? "Sắp hết giờ" : "Express");
+    setText("leave-walk", paused ? "Hỏi nhân viên ở cổng Express" : (direct ? "Bỏ Yoshi" : "Nếu chờ lâu") + " · Vào " + Schedule.clock(entry));
+    setText("leave-advice", paused ? "" : margin < 0 ? "Trễ " + -margin + "′" : "Dư " + margin + "′");
+    return;
+  }
+  const anchors = visits.flatMap(visit => {
+    if (!isPending(visit) || state.arrived[visit.key]) return [];
+    if (visit.event === "parade" || visit.event === "christmas") {
+      return now < visit.eventStart ? [{ visit, target: visit.eventStart - 15, event: true }] : [];
+    }
+    if (!["3", "8"].includes(visit.key) || now > Schedule.minutes(visit.timedEnd)) return [];
+    if (visit.key === "3" && (!pending || pending === "mine")) return [];
+    if (visit.key === "8" && state.playedRides.includes("blast")) return [];
+    return [{ visit, target: visit.key === "3" ? nintendoTarget() : Schedule.minutes(visit.timedStart) }];
+  }).sort((a, b) => a.target - b.target);
+  panel.hidden = !anchors.length;
+  if (!anchors.length) return;
+  const { visit, target, event } = anchors[0];
+  const { walk, meters, leave, remaining, buffer, level } = Schedule.leaveBy(origin, visit, target, now, factor);
+  const here = origin.key === visit.key || (origin.fromGPS && meters <= 25);
+  const place = origin.fromGPS ? "vị trí GPS" : (origin.number ? "#" + origin.number + " " : "") + origin.shortName;
+  panel.dataset.level = here ? "safe" : level;
+  const goal = event ? "Giữ chỗ " + Schedule.clock(target) : "Mở " + visit.timedStart;
+  const name = visit.event === "christmas" ? "Giáng sinh" : visit.shortName;
+  const action = here ? "Đang ở gần" : remaining < 0 ? "Trễ " + -remaining + "′" : level === "urgent" ? "Rời ngay"
+    : level === "soon" ? "Gom đồ, ghé WC" : "Còn " + remaining + "′ chơi tiếp";
+  setText("leave-target", preview ? "Dự kiến · " + name : name + " · " + goal);
+  setText("leave-goal", preview ? goal : action);
+  setText("leave-time", here ? (event ? "Tìm chỗ xem" : "Chuẩn bị QR") : remaining < 0 ? "Rời ngay" : "Rời trước " + Schedule.clock(leave));
+  setText("leave-origin", here ? visit.shortName : "Từ " + place);
+  setText("leave-walk", here ? (origin.fromGPS ? "Theo GPS" : "Theo lịch") :
+    "Đi " + walk + "′ (" + DISTANCE_FORMAT.format(meters) + " m) + đệm " + buffer + "′");
+  setText("leave-advice", (event ? "Tới " : "Tới cổng ") + Schedule.clock(target));
+}
+
+function queueStep(key, row, now, preview, stopped, blocked) {
+  const step = element("div", "queue-step");
+  const label = row.margin < 0 ? "Trễ " + -row.margin + "′" : "Dư " + row.margin + "′";
+  step.dataset.level = stopped || blocked ? "paused" : row.margin < 5 ? "urgent" : row.margin < 15 ? "soon" : "safe";
+  step.append(element("strong", "", QUEUE_NAMES[key]), element("b", "", stopped ? "Tạm dừng" : blocked ? "Chờ cập nhật" : label));
+  const timing = (row.queued ? "Đã vào " : "Vào ") + Schedule.clock(row.entry) + " · Xong " + Schedule.clock(row.finish);
+  step.append(element("span", "", "Hạn " + Schedule.clock(row.deadline)
+    + (stopped || blocked ? "" : " · " + timing)));
+  const starts = Schedule.minutes(BY_ID.get(key === "mine" ? 4 : 3).timedStart);
+  if (!preview && (row.queued || (!stopped && starts <= now))) {
+    const toggle = element("label", "queue-toggle");
+    const input = element("input", "");
+    input.type = "checkbox";
+    input.dataset.queueRide = key;
+    input.checked = row.queued;
+    input.addEventListener("change", () => {
+      if (input.checked) state.queuedAt[key] = { time: Schedule.clock(clockMinute()), day: queueDay() };
+      else delete state.queuedAt[key];
+      saveState();
+      refreshTripAdvice();
+      updateExpress(Date.now());
+    });
+    toggle.append(input, "Đã vào hàng " + QUEUE_NAMES[key]);
+    step.append(toggle);
+  }
+  return step;
+}
+
+function renderChain(chain, now, preview, saved) {
+  const { rows, cutoff, stopped, urgent, earlyWarning, direct } = chain;
+  const paused = stopped.length > 0;
+  const pausedText = stopped.map(key => QUEUE_NAMES[key]).join(", ") + " tạm dừng. " + DOWN_ADVICE;
+  const notice = paused ? (saved ? "Bản đã lưu · " : "") + pausedText
+    : earlyWarning && cutoff != null ? "Sáng rất đông. Canh mốc " + Schedule.clock(cutoff) + " để quyết định có chơi Yoshi." : "";
+  optionalText("nintendo-notice", notice);
+  queueAlert = null;
+  if (urgent && !preview) {
+    const visit = visits.find(v => v.key === (urgent === "mine" ? "4" : "3"));
+    const message = QUEUE_NAMES[urgent] + " · Sắp hết vé " + Schedule.clock(rows[urgent].deadline)
+      + (paused ? " · Giữ QR, hỏi nhân viên" : " · Chưa ghi vào hàng");
+    queueAlert = { visit, key: urgent, message };
+  }
+  for (const id of [3, 4]) {
+    const box = $("chain-" + id);
+    if (!box) continue;
+    const keys = Schedule.EXPRESS_RIDES[id].filter(key => rows[key]);
+    box.hidden = !keys.length;
+    if (!keys.length) {
+      box.replaceChildren();
+      continue;
+    }
+    const source = saved ? " · Đã lưu" : chain.fallback ? " · Có dùng mẫu" : "";
+    const title = id === 3 ? "Nếu chờ lâu · Qua cổng " + chain.areaScanBuffer + "′"
+      : (cutoff != null ? "Nếu chơi cả Yoshi · " : "") + "Nên vào trước " + Schedule.clock(chain.safeMine);
+    const content = [element("div", "queue-heading", title + source)];
+    for (const key of keys) {
+      const blocked = stopped.some(ride => Schedule.NINTENDO_KEYS.indexOf(ride) < Schedule.NINTENDO_KEYS.indexOf(key));
+      content.push(queueStep(key, rows[key], now, preview, stopped.includes(key), blocked));
+    }
+    if (paused) content.push(element("p", "chain-note", pausedText));
+    else if (cutoff != null && id === 3) {
+      const past = now > cutoff;
+      const advice = (past ? "Đã qua " : "Nếu xong Mario sau ") + Schedule.clock(cutoff)
+        + (past ? ". Bỏ Yoshi, đi thẳng Mine Cart." : ", bỏ Yoshi và đi thẳng Mine Cart.");
+      content.push(element("p", "chain-note", advice));
+    } else if (cutoff != null && id === 4 && rows.mine.entry > chain.safeMine) {
+      content.push(element("p", "chain-note", direct > rows.mine.deadline
+        ? "Đi thẳng vẫn có thể trễ. Hỏi nhân viên ở cổng Express."
+        : "Đi thẳng từ Mario · Dự kiến vào " + Schedule.clock(direct)));
+    }
+    const focusKey = box.contains(document.activeElement) && document.activeElement.dataset.queueRide;
+    box.replaceChildren(...content);
+    if (focusKey) box.querySelector('[data-queue-ride="' + focusKey + '"]')?.focus({ preventScroll: true });
+  }
+}
+
+function refreshTripAdvice() {
+  if (!visits.length) return;
+  const preview = !state.simulatedTime && !useCurrentQuickTime && Live.jstDate() < TRIP_DATE;
+  const now = preview ? Math.max(progressMinute(), ...Object.values(state.arrived).map(Schedule.minutes)) : clockMinute();
+  const entered = {};
+  const waits = {}, down = [], omitted = [];
+  const day = queueDay();
+  for (const key of Schedule.NINTENDO_KEYS) {
+    const visit = visits.find(item => item.key === (key === "mine" ? "4" : "3"));
+    if (!visit || isDone(visit) || isSkipped(visit) || state.passed[visit.key] || !visit.activities.includes(key)
+        || visit.deferred?.includes(key)) omitted.push(key);
+    const record = state.queuedAt[key];
+    if (record?.day === day && Schedule.minutes(record.time) <= now && !preview) entered[key] = Schedule.minutes(record.time);
+    const live = Live.wait(ATTRACTIONS[key]);
+    waits[key] = live.minutes;
+    if (live.status === "DOWN") down.push(key);
+  }
+  const origin = departureOrigin(now, preview, entered);
+  const factor = walkFactor();
+  const toMine = now > Schedule.minutes(BY_ID.get(3).timedEnd) || entered.yoshi || entered.mine
+    || state.playedRides.includes("yoshi") || omitted.includes("yoshi");
+  const walk = Walkways.minutes(origin, BY_ID.get(toMine ? 4 : 3), factor);
+  const walkToMine = toMine ? walk : Walkways.minutes(origin, BY_ID.get(4), factor);
+  const chain = Schedule.nintendoSequence({ now, walk, walkToMine, waits, entered, played: state.playedRides, down, omitted });
+  departureCard(origin, now, preview, chain, factor);
+  renderChain(chain, now, preview, !Live.isFresh() && Boolean(Live.fetchedAt()));
+}
+
 function nearbyOrigin(coords = gpsPosition) {
   const gps = gpsOrigin(coords);
   return gps ? { ...gps, name: "vị trí của tôi", restrictedArea: Walkways.inNintendo(gps) ? "nintendo" : "" }
@@ -3360,6 +3580,7 @@ function renderGps() {
   $("gps-message").dataset.error = String(Boolean(outside) || gpsStatus === "error" || gpsPosition?.accuracy > 100);
   optionalText("gps-message", message);
   updateUserLocation();
+  refreshTripAdvice();
   updateWalkingEstimate();
   renderNearby();
   refreshMap();
@@ -3408,7 +3629,9 @@ function readGuidanceGps() {
     if (guidance !== current || session !== gpsSession) return;
     current.locating = false;
     current.fix = coords;
+    current.fixAt = Date.now();
     current.error = error;
+    refreshTripAdvice();
     renderGuidance(true);
   };
   current.locating = true;
@@ -4015,6 +4238,11 @@ function bindEvents() {
       const stop = visit();
       if (!stop) return;
       showView("timeline");
+      if ($(id).dataset.queue) {
+        const row = $("chain-" + stop.key);
+        requestAnimationFrame(() => row?.scrollIntoView({ block: "center" }));
+        return;
+      }
       openDetail(stop, $(id));
     });
   }

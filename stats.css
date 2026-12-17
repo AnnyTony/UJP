@@ -63,6 +63,7 @@
 .stats-heatmap .stats-row-summary .stats-ticket-summary { background: #e9e5f5; color: #3d355d; }
 .stats-ticket-time { display: block; color: #453476; margin-top: 2px; font-size: .72rem; font-weight: 740; }
 .stats-express { color: #453476; }
+.stats-express > span { white-space: nowrap; }
 .stats-variant { text-wrap: balance; }
 .stats-row-summary td > span { display: block; text-wrap: pretty; }
 .stats-row-summary small { display: block; margin-top: 4px; border-left: 3px solid #aa631d; border-radius: 3px; padding: 4px 6px; color: #673512; background: #fff3dd; font-size: .765rem; font-weight: 650; }

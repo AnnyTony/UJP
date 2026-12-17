@@ -1,5 +1,5 @@
 // Tăng phiên bản khi đổi tài nguyên thuộc phần lõi.
-const VERSION = "3.11.7";
+const VERSION = "3.12";
 const SCOPE = self.registration.scope;
 const PREFIX = "ujp-usj:" + new URL(SCOPE).pathname + ":";
 const SHELL = PREFIX + "shell-" + VERSION;

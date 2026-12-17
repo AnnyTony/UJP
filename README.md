@@ -1,6 +1,6 @@
 # Giáng sinh ở USJ
 
-PWA tiếng Việt v3.11.7 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
+PWA tiếng Việt v3.12 cho chuyến đi Universal Studios Japan ngày **25/12/2026**. Mọi tệp phục vụ trực tiếp từ thư mục gốc. [Mở bản GitHub Pages](https://annytony.github.io/UJP/)
 
 ## Triển khai qua HTTPS
 
@@ -10,7 +10,7 @@ PWA tiếng Việt v3.11.7 cho chuyến đi Universal Studios Japan ngày **25/1
 
 ## Sử dụng trong công viên
 
-1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.11.7** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
+1. Mở app khi có mạng và chờ thấy **Dùng được khi mất mạng**. Trên Android/Chrome, chọn **Cài trên thiết bị** hoặc dùng menu trình duyệt. Trong Safari, nút **Cài trên iPhone** mở hướng dẫn thêm UJP vào màn hình chính. Xem **v3.12** ở chân trang. Khi có nút **Đã tải bản mới**, bấm để tải lại sau khi đã lưu giờ đang nhập.
 2. Vào **Chuẩn bị** để kiểm tra vé QR, bản in, pin dự phòng, điểm hẹn và lịch diễn. Chọn **A** để xem diễu hành, sau đó đi Minion → Hollywood → Gramercy → JAWS. Tự bấm **B** khi mưa hoặc diễu hành bị hủy. Tuyến B dành chỗ cho một show ngắn ở Hollywood. Nếu xếp hàng và xem trọn suất sẽ muộn giờ rời khu, app gợi ý nghỉ chân trước khi tới Minion. Mỗi lượt ghé có số theo thứ tự tuyến và tiến độ riêng.
 3. Mở **Chỉnh giờ vé và show** để nhập giờ diễn và giờ vé Nintendo tối theo giờ Nhật. Lịch API chỉ điền mặc định nếu có suất đúng ngày 25/12. Giờ nhập tay luôn được ưu tiên. Tự lấy vé Nintendo tối trong app USJ. Xem và đối chiếu lịch diễn 15–18/12. [Lịch công viên USJ](https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2)
 4. Bấm **Đã tới** để lưu giờ tới và giữ nguyên điểm đang đi. Bấm **Đã xong** để lưu giờ hoàn thành và tính lại lịch còn lại. **Đã qua** có bộ đếm riêng. Nếu giờ xong vượt qua khung Express, app nêu rõ vé nào đã hết hạn và cho giữ vé còn hạn. Hai nút nằm ở khung **Điểm tiếp theo** và trong chi tiết từng điểm, hiển thị giờ sẽ lưu. Đến ngày đi, app tự lấy giờ Nhật hiện tại. Trước ngày đi, app ưu tiên giờ giả lập nếu đã bật, sau đó dùng giờ dự kiến. Có thể chọn **Dùng giờ Nhật hiện tại** để thử ghi giờ thật. Mở chi tiết điểm để nhập hoặc sửa từng mốc. Ô chờ Express là tùy chọn.
@@ -45,6 +45,15 @@ UJP tự tải và lưu mẫu khi mở ứng dụng có mạng. Bảng đánh d�
 **Ngày thường** và **Ngày lễ đông** dùng mẫu đã thu. Bốn khung giờ Nhật cố định là Sáng 08:00–11:00, Trưa 11:00–14:00, Chiều 14:00–17:00 và Tối 17:00–22:00. Trong **Hôm nay**, ô **Bây giờ** dùng phút chờ trực tiếp, dòng **Các ngày trước thường** lấy mức lịch sử, và ô khung sau ghi `~` trước số dự đoán. Khi gợi ý chờ, app nêu cả khung sắp tới có dự đoán và khung có thời gian chờ ngắn nhất nếu hai khung khác nhau. Khi thiếu mẫu giờ hiện tại, dự đoán có thể dùng mẫu giờ gần nhất trong vòng 2 giờ. Viền 🎫 đánh dấu khung vé hoặc khung dự kiến dùng vé Express linh hoạt. Số Express là ước tính. [Dữ liệu tổng hợp của UJP](https://raw.githubusercontent.com/AnnyTony/UJP/stats-data/wait-history.json) · [ThemeParks.wiki](https://themeparks.wiki/)
 
 Bộ thu lưu mẫu mỗi 15 phút trong khung 08:00–21:59 giờ Nhật từ 11 đến 24/12. Cloudflare kích hoạt GitHub Actions khi thiếu lượt. Lỗi API hoặc lỗi ghi nhánh `stats-data` hiện là lần chạy thất bại trong Actions.
+
+### Thay đổi ở v3.12
+
+- **Giờ phải rời chỗ** ở đầu Lịch trình tính thời gian đi bộ theo mức đông và thêm 3 phút đệm. Mốc đến là cổng Nintendo lúc 10:20, giữ chỗ diễu hành 13:45, Minion Park 15:00 và giữ chỗ Giáng sinh 17:15. Giờ giữ chỗ đi theo giờ diễn đã cập nhật. Nintendo chuyển mục tiêu sang 10:15 khi dùng B, Mario Kart chờ từ 150 phút hoặc Mine Cart từ 200 phút. Xanh khi còn hơn 20 phút, vàng từ 5 đến 20 phút, đỏ khi còn dưới 5 phút.
+- **Vị trí** ưu tiên GPS trong công viên với sai số tối đa 100 m. Khi thiếu GPS, app dùng điểm đã tới, chặng vừa xong hoặc vị trí theo lịch để xem trước. Trước ngày đi, dùng **Dùng giờ Nhật hiện tại** hoặc giờ giả lập để thử cảnh báo theo phút.
+- **Express** là khoảng ước tính từ hàng thường. Mức thấp bằng 14% giới hạn trong 10–25 phút, mức cao bằng 24% giới hạn trong 15–40 phút. Làm tròn từng đầu đến phút. Số phút tiết kiệm lấy hàng thường trừ mức chờ Express cao nhất. API không đo trực tiếp làn Express.
+- **Nintendo** có phần tính riêng khi chờ lâu, giữ nguyên thời lượng lịch gốc và giờ ghi nhanh. App dự trù 5 phút qua cổng, tăng lên 8 hoặc 10 phút khi hàng thường dài nhất của ba trò chạm 150 hoặc 180 phút. Mỗi trò cộng thời gian chờ cao nhất và thời gian chơi 12, 8, 6 phút theo thứ tự Mario Kart, Yoshi, Mine Cart. Khi thiếu số, phần mô phỏng dùng mẫu hàng thường 155, 105, 170 phút từ dữ liệu đến sáng 17/12.
+- **Mốc bỏ Yoshi** lùi từ 11:45, trừ 5 phút sang Donkey Kong, 8 phút chơi, mức chờ cao nhất của Yoshi và 2 phút đi trong khu. Gia đình tự quyết định. Khi trò tạm dừng, giữ QR và hỏi nhân viên.
+- **Đã vào hàng** ở thẻ Nintendo và Donkey Kong ghi giờ bằng một chạm, độc lập với **Đã chơi** và **Đã xong**. Khi chưa ghi, app nhắc lúc 10:50 cho Mario Kart và 11:45 cho Mine Cart. Chạm cảnh báo để đến đúng thẻ.
 
 ### Thay đổi ở v3.11.7
 

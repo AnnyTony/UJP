@@ -195,6 +195,12 @@
               <button id="open-wishlist" class="button route-button" type="button">Trò muốn chơi</button>
             </div>
           </div>
+          <section id="leave-by" class="leave-by" aria-label="Giờ cần rời chỗ" aria-live="polite" hidden>
+            <div class="leave-head"><strong id="leave-target"></strong><span id="leave-goal"></span></div>
+            <div class="leave-main"><strong id="leave-time"></strong><span id="leave-origin"></span></div>
+            <div class="leave-foot"><span id="leave-walk"></span><strong id="leave-advice"></strong></div>
+          </section>
+          <p id="nintendo-notice" class="chain-note" role="status" hidden></p>
           <section class="timeline-tools" aria-label="Giờ tới cổng và các mốc trong ngày">
             <details id="advanced-tools" class="advanced-tools">
               <summary>Tùy chỉnh nâng cao</summary>
@@ -233,6 +239,7 @@
               </div>
             </div>
           </section>
+          <p class="queue-source">Express ước tính từ hàng thường. API không đo trực tiếp. Mốc vào hàng dưới đây tính theo mức chờ cao nhất.</p>
           <ol id="timeline-list" class="timeline-list"></ol>
           <section class="alternatives" aria-labelledby="alternatives-title">
             <h2 id="alternatives-title">Trò ngoài Express</h2>
@@ -365,6 +372,7 @@
             <h2 id="live-title">Giờ chờ trong công viên</h2>
             <p id="wait-progress" class="wait-progress" role="status"></p>
             <p id="live-summary" class="data-source" role="status"></p>
+            <p class="data-source">Express ước tính từ hàng thường. API không đo trực tiếp. Phút tiết kiệm tính theo mức chờ cao nhất.</p>
             <p id="crowd-estimate" hidden></p>
           </header>
           <div class="wait-agenda" aria-label="Mốc giờ sắp tới">
@@ -417,7 +425,7 @@
     </div>
 
     <footer class="page-footer">
-        <span id="app-version">v3.11.7</span>
+        <span id="app-version">v3.12</span>
       <button id="share-schedule" type="button" class="button">Chia sẻ lịch</button>
       <button id="install" type="button" class="button" hidden>Cài trên thiết bị</button>
       <button id="install-ios" type="button" class="button" hidden>Cài trên iPhone</button>

@@ -292,7 +292,7 @@ const WaitStats = (() => {
       && (view.date > TRIP_DATE || (view.date === TRIP_DATE && view.minute > ticket.end));
   }
 
-  function ticketWait(ride, ticket, view, ratio) {
+  function ticketWait(ride, ticket, view) {
     const hour = Math.floor(ticket.start / 60);
     const sample = ride.hours[code(hour)];
     const today = view.mode === "forecast";
@@ -303,14 +303,14 @@ const WaitStats = (() => {
     const fallback = today && value === null;
     const minutes = fallback ? sample?.wMedian : value;
     const normal = minutes == null ? null : roundMinutes(minutes);
-    const express = normal === null ? null : roundMinutes(Schedule.estimateExpress(normal, ratio));
+    const express = Schedule.expressQueueRange(normal);
     return { hour, normal, express, fallback, atClosing, predicted: today && !fallback };
   }
 
-  function rowCells(ride, columns, readCell, view, expressWindow, ratio) {
+  function rowCells(ride, columns, readCell, view, expressWindow) {
     const today = view.mode === "forecast";
     const actual = today && columns.some(column => column.phase === "current") ? currentWait(ride, view) : null;
-    const estimate = expressWindow && ticketWait(ride, expressWindow, view, ratio);
+    const estimate = expressWindow && ticketWait(ride, expressWindow, view);
     return columns.map(column => {
       const past = today && column.phase === "past";
       const current = today && column.phase === "current";
@@ -355,13 +355,14 @@ const WaitStats = (() => {
     if (jaws) {
       const early = ticket.start >= 18 * 60 && !(view.date === TRIP_DATE && view.minute >= 18 * 60);
       const ask = early ? "Hỏi nhân viên trước 18:00." : "Hỏi nhân viên trước khi xếp hàng.";
-      const condition = express === null || atClosing ? "" : " Nếu Express dùng được thì chờ ~" + express + "′.";
+      const condition = express === null || atClosing ? "" : " Nếu Express dùng được, ước tính " + Schedule.expressLabel(express) + ".";
       return { title, status, detail: regular + "." + condition,
         note: "Choice B cho Red Alert chưa được xác nhận. " + ask };
     }
     if (normal === null || atClosing) return { title, status, detail: regular + "." };
-    const saved = roundMinutes(normal - express);
-    return { title, detail: regular + " · Express ~" + express + "′", status, saved,
+    // Take the longer Express wait, without rounding savings up.
+    const saved = normal - express.max;
+    return { title, detail: regular + " · Express ước tính " + Schedule.expressLabel(express), status, saved,
       saving: saved > 0 ? "Tiết kiệm ~" + saved + "′" : "Chưa thấy lợi thế" };
   }
 
@@ -439,18 +440,18 @@ const WaitStats = (() => {
       if (estimate?.normal == null || estimate.atClosing) {
         return [jaws ? "Red Alert · Hỏi nhân viên về Choice B" : verdict.status || verdict.detail];
       }
-      const { normal, express, fallback } = estimate;
+      const { normal, fallback } = estimate;
+      const express = Schedule.expressLabel(estimate.express);
       const saved = verdict.saved > 0 && !verdict.status && !ticket.flexible;
       const prefix = fallback ? "Theo mẫu" : view.mode === "holiday" ? "Khi đông" : "Dự đoán";
       if (jaws) return [
-        prefix + " ~" + normal + "′ · Red Alert chưa rõ Choice B · Nếu được ~" + express + "′",
-        "Hàng thường ~" + normal + "′ · Red Alert nếu nhận Choice B ~" + express + "′",
-        "~" + normal + "′ · Red Alert nếu nhận Choice B ~" + express + "′",
+        prefix + " ~" + normal + "′ · Red Alert chưa rõ Choice B · Nếu được ~" + express,
+        "~" + normal + "′ · Red Alert nếu nhận Choice B ~" + express,
         "~" + normal + "′ · Red Alert chưa rõ Choice B"
       ];
       const when = ticket.flexible ? " lúc chơi" : " giờ vé";
       const shortTime = fallback ? "Mẫu" : ticket.flexible ? item.column.label : Schedule.clock(ticket.start);
-      const numbers = "~" + normal + "′ · Express ~" + express + "′";
+      const numbers = "~" + normal + "′ · Express ~" + express;
       const waits = " · Thường " + numbers;
       const saving = saved ? " · Tiết kiệm ~" + verdict.saved + "′" : "";
       const shorter = saved ? " · Bớt ~" + verdict.saved + "′" : "";
@@ -490,7 +491,7 @@ const WaitStats = (() => {
       if (!keys.has(key) || lines.has(key)) continue;
       const useHistory = !expressWindow && view.today?.reason;
       const cardView = useHistory ? USUAL_VIEW : view;
-      const cells = rowCells(ride, columns, blockStats, cardView, expressWindow, trip.ratio);
+      const cells = rowCells(ride, columns, blockStats, cardView, expressWindow);
       const text = cardLines(ride, cells, expressWindow, cardView);
       const source = cached || !navigator.onLine ? "Đã lưu · " : useHistory ? "Theo mẫu · " : "";
       if (text.length) lines.set(key, text.map(t => source + t));
@@ -520,7 +521,7 @@ const WaitStats = (() => {
     return row;
   }
 
-  function drawTable(id, columns, rides, readCell, view, ratio) {
+  function drawTable(id, columns, rides, readCell, view) {
     const head = node("thead");
     const headings = node("tr");
     const hourly = id === "stats-hour-table";
@@ -567,7 +568,7 @@ const WaitStats = (() => {
         title.append(name);
         body.append(title);
       }
-      const cells = rowCells(ride, timeline, readCell, view, expressWindow, ratio);
+      const cells = rowCells(ride, timeline, readCell, view, expressWindow);
       for (const { column, shown, actual, typicalMinutes, difference, days, past, predicted, ticket, golden, expressWait, redAlert } of cells) {
         const cell = node("td");
         const alertCell = !hourly && ride.key === "jaws" && column.key === "evening" && !past && !actual && !view.today?.reason;
@@ -615,7 +616,9 @@ const WaitStats = (() => {
           cell.append(mark);
         }
         if (expressWait !== null) {
-          const estimate = node("span", "Express ~" + expressWait + "′");
+          const estimate = node("span", "Express ");
+          estimate.append(node("span", "~" + Schedule.expressLabel(expressWait)));
+          estimate.title = "Ước tính từ hàng thường. API không đo trực tiếp Express.";
           estimate.className = "stats-express";
           cell.append(estimate);
         }
@@ -635,7 +638,7 @@ const WaitStats = (() => {
           : expressWindow.flexible ? ", dự kiến dùng Express linh hoạt lúc " + hourLabel(ticket.hour)
           : ", có khung vé Express " + Schedule.clock(expressWindow.start) + "–" + Schedule.clock(expressWindow.end);
         cell.setAttribute("aria-label", column.label + ", " + regularLabel + (baseline.length ? ", " + baseline.join(", ") : "")
-          + ticketLabel + (expressWait === null ? "" : ", Express ước tính " + expressWait + " phút")
+          + ticketLabel + (expressWait === null ? "" : ", Express ước tính từ hàng thường " + Schedule.expressLabel(expressWait))
           + (redAlertLabel ? ", " + redAlertLabel : "") + (golden ? ", giờ chờ thấp hơn thường lệ" : ""));
         row.append(cell);
       }
@@ -694,7 +697,7 @@ const WaitStats = (() => {
     const columns = HOURS.map(start => ({ start, end: start + 1, phase: columnPhase({ start, end: start + 1 }, view.minute) }));
     const candidates = trip.candidates.filter(place => rides.has(place.key)).map(place => {
       const ride = rides.get(place.key);
-      const hours = rowCells(ride, columns, hourStats, view, null, trip.ratio).filter(cell => cell.shown !== null);
+      const hours = rowCells(ride, columns, hourStats, view, null).filter(cell => cell.shown !== null);
       const peak = hours.reduce((top, cell) => !top || cell.shown > top.shown ? cell : top, null);
       return { place, ride, hours, peak };
     });
@@ -849,10 +852,10 @@ const WaitStats = (() => {
     byId("stats-empty").textContent = "Chưa có mẫu cho các trò trong tuyến.";
     byId("stats-table").hidden = !rows.length;
     byId("stats-hourly").hidden = !rows.length;
-    drawTable("stats-table", BLOCKS, rows, blockStats, view, trip.ratio);
+    drawTable("stats-table", BLOCKS, rows, blockStats, view);
     if (byId("stats-hourly").open) {
       const columns = HOURS.map(hour => ({ label: hourLabel(hour), start: hour, end: hour + 1 }));
-      drawTable("stats-hour-table", columns, rows, hourStats, view, trip.ratio);
+      drawTable("stats-hour-table", columns, rows, hourStats, view);
     } else byId("stats-hour-table").replaceChildren();
   }
 
@@ -885,7 +888,7 @@ const WaitStats = (() => {
       button.setAttribute("aria-pressed", String(button.dataset.statsMode === view.selected));
     }
     const note = byId("stats-mode-note");
-    byId("stats-reading-note").textContent = "Số lớn là phút chờ hàng thường. Express là ước tính."
+    byId("stats-reading-note").textContent = "Số lớn là hàng thường. Express ước tính từ hàng thường, API không đo trực tiếp. Phút tiết kiệm tính theo mức chờ Express cao nhất."
       + (view.mode === "forecast" && view.date !== TRIP_DATE ? " Giờ vé theo lịch 25/12." : "");
     note.dataset.unavailable = String(Boolean(view.today?.reason));
     const nowText = "Bây giờ " + time + " giờ Nhật.";

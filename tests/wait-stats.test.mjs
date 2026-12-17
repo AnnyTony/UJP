@@ -20,7 +20,7 @@ const { BLOCKS, rowCells, expressTimes, conclusion, historicalConclusion, settin
 const usual = { mode: "usual", field: "wMedian", factor: 1 };
 const holiday = { ...usual, mode: "holiday", field: "p75" };
 const cells = (numbers, ticket, columns = BLOCKS, ride = {}, view = usual) => rowCells(ride, columns,
-  (_, col) => ({ minutes: numbers[columns.indexOf(col)], days: 5 }), view, ticket, 0.2);
+  (_, col) => ({ minutes: numbers[columns.indexOf(col)], days: 5 }), view, ticket);
 const sample = (key, hour, wMedian, p75 = wMedian) => ({
   key, hours: { [hour]: { wMedian, p75, days: 5 } }
 });
@@ -51,7 +51,7 @@ test("Thẻ Bản đồ lấy giờ bắt đầu vé, cùng số với kết lu�
     const summary = conclusion(ride, row, ticket, view);
     for (const line of WaitStats.cardLines(ride, row, ticket, view)) {
       assert.ok(line.includes(view === usual ? "~115′" : "~130′"));
-      assert.ok(line.includes("Express ~25′"));
+      assert.ok(line.includes(view === usual ? "Express ~16–28′" : "Express ~18–31′"));
       assert.ok(line.includes("~" + summary.saved + "′"));
     }
   }
@@ -78,16 +78,17 @@ test("Bốn vé hẹn giờ chỉ đánh dấu khung và giờ bắt đầu, k�
     assert.equal(marked[0].shown, 115);
     const result = conclusion(ride, row, t, usual);
     assert.equal(result.title, "Vé nhà mình " + start + "–" + end);
-    assert.equal(result.saving, "Tiết kiệm ~" + (marked[0].shown - marked[0].expressWait) + "′");
+    assert.equal(result.saving, "Tiết kiệm ~87′");
+    assert.equal(marked[0].expressWait.max, 28);
     assert.ok(result.detail.includes("quanh " + start + " khoảng 115′"));
-    assert.equal(conclusion(ride, cells([100, 175, 55, 10], t, BLOCKS, ride, holiday), t, holiday).saving, "Tiết kiệm ~100′");
+    assert.equal(conclusion(ride, cells([100, 175, 55, 10], t, BLOCKS, ride, holiday), t, holiday).saving, "Tiết kiệm ~95′");
   }
 });
 
 test("Express linh hoạt theo lịch A/B, Mayhem không nhận giờ đóng vé của Villain-Con", () => {
   for (const [key, start, band, saving] of [
-    ["forbidden", "12:14", "Trưa", 40], ["mayhem", "15:10", "Chiều", 45],
-    ["forbidden", "14:00", "Chiều", 40]
+    ["forbidden", "12:14", "Trưa", 35], ["mayhem", "15:10", "Chiều", 40],
+    ["forbidden", "14:00", "Chiều", 35]
   ]) {
     const t = ticketFor(key, start);
     assert.ok(t.flexible);
@@ -165,7 +166,7 @@ test("Thiếu mẫu đúng giờ vé hoặc hàng thường quá ngắn không �
   assert.match(result(null).detail, /Chưa có mẫu quanh 10:30/);
   assert.equal(result(null).saving, undefined);
   assert.doesNotMatch(result(0).saving, /Tiết kiệm/);
-  assert.equal(result(155).saving, "Tiết kiệm ~130′");
+  assert.equal(result(155).saving, "Tiết kiệm ~118′");
 });
 
 test("Ngoài giờ kể cả khi mất mạng, Hôm nay tự dùng mẫu cũ và trở lại đúng giờ mở", () => {
