@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T11:12:28.635Z",
+ "updatedAt": "2026-12-17T11:27:30.332Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -621,7 +621,7 @@
     "20": {
      "wMedian": 38,
      "p75": 40,
-     "min": 30,
+     "min": 25,
      "max": 65,
      "days": 6,
      "sampleDates": [
@@ -4293,7 +4293,7 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 30,
+     "wMedian": 28,
      "p75": 33,
      "min": 25,
      "max": 35,
@@ -4306,7 +4306,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.44,
+     "relRatio": 0.41,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
