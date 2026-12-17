@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T05:12:28.334Z",
+ "updatedAt": "2026-12-17T05:27:27.245Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -2343,7 +2343,7 @@
     },
     "14": {
      "wMedian": 90,
-     "p75": 95,
+     "p75": 90,
      "min": 70,
      "max": 100,
      "days": 6,
@@ -4881,7 +4881,7 @@
   "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306": {
    "key": "blast",
    "name": "Illumination’s Villain-Con Minion Blast",
-   "dayMedian": 39,
+   "dayMedian": 38,
    "bestHour": "21",
    "worstHour": "15",
    "blocks": {
@@ -4925,7 +4925,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.98,
+     "relRatio": 1.01,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4944,7 +4944,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.85,
+     "relRatio": 0.88,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4964,7 +4964,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.16,
+     "relRatio": 1.2,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -4984,13 +4984,13 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.07,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
     },
     "14": {
-     "wMedian": 40,
+     "wMedian": 38,
      "p75": 85,
      "min": 35,
      "max": 90,
@@ -5003,7 +5003,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.01,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5022,7 +5022,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.42,
+     "relRatio": 1.47,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5041,7 +5041,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.29,
+     "relRatio": 1.33,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5060,7 +5060,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.16,
+     "relRatio": 1.2,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5079,7 +5079,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.85,
+     "relRatio": 0.88,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5097,7 +5097,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.16,
+     "relRatio": 1.2,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
@@ -5115,7 +5115,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.52,
+     "relRatio": 0.53,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
@@ -5130,7 +5130,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.34,
+     "relRatio": 0.35,
      "downDays": 0,
      "observedDays": 2,
      "downRate": 0
@@ -5149,7 +5149,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.39,
+     "relRatio": 0.4,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5168,7 +5168,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.34,
+     "relRatio": 0.35,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5280,7 +5280,7 @@
     "14": {
      "wMedian": 43,
      "p75": 50,
-     "min": 35,
+     "min": 40,
      "max": 60,
      "days": 6,
      "sampleDates": [
@@ -5835,7 +5835,7 @@
     "14": {
      "wMedian": 180,
      "p75": 190,
-     "min": 150,
+     "min": 155,
      "max": 195,
      "days": 6,
      "sampleDates": [
@@ -6020,7 +6020,7 @@
      "golden": false
     },
     "afternoon": {
-     "wMedian": 20,
+     "wMedian": 18,
      "p75": 50,
      "days": 7,
      "golden": false
@@ -6112,7 +6112,7 @@
      "downRate": 0
     },
     "14": {
-     "wMedian": 20,
+     "wMedian": 18,
      "p75": 50,
      "min": 15,
      "max": 65,
@@ -6125,7 +6125,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1,
+     "relRatio": 0.9,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
