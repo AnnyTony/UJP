@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T11:27:30.332Z",
+ "updatedAt": "2026-12-17T11:42:31.671Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -621,7 +621,7 @@
     "20": {
      "wMedian": 38,
      "p75": 40,
-     "min": 25,
+     "min": 20,
      "max": 65,
      "days": 6,
      "sampleDates": [
@@ -4067,7 +4067,7 @@
    "key": "dinosaur",
    "name": "The Flying Dinosaur",
    "dayMedian": 68,
-   "bestHour": "21",
+   "bestHour": "20",
    "worstHour": "16",
    "blocks": {
     "morning": {
@@ -4293,7 +4293,7 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 28,
+     "wMedian": 25,
      "p75": 33,
      "min": 25,
      "max": 35,
@@ -4306,7 +4306,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.41,
+     "relRatio": 0.37,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
