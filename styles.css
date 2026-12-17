@@ -313,6 +313,11 @@ input[type="time"] { display: block; min-height: 44px; width: 100%; min-width: 0
 .queue-toggle { background: #fff; border: 1px solid #b7c8db; border-radius: 8px; display: flex; align-items: center;
   justify-content: center; gap: 7px; margin-top: 4px; min-height: 44px; width: 100%; font-weight: 690; cursor: pointer; }
 .queue-toggle input { margin: 0; width: 18px; height: 18px; accent-color: #11654b; }
+.queue-toggle:has(input:checked) { background: #e5f5ee; border-color: #7cb89b; color: #145c45; }
+.queue-toggle time { font-variant-numeric: tabular-nums; font-weight: 750; }
+#detail-queues { display: grid; gap: 4px; margin-block: 8px 12px; font-size: .85rem; }
+#detail-queues .queue-toggle { margin: 0; justify-content: flex-start; padding: 6px 10px; color: #233852; }
+#detail-queues time { margin-left: auto; color: #145c45; }
 .chain-note { padding: 6px 8px; border-radius: 7px; font-size: .8rem; line-height: 1.4; font-weight: 650; color: #744210; background: #fff0cf; }
 #nintendo-notice { margin: 0 14px 10px; }
 .timeline-list { list-style: none; margin: 0; padding: 0 17px 17px; display: grid; gap: 7px; }

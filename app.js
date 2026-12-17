@@ -1171,8 +1171,8 @@ function activityRow(key, open = false) {
   const config = WISHLIST[key];
   if (config?.thrill === true) title.append(element("span", "ride-caution ride-danger", "Mạo hiểm"));
   if (config?.caution) title.append(element("span", "ride-caution", config.caution));
-  if (config?.restrictedArea === "nintendo" || EXTRA_PLACES.get("extra:" + key)?.restrictedArea === "nintendo"
-      || STOPS.some(stop => stop.restrictedArea === "nintendo" && stop.activities?.includes(key))) {
+  if (!Schedule.NINTENDO_KEYS.includes(key) && (config?.restrictedArea === "nintendo"
+      || EXTRA_PLACES.get("extra:" + key)?.restrictedArea === "nintendo")) {
     title.append(element("span", "ride-caution", NINTENDO_LOCKED));
   }
   item.append(title);
@@ -2372,6 +2372,7 @@ function openDetail(visit, trigger, activity = "") {
   renderDetailNearby();
   $("detail-note").value = state.notes[visit.key] ?? "";
   renderDetailLive();
+  refreshTripAdvice();
   $("stop-dialog").showModal();
   $("detail-scroll").scrollTop = 0;
 }
@@ -2483,6 +2484,8 @@ function closeDetail() {
   const target = detailTrigger?.isConnected && detailTrigger.getClientRects().length ? detailTrigger : sameCard ?? fallback;
   target?.focus({ preventScroll: true });
   detail = null;
+  $("detail-queues").replaceChildren();
+  $("detail-queues").hidden = true;
   detailTrigger = null;
   detailActivity = "";
 }
@@ -3121,8 +3124,12 @@ function queueDay() {
   return (state.simulatedTime ? "sim:" : "") + Live.jstDate();
 }
 
-function departureOrigin(now, preview, entered) {
-  const gps = gpsOrigin(gpsPosition ?? (Date.now() - guidance?.fixAt < 60000 ? guidance.fix : null));
+function adviceGps() {
+  return gpsOrigin(gpsPosition ?? (Date.now() - guidance?.fixAt < 60000 ? guidance.fix : null));
+}
+
+function departureOrigin(now, entered, destination) {
+  const gps = adviceGps();
   if (gps) return gps;
   const last = fallbackOrigin();
   const confirmed = Schedule.minutes(state.finished[last.key]?.time) || 0;
@@ -3134,19 +3141,15 @@ function departureOrigin(now, preview, entered) {
   if (located) return located.visit;
   if (state.adjustment?.rescue && state.adjustment.start >= confirmed) {
     const start = visits.find(v => v.key === state.adjustment.fromKey);
-    if (start) return start;
+    if (start && isPending(start) && !start.forecast?.excluded) return start;
   }
-  // At 0/11 distinguish the planned starting point from a recorded position.
-  if (!state.done.length) {
-    const baseline = baselineSchedule().rows.find(row => row.key === "2");
-    const planned = visits.find(v => v.key === "2" && isPending(v) && !v.forecast?.excluded
-      && (preview || (Math.min(baseline?.start ?? Infinity, v.forecast?.start ?? Infinity) <= now && now <= v.forecast?.end)));
-    if (planned) return planned;
-  }
-  return last;
+  // Only the departure reminder projects ahead. Navigation still starts at the last known stop.
+  const index = visits.findIndex(v => v.key === destination);
+  const planned = index > 0 && visits.slice(0, index).findLast(v => isPending(v) && !v.forecast?.excluded);
+  return planned || last;
 }
 
-function departureCard(origin, now, preview, chain, factor) {
+function departureCard(now, preview, chain, factor, entered) {
   const panel = $("leave-by");
   const direct = chain.cutoff != null && now > chain.cutoff && !chain.urgent;
   const pending = direct ? "mine" : Schedule.NINTENDO_KEYS.find(key => chain.rows[key] && !chain.rows[key].queued);
@@ -3179,6 +3182,7 @@ function departureCard(origin, now, preview, chain, factor) {
   panel.hidden = !anchors.length;
   if (!anchors.length) return;
   const { visit, target, event } = anchors[0];
+  const origin = departureOrigin(now, entered, visit.key);
   const { walk, meters, leave, remaining, buffer, level } = Schedule.leaveBy(origin, visit, target, now, factor);
   const here = origin.key === visit.key || (origin.fromGPS && meters <= 25);
   const place = origin.fromGPS ? "vị trí GPS" : (origin.number ? "#" + origin.number + " " : "") + origin.shortName;
@@ -3196,7 +3200,45 @@ function departureCard(origin, now, preview, chain, factor) {
   setText("leave-advice", (event ? "Tới " : "Tới cổng ") + Schedule.clock(target));
 }
 
-function queueStep(key, row, now, preview, stopped, blocked) {
+function canRecordQueue(key, inNintendo) {
+  return Boolean(state.arrived["3"] || (key === "mine" && state.arrived["4"]) || inNintendo);
+}
+
+function queueToggle(key, { entered, now, preview, inNintendo }) {
+  const recorded = entered[key] != null;
+  if (!recorded && !canRecordQueue(key, inNintendo)) return null;
+  const toggle = element("label", "queue-toggle");
+  const input = element("input", "");
+  input.type = "checkbox";
+  input.dataset.queueRide = key;
+  input.checked = recorded;
+  input.addEventListener("change", () => {
+    // Rehearsal uses the same clock as the itinerary. On the trip, sample JST at the tap.
+    if (input.checked) state.queuedAt[key] = { time: Schedule.clock(preview ? now : clockMinute()), day: queueDay() };
+    else delete state.queuedAt[key];
+    saveState();
+    refreshTripAdvice();
+    updateExpress(Date.now());
+  });
+  toggle.append(input, "Đã vào hàng " + QUEUE_NAMES[key]);
+  if (recorded) toggle.append(element("time", "", Schedule.clock(entered[key])));
+  return toggle;
+}
+
+function renderDetailQueues(context) {
+  const panel = $("detail-queues");
+  const keys = detail?.key === "3" ? Schedule.NINTENDO_KEYS : detail?.key === "4" ? ["mine"] : [];
+  const available = keys.filter(key => !context.omitted.includes(key) && !state.playedRides.includes(key));
+  panel.hidden = !available.length;
+  if (panel.hidden) return;
+  const focus = panel.contains(document.activeElement) && document.activeElement.dataset.queueRide;
+  const toggles = available.map(key => queueToggle(key, context)).filter(Boolean);
+  panel.replaceChildren(...(toggles.length ? toggles
+    : [element("p", "data-source", "Bấm Đã tới để ghi giờ vào hàng khi GPS yếu hoặc đang tắt.")]));
+  if (focus) panel.querySelector('[data-queue-ride="' + focus + '"]')?.focus({ preventScroll: true });
+}
+
+function queueStep(key, row, context, stopped, blocked) {
   const step = element("div", "queue-step");
   const label = row.margin < 0 ? "Trễ " + -row.margin + "′" : "Dư " + row.margin + "′";
   step.dataset.level = stopped || blocked ? "paused" : row.margin < 5 ? "urgent" : row.margin < 15 ? "soon" : "safe";
@@ -3204,27 +3246,13 @@ function queueStep(key, row, now, preview, stopped, blocked) {
   const timing = (row.queued ? "Đã vào " : "Vào ") + Schedule.clock(row.entry) + " · Xong " + Schedule.clock(row.finish);
   step.append(element("span", "", "Hạn " + Schedule.clock(row.deadline)
     + (stopped || blocked ? "" : " · " + timing)));
-  const starts = Schedule.minutes(BY_ID.get(key === "mine" ? 4 : 3).timedStart);
-  if (!preview && (row.queued || (!stopped && starts <= now))) {
-    const toggle = element("label", "queue-toggle");
-    const input = element("input", "");
-    input.type = "checkbox";
-    input.dataset.queueRide = key;
-    input.checked = row.queued;
-    input.addEventListener("change", () => {
-      if (input.checked) state.queuedAt[key] = { time: Schedule.clock(clockMinute()), day: queueDay() };
-      else delete state.queuedAt[key];
-      saveState();
-      refreshTripAdvice();
-      updateExpress(Date.now());
-    });
-    toggle.append(input, "Đã vào hàng " + QUEUE_NAMES[key]);
-    step.append(toggle);
-  }
+  const toggle = queueToggle(key, context);
+  if (toggle) step.append(toggle);
   return step;
 }
 
-function renderChain(chain, now, preview, saved) {
+function renderChain(chain, context, saved) {
+  const { now, preview } = context;
   const { rows, cutoff, stopped, urgent, earlyWarning, direct } = chain;
   const paused = stopped.length > 0;
   const pausedText = stopped.map(key => QUEUE_NAMES[key]).join(", ") + " tạm dừng. " + DOWN_ADVICE;
@@ -3253,7 +3281,7 @@ function renderChain(chain, now, preview, saved) {
     const content = [element("div", "queue-heading", title + source)];
     for (const key of keys) {
       const blocked = stopped.some(ride => Schedule.NINTENDO_KEYS.indexOf(ride) < Schedule.NINTENDO_KEYS.indexOf(key));
-      content.push(queueStep(key, rows[key], now, preview, stopped.includes(key), blocked));
+      content.push(queueStep(key, rows[key], context, stopped.includes(key), blocked));
     }
     if (paused) content.push(element("p", "chain-note", pausedText));
     else if (cutoff != null && id === 3) {
@@ -3284,20 +3312,23 @@ function refreshTripAdvice() {
     if (!visit || isDone(visit) || isSkipped(visit) || state.passed[visit.key] || !visit.activities.includes(key)
         || visit.deferred?.includes(key)) omitted.push(key);
     const record = state.queuedAt[key];
-    if (record?.day === day && Schedule.minutes(record.time) <= now && !preview) entered[key] = Schedule.minutes(record.time);
+    if (record?.day === day && (preview || Schedule.minutes(record.time) <= now)) entered[key] = Schedule.minutes(record.time);
     const live = Live.wait(ATTRACTIONS[key]);
     waits[key] = live.minutes;
     if (live.status === "DOWN") down.push(key);
   }
-  const origin = departureOrigin(now, preview, entered);
+  const gps = adviceGps();
+  const context = { now, preview, entered, omitted, inNintendo: Boolean(gps && Walkways.inNintendo(gps)) };
+  renderDetailQueues(context);
+  const origin = departureOrigin(now, entered, "3");
   const factor = walkFactor();
   const toMine = now > Schedule.minutes(BY_ID.get(3).timedEnd) || entered.yoshi || entered.mine
     || state.playedRides.includes("yoshi") || omitted.includes("yoshi");
   const walk = Walkways.minutes(origin, BY_ID.get(toMine ? 4 : 3), factor);
   const walkToMine = toMine ? walk : Walkways.minutes(origin, BY_ID.get(4), factor);
   const chain = Schedule.nintendoSequence({ now, walk, walkToMine, waits, entered, played: state.playedRides, down, omitted });
-  departureCard(origin, now, preview, chain, factor);
-  renderChain(chain, now, preview, !Live.isFresh() && Boolean(Live.fetchedAt()));
+  departureCard(now, preview, chain, factor, entered);
+  renderChain(chain, context, !Live.isFresh() && Boolean(Live.fetchedAt()));
 }
 
 function nearbyOrigin(coords = gpsPosition) {
@@ -4240,6 +4271,10 @@ function bindEvents() {
       showView("timeline");
       if ($(id).dataset.queue) {
         const row = $("chain-" + stop.key);
+        if (!row?.querySelector("[data-queue-ride]")) {
+          openDetail(stop, $(id));
+          return;
+        }
         requestAnimationFrame(() => row?.scrollIntoView({ block: "center" }));
         return;
       }

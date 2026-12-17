@@ -10,6 +10,44 @@ const { minutes, clock, expressQueueRange, expressLabel, targetGateArrival, leav
 const waits = { mario: 160, yoshi: 105, mine: 200 };
 const forecast = options => nintendoSequence({ now: minutes("09:30"), walk: 12, waits, ...options });
 
+// Nạp logic ứng dụng trước bước khởi tạo giao diện để kiểm tra trạng thái từng lần bấm.
+function trip() {
+  const app = readFileSync(new URL("../app.js", import.meta.url), "utf8").split("\nbindEvents();")[0];
+  return runInNewContext(scripts + "\n" + app + `
+    visits = STOPS.map(stop => ({ ...stop, key: String(stop.id) }));
+    ({ state, visits, canRecordQueue, fallbackOrigin, departureOrigin,
+       setGps(coords) { gpsPosition = coords; } })
+  `, { URL, URLSearchParams, location: new URL("https://example.org/UJP/"), localStorage: { getItem: () => null } });
+}
+
+test("Đã tới #3 mở ba trò dù GPS lệch, riêng #4 mở Mine Cart", () => {
+  const { state, canRecordQueue } = trip();
+  const buttons = gps => ["mario", "yoshi", "mine"].map(key => canRecordQueue(key, gps));
+  assert.deepEqual(buttons(false), [false, false, false]);
+  assert.deepEqual(buttons(true), [true, true, true]);
+  state.arrived["3"] = "10:20";
+  assert.deepEqual(buttons(false), [true, true, true]);
+  state.arrived = { "4": "11:30" };
+  assert.deepEqual(buttons(false), [false, false, true]);
+});
+
+test("Xong cổng vẫn dự tính rời Wonderland, giữ riêng gốc bản đồ và ưu tiên GPS đủ chính xác", () => {
+  const { state, visits, setGps, fallbackOrigin, departureOrigin } = trip();
+  const origin = () => departureOrigin(minutes("09:00"), {}, "3");
+  assert.equal(origin().key, "2");
+  state.done.push("1");
+  state.finished["1"] = { time: "08:15" };
+  assert.equal(fallbackOrigin().key, "1");
+  assert.equal(origin().key, "2");
+  const gate = { latitude: visits[0].lat, longitude: visits[0].lng };
+  setGps({ ...gate, accuracy: 100 });
+  assert.ok(origin().fromGPS);
+  setGps({ ...gate, accuracy: 101 });
+  assert.equal(origin().key, "2");
+  state.skipped.push("2");
+  assert.equal(origin().key, "1");
+});
+
 test("Express giữ khoảng ước tính, phân biệt thiếu số với hàng thường 0 phút", () => {
   for (const [wait, expected] of [[null, "—"], [-1, "—"], [NaN, "—"], [0, "10–15′"],
     [105, "15–25′"], [150, "21–36′"], [160, "22–38′"], [280, "25–40′"]]) {
