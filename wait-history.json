@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T03:42:27.521Z",
+ "updatedAt": "2026-12-17T03:57:28.570Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -750,7 +750,7 @@
     "12": {
      "wMedian": 38,
      "p75": 53,
-     "min": 20,
+     "min": 25,
      "max": 65,
      "days": 7,
      "sampleDates": [
@@ -2816,7 +2816,7 @@
      "golden": false
     },
     "midday": {
-     "wMedian": 27,
+     "wMedian": 28,
      "p75": 51,
      "days": 7,
      "golden": false
@@ -2874,7 +2874,7 @@
      "downRate": 0
     },
     "12": {
-     "wMedian": 23,
+     "wMedian": 25,
      "p75": 40,
      "min": 15,
      "max": 45,
@@ -2888,7 +2888,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.84,
+     "relRatio": 0.91,
      "downDays": 1,
      "observedDays": 7,
      "downRate": 0.14
@@ -4623,7 +4623,7 @@
     "12": {
      "wMedian": 75,
      "p75": 110,
-     "min": 50,
+     "min": 55,
      "max": 145,
      "days": 7,
      "sampleDates": [
@@ -5142,12 +5142,12 @@
   "d3c43748-0d52-4446-9231-c9f815901364": {
    "key": null,
    "name": "Hello Kitty's Ribbon Collection",
-   "dayMedian": 46,
+   "dayMedian": 45,
    "bestHour": "21",
    "worstHour": "19",
    "blocks": {
     "midday": {
-     "wMedian": 47,
+     "wMedian": 45,
      "p75": 62,
      "days": 7,
      "golden": false
@@ -5177,7 +5177,7 @@
       "2026-12-13",
       "2026-12-16"
      ],
-     "relRatio": 1.08,
+     "relRatio": 1.11,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -5196,13 +5196,13 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.86,
+     "relRatio": 0.89,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
     },
     "12": {
-     "wMedian": 48,
+     "wMedian": 45,
      "p75": 65,
      "min": 35,
      "max": 80,
@@ -5216,7 +5216,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -5235,7 +5235,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.97,
+     "relRatio": 1,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5253,7 +5253,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.08,
+     "relRatio": 1.11,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
@@ -5272,7 +5272,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.97,
+     "relRatio": 1,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5291,7 +5291,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.19,
+     "relRatio": 1.22,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5310,7 +5310,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.86,
+     "relRatio": 0.89,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5329,7 +5329,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.97,
+     "relRatio": 1,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -5347,7 +5347,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.19,
+     "relRatio": 1.22,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
@@ -5365,7 +5365,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.08,
+     "relRatio": 1.11,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
@@ -5380,7 +5380,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.65,
+     "relRatio": 0.67,
      "downDays": 0,
      "observedDays": 2,
      "downRate": 0
@@ -6469,13 +6469,13 @@
   "de53a85f-a692-4422-97fb-39fe130d406a": {
    "key": null,
    "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
-   "dayMedian": 10,
+   "dayMedian": 8,
    "bestHour": "14",
    "worstHour": "16",
    "blocks": {
     "midday": {
-     "wMedian": 10,
-     "p75": 15,
+     "wMedian": 9,
+     "p75": 14,
      "days": 4,
      "golden": false
     },
@@ -6494,15 +6494,15 @@
    },
    "hours": {
     "12": {
-     "wMedian": 10,
-     "p75": 10,
-     "min": 10,
-     "max": 10,
+     "wMedian": 8,
+     "p75": 8,
+     "min": 7.5,
+     "max": 7.5,
      "days": 1,
      "sampleDates": [
       "2026-12-17"
      ],
-     "relRatio": 1,
+     "relRatio": 1.07,
      "downDays": 0,
      "observedDays": 1,
      "downRate": 0
@@ -6518,7 +6518,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1,
+     "relRatio": 1.33,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -6534,7 +6534,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.5,
+     "relRatio": 0.67,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -6551,7 +6551,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1,
+     "relRatio": 1.33,
      "downDays": 0,
      "observedDays": 4,
      "downRate": 0
@@ -6568,7 +6568,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 2,
+     "relRatio": 2.67,
      "downDays": 0,
      "observedDays": 4,
      "downRate": 0
@@ -6585,7 +6585,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1,
+     "relRatio": 1.33,
      "downDays": 0,
      "observedDays": 4,
      "downRate": 0
@@ -6602,7 +6602,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.5,
+     "relRatio": 0.67,
      "downDays": 0,
      "observedDays": 4,
      "downRate": 0
@@ -6618,7 +6618,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.5,
+     "relRatio": 0.67,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -6634,7 +6634,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.5,
+     "relRatio": 0.67,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
