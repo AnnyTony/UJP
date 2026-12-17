@@ -2,7 +2,7 @@
 // Runs in GitHub Actions (schedule + workflow_dispatch + push to this script/workflow).
 // Data lives on the orphan branch `stats-data` (never on main):
 //   daily/YYYY-MM-DD.json  - raw valid samples per ride x JST hour (+ hadDown flag)
-//   wait-history.json      - aggregated stats the UJP app lazy-loads
+//   wait-history.json      - aggregate and rolling backtest for cards and statistics
 // Rules (plan-cuoi-tab-thong-ke.md):
 //   - Only record waitTime when status === "OPERATING" and typeof waitTime === "number".
 //     NEVER write 0 for DOWN / CLOSED / null / network error.
@@ -13,6 +13,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const API_URL = "https://api.themeparks.wiki/v1/entity/47f61fac-7586-41ac-ae80-61c9257cf33e/live";
 const DATA_BRANCH = "stats-data";
@@ -95,8 +96,40 @@ function readJson(path) {
   try { return JSON.parse(readFileSync(path, "utf8")); } catch { return null; }
 }
 
+// Each entry is a single ride/hour/day, already merged across JAWS variants.
+// Score before inserting the day's observation. No future samples or live factor.
+function backtest(rides, days) {
+  const eligible = new Set(days.slice(3));
+  const tested = new Set();
+  let points = 0, absoluteError = 0, within15 = 0, within30 = 0;
+  for (const ride of rides.values()) {
+    for (const entries of Object.values(ride.hours)) {
+      const previous = [];
+      for (const entry of entries) {
+        if (entry.down || entry.median === null) continue;
+        if (eligible.has(entry.date) && previous.length >= 2) {
+          const prediction = Math.round(weightedQuantile(previous, 0.5));
+          const error = Math.abs(prediction - entry.median);
+          absoluteError += error;
+          if (error <= 15) within15++;
+          if (error <= 30) within30++;
+          points++;
+          tested.add(entry.date);
+        }
+        previous.push([entry.median, entry.weight]);
+      }
+    }
+  }
+  return {
+    maeMinutes: points ? Math.round(absoluteError / points) : null,
+    within15Pct: points ? Math.round(100 * within15 / points) : null,
+    within30Pct: points ? Math.round(100 * within30 / points) : null,
+    points, testDays: days.filter(date => tested.has(date))
+  };
+}
+
 // ---- aggregation: daily/*.json -> wait-history.json ----
-function aggregate(dataDir, { keys, jawsRedAlertId }) {
+export function aggregate(dataDir, { keys, jawsRedAlertId } = loadCatalog()) {
   const dailyDir = join(dataDir, "daily");
   const files = existsSync(dailyDir) ? readdirSync(dailyDir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort() : [];
   const days = [];
@@ -149,6 +182,7 @@ function aggregate(dataDir, { keys, jawsRedAlertId }) {
     updatedAt: new Date().toISOString(),
     dateRange: days.length ? [days[0], days[days.length - 1]] : [],
     daysCollected: days.length,
+    backtest: backtest(rides, days),
     weekendHolidayDays,
     parkCurve: {},
     rides: {},
@@ -320,4 +354,6 @@ function collectInto(wt, live, catalog, date, hourStr, slot) {
   return true;
 }
 
-main().catch(e => { console.error("[collect] fatal:", e); process.exitCode = 1; });
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch(e => { console.error("[collect] fatal:", e); process.exitCode = 1; });
+}

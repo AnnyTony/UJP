@@ -821,6 +821,9 @@ function renderWaitChart() {
       waitTimingRows.push({ row, timing, clock, clockKind, label, detail, shows, status, initialStatus: status.textContent });
       button.append(timing);
     }
+    const prediction = element("span", "wait-prediction");
+    prediction.hidden = true;
+    button.append(prediction);
     if (!row.external && trackableRide(row.key)) item.append(playedToggle(row.key));
     else item.classList.add("wait-readonly");
     item.append(button);
@@ -828,10 +831,34 @@ function renderWaitChart() {
     return firstPast ? [element("li", "wait-group-title", "Chặng đã qua"), item] : [item];
   }));
   updateWaitSchedule();
+  renderWaitPredictions();
   if (focusKey && !focus.isConnected) {
     const replacement = [...chart.querySelectorAll("[data-played-ride], [data-open-ride]")]
       .find(node => focus.dataset.playedRide ? node.dataset.playedRide === focusKey : node.dataset.openRide === focusKey);
     (replacement ?? document.querySelector('[data-wait-filter="' + waitFilter + '"]'))?.focus({ preventScroll: true });
+  }
+}
+
+function renderWaitPredictions() {
+  if (currentView === "stats") return;
+  const fields = [...$("wait-chart").querySelectorAll(".wait-prediction")];
+  const keyOf = field => field.parentElement.dataset.openRide;
+  const lines = WaitStats.predictions(new Set(fields.map(keyOf)));
+  let pending = [];
+  for (const field of fields) {
+    const variants = lines.get(keyOf(field));
+    field.hidden = !variants?.length;
+    field.textContent = variants?.[0] ?? "";
+    field.title = field.textContent;
+    if (!field.hidden) {
+      field.setAttribute("aria-label", field.textContent);
+      pending.push({ field, variants });
+    }
+  }
+  // Đo theo phông chữ thực tế, đọc cả nhóm trước khi đổi sang câu ngắn hơn.
+  for (let i = 1; pending.length; i++) {
+    pending = pending.filter(({ field, variants }) => i < variants.length && field.scrollWidth > field.clientWidth);
+    for (const { field, variants } of pending) field.textContent = variants[i];
   }
 }
 
@@ -2465,7 +2492,8 @@ function showView(view, fromTab = false) {
     hasAutoScrolledTimeline = true;
     centerTimeline();
   });
-  if (view === "stats" && previous !== "stats") WaitStats.open(statsContext);
+  if (view === "stats" && previous !== "stats") WaitStats.open();
+  else if (previous === "stats") renderWaitPredictions();
   if (fromTab && (view === "stats" || matchMedia("(max-width: 780px)").matches)) {
     scrollBelowTabs(view === "stats" ? $("stats-view") : document.querySelector(".workspace"));
   }
@@ -4159,6 +4187,12 @@ function bindEvents() {
     if (!liveBaseVisible) tileLayer?.redraw();
     updateConnection();
   });
+  let waitWidth = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (waitWidth === window.innerWidth) return;
+    waitWidth = window.innerWidth;
+    renderWaitPredictions();
+  });
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installPrompt = event;
@@ -4222,5 +4256,6 @@ setInterval(tick, 1000);
 initializeMap();
 registerOffline();
 Live.start(onLiveUpdate);
+WaitStats.start(statsContext, renderWaitPredictions);
 ParkWeather.start();
 readSharedLink();

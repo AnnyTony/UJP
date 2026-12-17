@@ -6,8 +6,8 @@ import { runInNewContext } from "node:vm";
 // Chỉ mở các hàm tính toán trong máy ảo của test, không thêm API vào PWA.
 const scripts = ["stops.js", "walkways.js", "schedule.js", "stats.js"]
   .map(file => readFileSync(new URL("../" + file, import.meta.url), "utf8")).join("\n");
-const model = scripts.replace("return { open, update };", `return {
-  BLOCKS, expressTimes, rowCells, conclusion, historicalConclusion, settings,
+const model = scripts.replace("return { start, open, update, predictions };", `return {
+  BLOCKS, expressTimes, rowCells, conclusion, historicalConclusion, settings, backtestText, cardLines,
   downCounts, setHistory: value => { data = value; }
 };`);
 const Live = {
@@ -27,6 +27,37 @@ const sample = (key, hour, wMedian, p75 = wMedian) => ({
 const ticketFor = (key, start) => expressTimes({
   ...STOPS.find(stop => stop.activities?.includes(key)), forecast: { start: Schedule.minutes(start) }
 }, key);
+
+test("Sai số kiểm chứng làm tròn lên 5 phút và ẩn khi dữ liệu cũ hoặc chưa đủ", () => {
+  const range = ["2026-12-11", "2026-12-16"];
+  const valid = { points: 821, testDays: ["2026-12-14", "2026-12-15", "2026-12-16"], maeMinutes: 19 };
+  const text = overrides => WaitStats.backtestText({ ...valid, ...overrides }, 6, range);
+  assert.match(text({}), /±20′.*3 ngày/);
+  assert.doesNotMatch(text({}), /%/);
+  assert.match(text({ maeMinutes: 16 }), /±20′/);
+  assert.match(text({ maeMinutes: 15 }), /±15′/);
+  assert.equal(WaitStats.backtestText(undefined, 6, range), "");
+  assert.equal(WaitStats.backtestText(valid, 3, range), "");
+  for (const row of [{ testDays: [] }, { points: 0 }, { maeMinutes: null }, { maeMinutes: -1 }]) {
+    assert.equal(text(row), "");
+  }
+});
+
+test("Thẻ Bản đồ lấy giờ bắt đầu vé, cùng số với kết luận và giữ khung ít chờ nhất", () => {
+  const ride = sample("yoshi", "10", 115, 130);
+  const ticket = ticketFor("yoshi", "10:30");
+  for (const view of [usual, holiday]) {
+    const row = cells([100, 175, 55, 10], ticket, BLOCKS, ride, view);
+    const summary = conclusion(ride, row, ticket, view);
+    for (const line of WaitStats.cardLines(ride, row, ticket, view)) {
+      assert.ok(line.includes(view === usual ? "~115′" : "~130′"));
+      assert.ok(line.includes("Express ~25′"));
+      assert.ok(line.includes("~" + summary.saved + "′"));
+    }
+  }
+  const noTicket = WaitStats.cardLines({}, cells([85, 50, 85, 50]), null, usual);
+  assert.match(noTicket[0], /Trưa và Tối ~50′/);
+});
 
 test("Bốn vé hẹn giờ chỉ đánh dấu khung và giờ bắt đầu, kể cả Yoshi kéo sang Trưa", () => {
   const hours = Array.from({ length: 14 }, (_, i) => ({ start: i + 8, end: i + 9 }));
@@ -79,6 +110,10 @@ test("JAWS luôn hỏi về Choice B, không quy ra phút tiết kiệm ở cả
       assert.equal(row.find(c => c.ticket).expressWait, null);
       assert.match(result.detail, /Nếu Express dùng được/);
       assert.match(result.note, /Choice B.*Red Alert/);
+      for (const line of WaitStats.cardLines(ride, row, t, view)) {
+        assert.match(line, /Red Alert.*Choice B/);
+        assert.doesNotMatch(line, /Tiết kiệm|Bớt/);
+      }
       if (start === "18:09") {
         assert.match(result.title, /Tối 18:10/);
         assert.match(result.note, /trước 18:00/);
