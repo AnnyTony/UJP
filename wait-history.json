@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-17T05:42:28.705Z",
+ "updatedAt": "2026-12-17T05:57:30.106Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-17"
@@ -194,7 +194,7 @@
     "14": {
      "wMedian": 55,
      "p75": 65,
-     "min": 35,
+     "min": 40,
      "max": 75,
      "days": 6,
      "sampleDates": [
@@ -794,7 +794,7 @@
     "14": {
      "wMedian": 23,
      "p75": 45,
-     "min": 15,
+     "min": 17.5,
      "max": 50,
      "days": 6,
      "sampleDates": [
@@ -1281,7 +1281,7 @@
      "downRate": 0
     },
     "14": {
-     "wMedian": 115,
+     "wMedian": 120,
      "p75": 130,
      "min": 100,
      "max": 132.5,
@@ -1294,7 +1294,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.88,
+     "relRatio": 0.92,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4584,7 +4584,7 @@
   "b0b9b5b7-dabf-4f1f-a56d-39c9842f4ecb": {
    "key": "snoopy",
    "name": "The Flying Snoopy",
-   "dayMedian": 73,
+   "dayMedian": 71,
    "bestHour": "21",
    "worstHour": "15",
    "blocks": {
@@ -4628,7 +4628,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.9,
+     "relRatio": 0.91,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4647,7 +4647,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.05,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4667,7 +4667,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.05,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -4687,13 +4687,13 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.05,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
     },
     "14": {
-     "wMedian": 75,
+     "wMedian": 73,
      "p75": 130,
      "min": 70,
      "max": 130,
@@ -4706,7 +4706,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.02,
      "downDays": 1,
      "observedDays": 6,
      "downRate": 0.17
@@ -4725,7 +4725,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.19,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4744,7 +4744,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.05,
      "downDays": 1,
      "observedDays": 6,
      "downRate": 0.17
@@ -4763,7 +4763,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 1.03,
+     "relRatio": 1.05,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4782,7 +4782,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.97,
+     "relRatio": 0.98,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4800,7 +4800,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.8,
+     "relRatio": 0.81,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
@@ -4818,7 +4818,7 @@
       "2026-12-15",
       "2026-12-16"
      ],
-     "relRatio": 0.55,
+     "relRatio": 0.56,
      "downDays": 0,
      "observedDays": 5,
      "downRate": 0
@@ -4833,7 +4833,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.34,
+     "relRatio": 0.35,
      "downDays": 0,
      "observedDays": 2,
      "downRate": 0
@@ -4852,7 +4852,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.34,
+     "relRatio": 0.35,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
@@ -4871,7 +4871,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.9,
+     "relRatio": 0.91,
      "downDays": 2,
      "observedDays": 6,
      "downRate": 0.33
@@ -4992,7 +4992,7 @@
     "14": {
      "wMedian": 38,
      "p75": 85,
-     "min": 35,
+     "min": 32.5,
      "max": 90,
      "days": 6,
      "sampleDates": [
@@ -5539,7 +5539,7 @@
     "14": {
      "wMedian": 90,
      "p75": 105,
-     "min": 70,
+     "min": 77.5,
      "max": 107.5,
      "days": 6,
      "sampleDates": [
