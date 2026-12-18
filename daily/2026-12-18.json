@@ -22,6 +22,12 @@
       50
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -32,6 +38,12 @@
     "11": {
      "samples": [
       30
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      15
      ],
      "down": false
     }
@@ -46,6 +58,12 @@
       140
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      90
+     ],
+     "down": false
     }
    }
   },
@@ -58,6 +76,12 @@
       30
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -68,6 +92,12 @@
     "11": {
      "samples": [
       75
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      95
      ],
      "down": false
     }
@@ -94,6 +124,12 @@
       70
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      90
+     ],
+     "down": false
     }
    }
   },
@@ -104,6 +140,12 @@
     "11": {
      "samples": [
       40
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      60
      ],
      "down": false
     }
@@ -118,6 +160,12 @@
       20
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -128,6 +176,12 @@
     "11": {
      "samples": [
       10
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      25
      ],
      "down": false
     }
@@ -142,6 +196,12 @@
       20
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      35
+     ],
+     "down": false
     }
    }
   },
@@ -154,6 +214,12 @@
       60
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -162,6 +228,12 @@
    "key": "dinosaur",
    "hours": {
     "11": {
+     "samples": [
+      60
+     ],
+     "down": false
+    },
+    "17": {
      "samples": [
       60
      ],
@@ -178,6 +250,12 @@
       45
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      65
+     ],
+     "down": false
     }
    }
   },
@@ -188,6 +266,12 @@
     "11": {
      "samples": [
       50
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      95
      ],
      "down": false
     }
@@ -202,6 +286,12 @@
       35
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -210,6 +300,12 @@
    "key": null,
    "hours": {
     "11": {
+     "samples": [
+      30
+     ],
+     "down": false
+    },
+    "17": {
      "samples": [
       30
      ],
@@ -226,6 +322,12 @@
       95
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      100
+     ],
+     "down": false
     }
    }
   },
@@ -236,6 +338,12 @@
     "11": {
      "samples": [
       170
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      110
      ],
      "down": false
     }
@@ -250,6 +358,12 @@
       15
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
@@ -262,11 +376,54 @@
       35
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      50
+     ],
+     "down": false
+    }
+   }
+  },
+  "379313a6-d0b9-4278-9cc5-cf32f0aea176": {
+   "name": "JAWS: Red Alert",
+   "key": null,
+   "hours": {
+    "17": {
+     "samples": [
+      75
+     ],
+     "down": false
+    }
+   }
+  },
+  "413fc496-091b-42d2-9802-97b58d60ce84": {
+   "name": "SING on Tour",
+   "key": "sing",
+   "hours": {
+    "17": {
+     "samples": [
+      25
+     ],
+     "down": false
+    }
+   }
+  },
+  "de53a85f-a692-4422-97fb-39fe130d406a": {
+   "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
+   "key": null,
+   "hours": {
+    "17": {
+     "samples": [
+      10
+     ],
+     "down": false
     }
    }
   }
  },
  "sampleSlots": {
-  "11:00": "2026-12-18T02:06:32.726Z"
+  "11:00": "2026-12-18T02:06:32.726Z",
+  "17:00": "2026-12-18T08:06:17.913Z"
  }
 }
