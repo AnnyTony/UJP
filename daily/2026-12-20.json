@@ -10,6 +10,12 @@
       55
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -20,6 +26,12 @@
     "10": {
      "samples": [
       55
+     ],
+     "down": false
+    },
+    "16": {
+     "samples": [
+      100
      ],
      "down": false
     }
@@ -34,6 +46,12 @@
       55
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      15
+     ],
+     "down": false
     }
    }
   },
@@ -44,6 +62,12 @@
     "10": {
      "samples": [
       135
+     ],
+     "down": false
+    },
+    "16": {
+     "samples": [
+      110
      ],
      "down": false
     }
@@ -58,6 +82,12 @@
       65
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      55
+     ],
+     "down": false
     }
    }
   },
@@ -68,6 +98,12 @@
     "10": {
      "samples": [
       60
+     ],
+     "down": false
+    },
+    "16": {
+     "samples": [
+      65
      ],
      "down": false
     }
@@ -82,6 +118,12 @@
       80
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -92,6 +134,12 @@
     "10": {
      "samples": [
       50
+     ],
+     "down": false
+    },
+    "16": {
+     "samples": [
+      40
      ],
      "down": false
     }
@@ -106,6 +154,12 @@
       15
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
@@ -116,6 +170,12 @@
     "10": {
      "samples": [
       5
+     ],
+     "down": false
+    },
+    "16": {
+     "samples": [
+      10
      ],
      "down": false
     }
@@ -130,6 +190,12 @@
       40
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      25
+     ],
+     "down": false
     }
    }
   },
@@ -138,6 +204,12 @@
    "key": "freezeRay",
    "hours": {
     "10": {
+     "samples": [
+      40
+     ],
+     "down": false
+    },
+    "16": {
      "samples": [
       40
      ],
@@ -154,6 +226,12 @@
       40
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
@@ -164,6 +242,12 @@
     "10": {
      "samples": [
       75
+     ],
+     "down": false
+    },
+    "16": {
+     "samples": [
+      50
      ],
      "down": false
     }
@@ -178,6 +262,12 @@
       50
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -188,6 +278,12 @@
     "10": {
      "samples": [
       45
+     ],
+     "down": false
+    },
+    "16": {
+     "samples": [
+      50
      ],
      "down": false
     }
@@ -202,6 +298,12 @@
       80
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -214,6 +316,12 @@
       180
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      150
+     ],
+     "down": false
     }
    }
   },
@@ -222,6 +330,12 @@
    "key": null,
    "hours": {
     "10": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
+    "16": {
      "samples": [
       20
      ],
@@ -238,11 +352,54 @@
       35
      ],
      "down": false
+    },
+    "16": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "413fc496-091b-42d2-9802-97b58d60ce84": {
+   "name": "SING on Tour",
+   "key": "sing",
+   "hours": {
+    "16": {
+     "samples": [
+      35
+     ],
+     "down": false
+    }
+   }
+  },
+  "515ead6c-5ed1-4d51-8187-593ee1fdec30": {
+   "name": "Playing with Curious George™",
+   "key": "george",
+   "hours": {
+    "16": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "d3c43748-0d52-4446-9231-c9f815901364": {
+   "name": "Hello Kitty's Ribbon Collection",
+   "key": null,
+   "hours": {
+    "16": {
+     "samples": [
+      50
+     ],
+     "down": false
     }
    }
   }
  },
  "sampleSlots": {
-  "10:45": "2026-12-20T01:48:45.429Z"
+  "10:45": "2026-12-20T01:48:45.429Z",
+  "16:00": "2026-12-20T07:10:25.292Z"
  }
 }
