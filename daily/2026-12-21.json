@@ -22,6 +22,12 @@
       50
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -34,6 +40,12 @@
       50
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -42,6 +54,12 @@
    "key": "mario",
    "hours": {
     "10": {
+     "samples": [
+      140
+     ],
+     "down": false
+    },
+    "17": {
      "samples": [
       140
      ],
@@ -70,6 +88,12 @@
       80
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      120
+     ],
+     "down": false
     }
    }
   },
@@ -80,6 +104,12 @@
     "10": {
      "samples": [
       95
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      130
      ],
      "down": false
     }
@@ -94,6 +124,12 @@
       70
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -102,6 +138,12 @@
    "key": "forbidden",
    "hours": {
     "10": {
+     "samples": [
+      60
+     ],
+     "down": false
+    },
+    "17": {
      "samples": [
       60
      ],
@@ -118,6 +160,12 @@
       25
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      25
+     ],
+     "down": false
     }
    }
   },
@@ -128,6 +176,12 @@
     "10": {
      "samples": [
       10
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      20
      ],
      "down": false
     }
@@ -142,6 +196,12 @@
       40
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -152,6 +212,12 @@
     "10": {
      "samples": [
       35
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      40
      ],
      "down": false
     }
@@ -166,6 +232,12 @@
       80
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      85
+     ],
+     "down": false
     }
    }
   },
@@ -178,6 +250,12 @@
       50
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -186,6 +264,12 @@
    "key": "snoopy",
    "hours": {
     "10": {
+     "samples": [
+      80
+     ],
+     "down": false
+    },
+    "17": {
      "samples": [
       80
      ],
@@ -202,6 +286,12 @@
       35
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   },
@@ -212,6 +302,12 @@
     "10": {
      "samples": [
       120
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      100
      ],
      "down": false
     }
@@ -226,6 +322,12 @@
       200
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      190
+     ],
+     "down": false
     }
    }
   },
@@ -236,6 +338,12 @@
     "10": {
      "samples": [
       20
+     ],
+     "down": false
+    },
+    "17": {
+     "samples": [
+      15
      ],
      "down": false
     }
@@ -250,11 +358,54 @@
       35
      ],
      "down": false
+    },
+    "17": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "379313a6-d0b9-4278-9cc5-cf32f0aea176": {
+   "name": "JAWS: Red Alert",
+   "key": null,
+   "hours": {
+    "17": {
+     "samples": [
+      70
+     ],
+     "down": false
+    }
+   }
+  },
+  "d3c43748-0d52-4446-9231-c9f815901364": {
+   "name": "Hello Kitty's Ribbon Collection",
+   "key": null,
+   "hours": {
+    "17": {
+     "samples": [
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "de53a85f-a692-4422-97fb-39fe130d406a": {
+   "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
+   "key": null,
+   "hours": {
+    "17": {
+     "samples": [
+      5
+     ],
+     "down": false
     }
    }
   }
  },
  "sampleSlots": {
-  "10:45": "2026-12-21T01:58:31.073Z"
+  "10:45": "2026-12-21T01:58:31.073Z",
+  "17:30": "2026-12-21T08:44:36.238Z"
  }
 }
