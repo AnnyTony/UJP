@@ -8,7 +8,8 @@
     "08": {
      "samples": [
       10,
-      10
+      10,
+      5
      ],
      "down": true
     }
@@ -22,7 +23,8 @@
      "samples": [
       15,
       5,
-      5
+      5,
+      20
      ],
      "down": false
     }
@@ -36,7 +38,8 @@
      "samples": [
       45,
       35,
-      25
+      25,
+      10
      ],
      "down": false
     }
@@ -50,7 +53,8 @@
      "samples": [
       15,
       60,
-      140
+      140,
+      150
      ],
      "down": false
     }
@@ -64,6 +68,7 @@
      "samples": [
       15,
       50,
+      70,
       70
      ],
      "down": false
@@ -78,6 +83,7 @@
      "samples": [
       5,
       60,
+      90,
       90
      ],
      "down": false
@@ -92,7 +98,8 @@
      "samples": [
       15,
       15,
-      30
+      30,
+      40
      ],
      "down": false
     }
@@ -105,6 +112,7 @@
     "08": {
      "samples": [
       5,
+      15,
       15,
       15
      ],
@@ -120,6 +128,7 @@
      "samples": [
       30,
       25,
+      15,
       15
      ],
      "down": false
@@ -134,7 +143,8 @@
      "samples": [
       30,
       30,
-      30
+      30,
+      5
      ],
      "down": false
     }
@@ -148,6 +158,7 @@
      "samples": [
       30,
       20,
+      10,
       10
      ],
      "down": false
@@ -162,6 +173,7 @@
      "samples": [
       30,
       30,
+      20,
       20
      ],
      "down": false
@@ -176,7 +188,8 @@
      "samples": [
       30,
       20,
-      30
+      30,
+      35
      ],
      "down": false
     }
@@ -190,7 +203,8 @@
      "samples": [
       15,
       15,
-      30
+      30,
+      35
      ],
      "down": false
     }
@@ -204,6 +218,7 @@
      "samples": [
       15,
       15,
+      5,
       5
      ],
      "down": false
@@ -218,6 +233,7 @@
      "samples": [
       5,
       10,
+      60,
       60
      ],
      "down": false
@@ -230,9 +246,34 @@
    "hours": {
     "08": {
      "samples": [
-      150
+      150,
+      280
      ],
      "down": true
+    }
+   }
+  },
+  "ebccdedb-aec3-4ed7-85c0-4f66ed136af2": {
+   "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
+   "key": null,
+   "hours": {
+    "08": {
+     "samples": [
+      20
+     ],
+     "down": false
+    }
+   }
+  },
+  "fa2f7e51-5e6b-4743-b0af-fd9a7bc4fb84": {
+   "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
+   "key": null,
+   "hours": {
+    "08": {
+     "samples": [
+      30
+     ],
+     "down": false
     }
    }
   }
@@ -240,6 +281,7 @@
  "sampleSlots": {
   "08:00": "2026-12-22T23:12:22.567Z",
   "08:15": "2026-12-22T23:27:24.933Z",
-  "08:30": "2026-12-22T23:42:24.516Z"
+  "08:30": "2026-12-22T23:42:24.516Z",
+  "08:45": "2026-12-22T23:57:40.984Z"
  }
 }
