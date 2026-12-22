@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-22T10:42:33.216Z",
+ "updatedAt": "2026-12-22T10:52:29.054Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-22"
@@ -110,7 +110,7 @@
      "redAlert": true
     },
     "evening": {
-     "wMedian": 43,
+     "wMedian": 40,
      "p75": 50,
      "days": 10,
      "golden": false,
@@ -307,7 +307,7 @@
      "redAlert": true
     },
     "19": {
-     "wMedian": 43,
+     "wMedian": 40,
      "p75": 50,
      "min": 27.5,
      "max": 105,
@@ -321,7 +321,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.86,
+     "relRatio": 0.8,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0,
@@ -623,7 +623,7 @@
      "downRate": 0
     },
     "19": {
-     "wMedian": 48,
+     "wMedian": 45,
      "p75": 48,
      "min": 35,
      "max": 65,
@@ -637,7 +637,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.8,
+     "relRatio": 0.75,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -2684,7 +2684,7 @@
     },
     "evening": {
      "wMedian": 30,
-     "p75": 35,
+     "p75": 30,
      "days": 10,
      "golden": true
     }
@@ -2878,7 +2878,7 @@
     },
     "19": {
      "wMedian": 30,
-     "p75": 35,
+     "p75": 30,
      "min": 15,
      "max": 35,
      "days": 7,
@@ -3191,7 +3191,7 @@
     "19": {
      "wMedian": 20,
      "p75": 35,
-     "min": 17.5,
+     "min": 15,
      "max": 35,
      "days": 7,
      "sampleDates": [
@@ -4850,10 +4850,10 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 55,
+     "wMedian": 50,
      "p75": 68,
      "days": 10,
-     "golden": false
+     "golden": true
     }
    },
    "hours": {
@@ -5044,7 +5044,7 @@
      "downRate": 0
     },
     "19": {
-     "wMedian": 55,
+     "wMedian": 50,
      "p75": 68,
      "min": 37.5,
      "max": 72.5,
@@ -5058,7 +5058,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.77,
+     "relRatio": 0.7,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -5163,7 +5163,7 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 18,
+     "wMedian": 15,
      "p75": 45,
      "days": 10,
      "golden": true
@@ -5357,7 +5357,7 @@
      "downRate": 0
     },
     "19": {
-     "wMedian": 18,
+     "wMedian": 15,
      "p75": 45,
      "min": 10,
      "max": 57.5,
@@ -5371,7 +5371,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.5,
+     "relRatio": 0.41,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
