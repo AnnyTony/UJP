@@ -22,6 +22,12 @@
       70
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      50
+     ],
+     "down": false
     }
    }
   },
@@ -32,6 +38,12 @@
     "12": {
      "samples": [
       30
+     ],
+     "down": false
+    },
+    "19": {
+     "samples": [
+      5
      ],
      "down": false
     }
@@ -58,6 +70,12 @@
       140
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -82,6 +100,12 @@
       65
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      100
+     ],
+     "down": false
     }
    }
   },
@@ -92,6 +116,12 @@
     "12": {
      "samples": [
       75
+     ],
+     "down": false
+    },
+    "19": {
+     "samples": [
+      95
      ],
      "down": false
     }
@@ -106,6 +136,12 @@
       60
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      80
+     ],
+     "down": false
     }
    }
   },
@@ -118,6 +154,12 @@
       60
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -126,6 +168,12 @@
    "key": null,
    "hours": {
     "12": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
+    "19": {
      "samples": [
       20
      ],
@@ -142,6 +190,12 @@
       15
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      10
+     ],
+     "down": false
     }
    }
   },
@@ -152,6 +206,12 @@
     "12": {
      "samples": [
       25
+     ],
+     "down": false
+    },
+    "19": {
+     "samples": [
+      40
      ],
      "down": false
     }
@@ -166,6 +226,12 @@
       50
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -176,6 +242,12 @@
     "12": {
      "samples": [
       65
+     ],
+     "down": false
+    },
+    "19": {
+     "samples": [
+      40
      ],
      "down": false
     }
@@ -190,6 +262,12 @@
       50
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      60
+     ],
+     "down": false
     }
    }
   },
@@ -198,6 +276,12 @@
    "key": "snoopy",
    "hours": {
     "12": {
+     "samples": [
+      60
+     ],
+     "down": false
+    },
+    "19": {
      "samples": [
       60
      ],
@@ -214,6 +298,12 @@
       45
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      20
+     ],
+     "down": false
     }
    }
   },
@@ -226,6 +316,12 @@
       45
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      40
+     ],
+     "down": false
     }
    }
   },
@@ -234,6 +330,12 @@
    "key": null,
    "hours": {
     "12": {
+     "samples": [
+      5
+     ],
+     "down": false
+    },
+    "19": {
      "samples": [
       5
      ],
@@ -250,6 +352,12 @@
       115
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      50
+     ],
+     "down": false
     }
    }
   },
@@ -262,6 +370,12 @@
       150
      ],
      "down": false
+    },
+    "19": {
+     "samples": [
+      90
+     ],
+     "down": false
     }
    }
   },
@@ -270,6 +384,12 @@
    "key": null,
    "hours": {
     "12": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
+    "19": {
      "samples": [
       20
      ],
@@ -288,9 +408,22 @@
      "down": false
     }
    }
+  },
+  "379313a6-d0b9-4278-9cc5-cf32f0aea176": {
+   "name": "JAWS: Red Alert",
+   "key": null,
+   "hours": {
+    "19": {
+     "samples": [
+      45
+     ],
+     "down": false
+    }
+   }
   }
  },
  "sampleSlots": {
-  "12:45": "2026-12-22T03:49:48.089Z"
+  "12:45": "2026-12-22T03:49:48.089Z",
+  "19:15": "2026-12-22T10:27:37.303Z"
  }
 }
