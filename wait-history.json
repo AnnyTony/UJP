@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-22T23:27:24.952Z",
+ "updatedAt": "2026-12-22T23:42:24.531Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -75,8 +75,8 @@
    "p75": 40
   },
   "08": {
-   "wMedian": 33,
-   "p75": 40
+   "wMedian": 40,
+   "p75": 50
   },
   "09": {
    "wMedian": 90,
@@ -683,7 +683,7 @@
     "08": {
      "wMedian": 15,
      "p75": 25,
-     "min": 10,
+     "min": 5,
      "max": 25,
      "days": 7,
      "sampleDates": [
@@ -1240,14 +1240,14 @@
    "key": "mario",
    "name": "Mario Kart: Koopa's Challenge™",
    "dayMedian": 130,
-   "bestHour": "08",
+   "bestHour": "20",
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 89,
+     "wMedian": 100,
      "p75": 120,
      "days": 7,
-     "golden": true
+     "golden": false
     },
     "midday": {
      "wMedian": 140,
@@ -1510,7 +1510,7 @@
      "downRate": 0.5
     },
     "08": {
-     "wMedian": 38,
+     "wMedian": 60,
      "p75": 75,
      "min": 5,
      "max": 135,
@@ -1524,7 +1524,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.29,
+     "relRatio": 0.46,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -1745,14 +1745,14 @@
    "key": "dream",
    "name": "Hollywood Dream - The Ride",
    "dayMedian": 79,
-   "bestHour": "08",
+   "bestHour": "21",
    "worstHour": "18",
    "blocks": {
     "morning": {
-     "wMedian": 59,
-     "p75": 65,
+     "wMedian": 63,
+     "p75": 70,
      "days": 7,
-     "golden": true
+     "golden": false
     },
     "midday": {
      "wMedian": 75,
@@ -2010,8 +2010,8 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 33,
-     "p75": 40,
+     "wMedian": 40,
+     "p75": 50,
      "min": 10,
      "max": 60,
      "days": 7,
@@ -2024,7 +2024,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.42,
+     "relRatio": 0.51,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -2054,14 +2054,14 @@
    "key": null,
    "name": "Hollywood Dream - The Ride: Backdrop",
    "dayMedian": 86,
-   "bestHour": "08",
+   "bestHour": "21",
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 64,
-     "p75": 80,
+     "wMedian": 73,
+     "p75": 85,
      "days": 7,
-     "golden": true
+     "golden": false
     },
     "midday": {
      "wMedian": 84,
@@ -2316,8 +2316,8 @@
      "downRate": 1
     },
     "08": {
-     "wMedian": 33,
-     "p75": 50,
+     "wMedian": 50,
+     "p75": 60,
      "min": 10,
      "max": 75,
      "days": 7,
@@ -2330,7 +2330,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.38,
+     "relRatio": 0.58,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -2947,7 +2947,7 @@
     "08": {
      "wMedian": 15,
      "p75": 20,
-     "min": 10,
+     "min": 15,
      "max": 25,
      "days": 6,
      "sampleDates": [
@@ -2992,7 +2992,7 @@
    "worstHour": "15",
    "blocks": {
     "morning": {
-     "wMedian": 27,
+     "wMedian": 25,
      "p75": 34,
      "days": 7,
      "golden": false
@@ -3259,7 +3259,7 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 28,
+     "wMedian": 25,
      "p75": 40,
      "min": 17.5,
      "max": 40,
@@ -3273,7 +3273,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.12,
+     "relRatio": 1,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -3913,7 +3913,7 @@
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 28,
+     "wMedian": 25,
      "p75": 60,
      "days": 7,
      "golden": true
@@ -4180,7 +4180,7 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 25,
+     "wMedian": 20,
      "p75": 40,
      "min": 20,
      "max": 50,
@@ -4194,7 +4194,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.53,
+     "relRatio": 0.42,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -4543,7 +4543,7 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 47,
+     "wMedian": 49,
      "p75": 55,
      "days": 7,
      "golden": false
@@ -4810,7 +4810,7 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 25,
+     "wMedian": 30,
      "p75": 40,
      "min": 20,
      "max": 50,
@@ -4824,7 +4824,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.49,
+     "relRatio": 0.59,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -5753,7 +5753,7 @@
    "worstHour": "12",
    "blocks": {
     "morning": {
-     "wMedian": 49,
+     "wMedian": 50,
      "p75": 64,
      "days": 7,
      "golden": true
@@ -6019,7 +6019,7 @@
      "downRate": 0.5
     },
     "08": {
-     "wMedian": 8,
+     "wMedian": 10,
      "p75": 30,
      "min": 5,
      "max": 60,
@@ -6033,7 +6033,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.08,
+     "relRatio": 0.11,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -6063,14 +6063,14 @@
    "key": "mine",
    "name": "Mine Cart Madness™",
    "dayMedian": 170,
-   "bestHour": "08",
+   "bestHour": "20",
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 128,
+     "wMedian": 195,
      "p75": 255,
-     "days": 6,
-     "golden": true
+     "days": 7,
+     "golden": false
     },
     "midday": {
      "wMedian": 170,
@@ -6314,20 +6314,21 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 15,
+     "wMedian": 150,
      "p75": 260,
      "min": 5,
      "max": 285,
-     "days": 6,
+     "days": 7,
      "sampleDates": [
       "2026-12-12",
       "2026-12-13",
       "2026-12-14",
       "2026-12-15",
       "2026-12-16",
-      "2026-12-17"
+      "2026-12-17",
+      "2026-12-23"
      ],
-     "relRatio": 0.09,
+     "relRatio": 0.88,
      "downDays": 1,
      "observedDays": 7,
      "downRate": 0.14
