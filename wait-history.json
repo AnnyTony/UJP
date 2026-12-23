@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T08:42:44.247Z",
+ "updatedAt": "2026-12-23T08:57:30.134Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -55,7 +55,7 @@
    "p75": 120
   },
   "17": {
-   "wMedian": 105,
+   "wMedian": 110,
    "p75": 120
   },
   "18": {
@@ -742,7 +742,7 @@
   "2cffef69-0e7c-4eb5-92bb-cd7610ce2544": {
    "key": "jurassicRide",
    "name": "Jurassic Park - The Ride",
-   "dayMedian": 30,
+   "dayMedian": 29,
    "bestHour": "20",
    "worstHour": "10",
    "blocks": {
@@ -790,7 +790,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.5,
+     "relRatio": 1.57,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -811,7 +811,7 @@
       "2026-12-18",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 1.04,
      "downDays": 1,
      "observedDays": 8,
      "downRate": 0.13
@@ -833,7 +833,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 1.04,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -854,7 +854,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.83,
+     "relRatio": 0.87,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -874,7 +874,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.67,
+     "relRatio": 0.7,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -895,7 +895,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.22,
      "downDays": 1,
      "observedDays": 8,
      "downRate": 0.13
@@ -917,13 +917,13 @@
       "2026-12-20",
       "2026-12-23"
      ],
-     "relRatio": 1.33,
+     "relRatio": 1.39,
      "downDays": 1,
      "observedDays": 10,
      "downRate": 0.1
     },
     "17": {
-     "wMedian": 30,
+     "wMedian": 28,
      "p75": 35,
      "min": 15,
      "max": 40,
@@ -940,7 +940,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 0.97,
      "downDays": 1,
      "observedDays": 10,
      "downRate": 0.1
@@ -960,7 +960,7 @@
       "2026-12-16",
       "2026-12-17"
      ],
-     "relRatio": 0.5,
+     "relRatio": 0.52,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -980,7 +980,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.33,
+     "relRatio": 0.35,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -1035,7 +1035,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.33,
+     "relRatio": 1.39,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -1055,7 +1055,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.17,
+     "relRatio": 1.22,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -1978,7 +1978,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 105,
+     "wMedian": 110,
      "p75": 120,
      "min": 90,
      "max": 155,
@@ -1995,7 +1995,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.47,
+     "relRatio": 1.54,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -2296,7 +2296,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 125,
+     "wMedian": 128,
      "p75": 140,
      "min": 100,
      "max": 165,
@@ -2312,7 +2312,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.52,
+     "relRatio": 1.55,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -3905,7 +3905,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 30,
+     "wMedian": 33,
      "p75": 35,
      "min": 20,
      "max": 45,
@@ -3922,7 +3922,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 1.1,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -4855,7 +4855,7 @@
     "17": {
      "wMedian": 60,
      "p75": 65,
-     "min": 45,
+     "min": 40,
      "max": 72.5,
      "days": 10,
      "sampleDates": [
@@ -7119,7 +7119,7 @@
    "name": "Frieren: Beyond Journey's End Story Walk -- Echoes of Adventure",
    "dayMedian": 5,
    "bestHour": "12",
-   "worstHour": "17",
+   "worstHour": "16",
    "blocks": {
     "midday": {
      "wMedian": 5,
@@ -7246,7 +7246,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 10,
+     "wMedian": 8,
      "p75": 10,
      "min": 5,
      "max": 30,
@@ -7261,7 +7261,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 2,
+     "relRatio": 1.6,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
