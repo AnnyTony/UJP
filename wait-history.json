@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T09:12:34.341Z",
+ "updatedAt": "2026-12-23T09:27:29.220Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -625,7 +625,7 @@
     },
     "18": {
      "wMedian": 55,
-     "p75": 75,
+     "p75": 63,
      "min": 30,
      "max": 85,
      "days": 8,
@@ -6280,7 +6280,7 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 128,
+     "wMedian": 125,
      "p75": 140,
      "days": 11,
      "golden": true
@@ -6462,7 +6462,7 @@
      "downRate": 0
     },
     "18": {
-     "wMedian": 150,
+     "wMedian": 145,
      "p75": 150,
      "min": 140,
      "max": 200,
@@ -6476,7 +6476,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.86,
+     "relRatio": 0.83,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -6883,7 +6883,7 @@
    "key": null,
    "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
    "dayMedian": 30,
-   "bestHour": "14",
+   "bestHour": "18",
    "worstHour": "13",
    "blocks": {
     "morning": {
@@ -6905,7 +6905,7 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 30,
+     "wMedian": 27,
      "p75": 35,
      "days": 10,
      "golden": false
@@ -7087,7 +7087,7 @@
      "downRate": 0
     },
     "18": {
-     "wMedian": 30,
+     "wMedian": 23,
      "p75": 30,
      "min": 20,
      "max": 40,
@@ -7100,7 +7100,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 0.77,
      "downDays": 0,
      "observedDays": 6,
      "downRate": 0
