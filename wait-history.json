@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T23:12:26.812Z",
+ "updatedAt": "2026-12-23T23:27:26.797Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -76,7 +76,7 @@
    "p75": 40
   },
   "08": {
-   "wMedian": 15,
+   "wMedian": 35,
    "p75": 60
   },
   "09": {
@@ -93,7 +93,7 @@
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 22,
+     "wMedian": 19,
      "p75": 45,
      "days": 8,
      "golden": true
@@ -379,7 +379,7 @@
      "redAlert": true
     },
     "08": {
-     "wMedian": 15,
+     "wMedian": 10,
      "p75": 25,
      "min": 5,
      "max": 32.5,
@@ -394,7 +394,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.32,
+     "relRatio": 0.22,
      "downDays": 2,
      "observedDays": 8,
      "downRate": 0.25
@@ -429,7 +429,7 @@
    "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 23,
+     "wMedian": 22,
      "p75": 45,
      "days": 8,
      "golden": true
@@ -708,7 +708,7 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 15,
+     "wMedian": 13,
      "p75": 20,
      "min": 10,
      "max": 25,
@@ -723,7 +723,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.27,
+     "relRatio": 0.24,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -1296,10 +1296,10 @@
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 88,
+     "wMedian": 99,
      "p75": 133,
      "days": 8,
-     "golden": true
+     "golden": false
     },
     "midday": {
      "wMedian": 137,
@@ -1574,7 +1574,7 @@
      "downRate": 0.33
     },
     "08": {
-     "wMedian": 15,
+     "wMedian": 38,
      "p75": 100,
      "min": 5,
      "max": 135,
@@ -1589,7 +1589,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.13,
+     "relRatio": 0.32,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -1823,7 +1823,7 @@
    "worstHour": "18",
    "blocks": {
     "morning": {
-     "wMedian": 44,
+     "wMedian": 52,
      "p75": 75,
      "days": 8,
      "golden": true
@@ -2096,7 +2096,7 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 20,
+     "wMedian": 35,
      "p75": 60,
      "min": 10,
      "max": 60,
@@ -2111,7 +2111,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.28,
+     "relRatio": 0.49,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -2146,10 +2146,10 @@
    "worstHour": "17",
    "blocks": {
     "morning": {
-     "wMedian": 53,
+     "wMedian": 64,
      "p75": 93,
      "days": 8,
-     "golden": true
+     "golden": false
     },
     "midday": {
      "wMedian": 75,
@@ -2416,7 +2416,7 @@
      "downRate": 0.5
     },
     "08": {
-     "wMedian": 20,
+     "wMedian": 43,
      "p75": 75,
      "min": 10,
      "max": 75,
@@ -2431,7 +2431,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.24,
+     "relRatio": 0.52,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -3448,10 +3448,10 @@
    "name": "Hello Kitty's Cupcake Dream",
    "dayMedian": 13,
    "bestHour": "20",
-   "worstHour": "08",
+   "worstHour": "16",
    "blocks": {
     "morning": {
-     "wMedian": 20,
+     "wMedian": 14,
      "p75": 27,
      "days": 8,
      "golden": false
@@ -3730,7 +3730,7 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 30,
+     "wMedian": 18,
      "p75": 30,
      "min": 10,
      "max": 40,
@@ -3745,7 +3745,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 2.4,
+     "relRatio": 1.44,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -6005,7 +6005,7 @@
    "worstHour": "12",
    "blocks": {
     "morning": {
-     "wMedian": 40,
+     "wMedian": 44,
      "p75": 67,
      "days": 8,
      "golden": true
@@ -6283,7 +6283,7 @@
      "downRate": 0.33
     },
     "08": {
-     "wMedian": 5,
+     "wMedian": 13,
      "p75": 35,
      "min": 5,
      "max": 60,
@@ -6298,7 +6298,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.05,
+     "relRatio": 0.14,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -6329,14 +6329,14 @@
    "key": "mine",
    "name": "Mine Cart Madness™",
    "dayMedian": 170,
-   "bestHour": "08",
+   "bestHour": "21",
    "worstHour": "09",
    "blocks": {
     "morning": {
-     "wMedian": 128,
+     "wMedian": 167,
      "p75": 255,
      "days": 8,
-     "golden": true
+     "golden": false
     },
     "midday": {
      "wMedian": 173,
@@ -6605,7 +6605,7 @@
      "downRate": 0
     },
     "08": {
-     "wMedian": 15,
+     "wMedian": 93,
      "p75": 260,
      "min": 5,
      "max": 285,
@@ -6620,7 +6620,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.09,
+     "relRatio": 0.55,
      "downDays": 1,
      "observedDays": 8,
      "downRate": 0.13
