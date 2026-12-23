@@ -5,6 +5,12 @@
    "name": "JAWS",
    "key": "jaws",
    "hours": {
+    "10": {
+     "samples": [
+      15
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       10,
@@ -28,6 +34,12 @@
    "name": "Snoopy's Flying Ace Adventure",
    "key": "snoopyAce",
    "hours": {
+    "10": {
+     "samples": [
+      45
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -52,6 +64,12 @@
    "name": "Jurassic Park - The Ride",
    "key": "jurassicRide",
    "hours": {
+    "10": {
+     "samples": [
+      10
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       45,
@@ -76,6 +94,12 @@
    "name": "Mario Kart: Koopa's Challenge™",
    "key": "mario",
    "hours": {
+    "10": {
+     "samples": [
+      150
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -100,6 +124,12 @@
    "name": "Hollywood Dream - The Ride",
    "key": "dream",
    "hours": {
+    "10": {
+     "samples": [
+      55
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -124,6 +154,12 @@
    "name": "Hollywood Dream - The Ride: Backdrop",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      70
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5,
@@ -148,6 +184,12 @@
    "name": "Flight of the Hippogriff™",
    "key": "hippogriff",
    "hours": {
+    "10": {
+     "samples": [
+      50
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -172,6 +214,12 @@
    "name": "Harry Potter and the Forbidden Journey™",
    "key": "forbidden",
    "hours": {
+    "10": {
+     "samples": [
+      25
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5,
@@ -196,6 +244,12 @@
    "name": "SADAKO'S CURSE: DARK HORROR RIDE",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30,
@@ -220,6 +274,12 @@
    "name": "Hello Kitty's Cupcake Dream",
    "key": "cupcake",
    "hours": {
+    "10": {
+     "samples": [
+      10
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30,
@@ -244,6 +304,12 @@
    "name": "Freeze Ray Sliders",
    "key": "freezeRay",
    "hours": {
+    "10": {
+     "samples": [
+      40
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30,
@@ -268,6 +334,12 @@
    "name": "The Flying Dinosaur",
    "key": "dinosaur",
    "hours": {
+    "10": {
+     "samples": [
+      30
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30,
@@ -292,6 +364,12 @@
    "name": "Despicable Me: Minion Mayhem",
    "key": "mayhem",
    "hours": {
+    "10": {
+     "samples": [
+      25
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30,
@@ -316,6 +394,12 @@
    "name": "The Flying Snoopy",
    "key": "snoopy",
    "hours": {
+    "10": {
+     "samples": [
+      40
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -340,6 +424,12 @@
    "name": "Illumination’s Villain-Con Minion Blast",
    "key": "blast",
    "hours": {
+    "10": {
+     "samples": [
+      10
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       15,
@@ -364,6 +454,12 @@
    "name": "Yoshi's Adventure™",
    "key": "yoshi",
    "hours": {
+    "10": {
+     "samples": [
+      110
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       5,
@@ -388,6 +484,12 @@
    "name": "Mine Cart Madness™",
    "key": "mine",
    "hours": {
+    "10": {
+     "samples": [
+      210
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       150,
@@ -410,6 +512,12 @@
    "name": "Pretty Guardian Sailor Moon: The Miracle 4-D — Moon Palace Edition Deluxe",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      15
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       20
@@ -431,6 +539,12 @@
    "name": "Detective Conan 4-D Live Show: Jewel Under the Starry Sky",
    "key": null,
    "hours": {
+    "10": {
+     "samples": [
+      35
+     ],
+     "down": false
+    },
     "08": {
      "samples": [
       30
@@ -452,6 +566,12 @@
    "name": "Ollivanders™",
    "key": "ollivanders",
    "hours": {
+    "10": {
+     "samples": [
+      20
+     ],
+     "down": false
+    },
     "09": {
      "samples": [
       20,
@@ -472,6 +592,7 @@
   "09:00": "2026-12-23T00:12:31.803Z",
   "09:15": "2026-12-23T00:27:48.679Z",
   "09:30": "2026-12-23T00:42:38.821Z",
-  "09:45": "2026-12-23T00:57:32.104Z"
+  "09:45": "2026-12-23T00:57:32.104Z",
+  "10:00": "2026-12-23T01:12:34.793Z"
  }
 }
