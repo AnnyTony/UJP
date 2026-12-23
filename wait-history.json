@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T12:27:31.937Z",
+ "updatedAt": "2026-12-23T12:42:31.723Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -72,7 +72,7 @@
   },
   "21": {
    "wMedian": 40,
-   "p75": 45
+   "p75": 40
   },
   "08": {
    "wMedian": 40,
@@ -1556,7 +1556,7 @@
     "21": {
      "wMedian": 40,
      "p75": 50,
-     "min": 25,
+     "min": 20,
      "max": 50,
      "days": 3,
      "sampleDates": [
@@ -1814,7 +1814,7 @@
    "key": "dream",
    "name": "Hollywood Dream - The Ride",
    "dayMedian": 71,
-   "bestHour": "08",
+   "bestHour": "21",
    "worstHour": "18",
    "blocks": {
     "morning": {
@@ -2076,16 +2076,16 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 45,
-     "p75": 45,
+     "wMedian": 40,
+     "p75": 40,
      "min": 40,
-     "max": 45,
+     "max": 40,
      "days": 2,
      "sampleDates": [
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.63,
+     "relRatio": 0.56,
      "downDays": 0,
      "observedDays": 2,
      "downRate": 0
@@ -2136,7 +2136,7 @@
    "key": null,
    "name": "Hollywood Dream - The Ride: Backdrop",
    "dayMedian": 83,
-   "bestHour": "08",
+   "bestHour": "21",
    "worstHour": "17",
    "blocks": {
     "morning": {
@@ -2395,16 +2395,16 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 55,
-     "p75": 55,
+     "wMedian": 45,
+     "p75": 45,
      "min": 45,
-     "max": 55,
+     "max": 45,
      "days": 2,
      "sampleDates": [
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.67,
+     "relRatio": 0.55,
      "downDays": 1,
      "observedDays": 2,
      "downRate": 0.5
@@ -2721,7 +2721,7 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 18,
+     "wMedian": 15,
      "p75": 40,
      "min": 10,
      "max": 40,
@@ -2731,7 +2731,7 @@
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.24,
+     "relRatio": 0.2,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -5322,7 +5322,7 @@
     "21": {
      "wMedian": 25,
      "p75": 50,
-     "min": 17.5,
+     "min": 15,
      "max": 50,
      "days": 3,
      "sampleDates": [
@@ -5650,7 +5650,7 @@
     "21": {
      "wMedian": 13,
      "p75": 35,
-     "min": 7.5,
+     "min": 5,
      "max": 35,
      "days": 3,
      "sampleDates": [
@@ -5966,7 +5966,7 @@
     "21": {
      "wMedian": 30,
      "p75": 40,
-     "min": 30,
+     "min": 25,
      "max": 40,
      "days": 3,
      "sampleDates": [
