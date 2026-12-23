@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T12:12:30.708Z",
+ "updatedAt": "2026-12-23T12:27:31.937Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -72,7 +72,7 @@
   },
   "21": {
    "wMedian": 40,
-   "p75": 50
+   "p75": 45
   },
   "08": {
    "wMedian": 40,
@@ -1556,7 +1556,7 @@
     "21": {
      "wMedian": 40,
      "p75": 50,
-     "min": 30,
+     "min": 25,
      "max": 50,
      "days": 3,
      "sampleDates": [
@@ -2076,16 +2076,16 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 50,
-     "p75": 50,
+     "wMedian": 45,
+     "p75": 45,
      "min": 40,
-     "max": 50,
+     "max": 45,
      "days": 2,
      "sampleDates": [
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.7,
+     "relRatio": 0.63,
      "downDays": 0,
      "observedDays": 2,
      "downRate": 0
@@ -2395,16 +2395,16 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 65,
-     "p75": 65,
+     "wMedian": 55,
+     "p75": 55,
      "min": 45,
-     "max": 65,
+     "max": 55,
      "days": 2,
      "sampleDates": [
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.79,
+     "relRatio": 0.67,
      "downDays": 1,
      "observedDays": 2,
      "downRate": 0.5
@@ -2721,7 +2721,7 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 20,
+     "wMedian": 18,
      "p75": 40,
      "min": 10,
      "max": 40,
@@ -2731,7 +2731,7 @@
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.27,
+     "relRatio": 0.24,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -4994,7 +4994,7 @@
     "21": {
      "wMedian": 33,
      "p75": 35,
-     "min": 30,
+     "min": 25,
      "max": 35,
      "days": 3,
      "sampleDates": [
@@ -5322,7 +5322,7 @@
     "21": {
      "wMedian": 25,
      "p75": 50,
-     "min": 20,
+     "min": 17.5,
      "max": 50,
      "days": 3,
      "sampleDates": [
@@ -5650,7 +5650,7 @@
     "21": {
      "wMedian": 13,
      "p75": 35,
-     "min": 10,
+     "min": 7.5,
      "max": 35,
      "days": 3,
      "sampleDates": [
@@ -5709,7 +5709,7 @@
    "key": null,
    "name": "Hello Kitty's Ribbon Collection",
    "dayMedian": 40,
-   "bestHour": "20",
+   "bestHour": "21",
    "worstHour": "10",
    "blocks": {
     "midday": {
@@ -5964,7 +5964,7 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 35,
+     "wMedian": 30,
      "p75": 40,
      "min": 30,
      "max": 40,
@@ -5974,7 +5974,7 @@
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.88,
+     "relRatio": 0.75,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -6574,15 +6574,15 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 50,
-     "p75": 50,
-     "min": 50,
-     "max": 50,
+     "wMedian": 45,
+     "p75": 45,
+     "min": 45,
+     "max": 45,
      "days": 1,
      "sampleDates": [
       "2026-12-23"
      ],
-     "relRatio": 0.29,
+     "relRatio": 0.26,
      "downDays": 0,
      "observedDays": 1,
      "downRate": 0
