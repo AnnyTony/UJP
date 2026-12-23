@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T10:42:35.490Z",
+ "updatedAt": "2026-12-23T10:57:36.352Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -647,7 +647,7 @@
     },
     "19": {
      "wMedian": 45,
-     "p75": 50,
+     "p75": 48,
      "min": 35,
      "max": 65,
      "days": 8,
@@ -4698,7 +4698,7 @@
   "a5fd26f6-ef34-4606-9c70-e23355d8a9b9": {
    "key": "mayhem",
    "name": "Despicable Me: Minion Mayhem",
-   "dayMedian": 50,
+   "dayMedian": 49,
    "bestHour": "08",
    "worstHour": "09",
    "blocks": {
@@ -4721,7 +4721,7 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 45,
+     "wMedian": 40,
      "p75": 53,
      "days": 11,
      "golden": false
@@ -4746,7 +4746,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.2,
+     "relRatio": 1.23,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -4767,7 +4767,7 @@
       "2026-12-18",
       "2026-12-23"
      ],
-     "relRatio": 1.06,
+     "relRatio": 1.09,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -4789,7 +4789,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 0.96,
+     "relRatio": 0.98,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -4810,7 +4810,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.9,
+     "relRatio": 0.92,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -4830,7 +4830,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 1.03,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -4851,7 +4851,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 1.03,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -4874,7 +4874,7 @@
       "2026-12-20",
       "2026-12-23"
      ],
-     "relRatio": 1.1,
+     "relRatio": 1.13,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -4897,7 +4897,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.2,
+     "relRatio": 1.23,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -4918,13 +4918,13 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.9,
+     "relRatio": 0.92,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
     },
     "19": {
-     "wMedian": 50,
+     "wMedian": 40,
      "p75": 60,
      "min": 25,
      "max": 70,
@@ -4939,7 +4939,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 0.82,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -4959,7 +4959,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.7,
+     "relRatio": 0.72,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -4974,7 +4974,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.66,
+     "relRatio": 0.68,
      "downDays": 0,
      "observedDays": 2,
      "downRate": 0
@@ -4994,7 +4994,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.6,
+     "relRatio": 0.62,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -5014,7 +5014,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.36,
+     "relRatio": 1.39,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -5252,7 +5252,7 @@
     "19": {
      "wMedian": 50,
      "p75": 58,
-     "min": 37.5,
+     "min": 35,
      "max": 72.5,
      "days": 8,
      "sampleDates": [
