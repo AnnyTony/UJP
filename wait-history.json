@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T08:12:32.853Z",
+ "updatedAt": "2026-12-23T08:27:32.371Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -10,7 +10,7 @@
   "maeMinutes": 17,
   "within15Pct": 62,
   "within30Pct": 86,
-  "points": 1553,
+  "points": 1554,
   "testDays": [
    "2026-12-14",
    "2026-12-15",
@@ -113,7 +113,7 @@
     "evening": {
      "wMedian": 40,
      "p75": 50,
-     "days": 10,
+     "days": 11,
      "golden": false,
      "redAlert": true
     }
@@ -271,11 +271,11 @@
      "redAlert": true
     },
     "17": {
-     "wMedian": 75,
-     "p75": 85,
+     "wMedian": 70,
+     "p75": 75,
      "min": 60,
      "max": 120,
-     "days": 9,
+     "days": 10,
      "sampleDates": [
       "2026-12-11",
       "2026-12-12",
@@ -285,11 +285,12 @@
       "2026-12-16",
       "2026-12-17",
       "2026-12-18",
-      "2026-12-21"
+      "2026-12-21",
+      "2026-12-23"
      ],
-     "relRatio": 1.62,
+     "relRatio": 1.51,
      "downDays": 0,
-     "observedDays": 9,
+     "observedDays": 10,
      "downRate": 0,
      "redAlert": true
     },
@@ -599,7 +600,7 @@
      "downRate": 0
     },
     "17": {
-     "wMedian": 70,
+     "wMedian": 73,
      "p75": 80,
      "min": 60,
      "max": 115,
@@ -616,7 +617,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.27,
+     "relRatio": 1.33,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -923,9 +924,9 @@
     },
     "17": {
      "wMedian": 35,
-     "p75": 40,
+     "p75": 38,
      "min": 15,
-     "max": 45,
+     "max": 40,
      "days": 10,
      "sampleDates": [
       "2026-12-11",
@@ -1457,7 +1458,7 @@
     "17": {
      "wMedian": 120,
      "p75": 135,
-     "min": 80,
+     "min": 85,
      "max": 145,
      "days": 10,
      "sampleDates": [
@@ -1773,7 +1774,7 @@
     "17": {
      "wMedian": 30,
      "p75": 40,
-     "min": 30,
+     "min": 22.5,
      "max": 40,
      "days": 7,
      "sampleDates": [
@@ -4854,7 +4855,7 @@
     "17": {
      "wMedian": 60,
      "p75": 65,
-     "min": 45,
+     "min": 47.5,
      "max": 72.5,
      "days": 10,
      "sampleDates": [
