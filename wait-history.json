@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-23T09:27:29.220Z",
+ "updatedAt": "2026-12-23T09:42:45.514Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-23"
@@ -419,7 +419,7 @@
   "1a01f6d5-7149-41a6-a4d8-ba0a37a8a22e": {
    "key": "snoopyAce",
    "name": "Snoopy's Flying Ace Adventure",
-   "dayMedian": 58,
+   "dayMedian": 55,
    "bestHour": "08",
    "worstHour": "16",
    "blocks": {
@@ -467,7 +467,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 0.87,
+     "relRatio": 0.91,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -488,7 +488,7 @@
       "2026-12-18",
       "2026-12-23"
      ],
-     "relRatio": 1.04,
+     "relRatio": 1.09,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -510,7 +510,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 1.13,
+     "relRatio": 1.18,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -531,7 +531,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.18,
+     "relRatio": 1.24,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -551,7 +551,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.22,
+     "relRatio": 1.27,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -572,7 +572,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.22,
+     "relRatio": 1.27,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -595,7 +595,7 @@
       "2026-12-20",
       "2026-12-23"
      ],
-     "relRatio": 1.48,
+     "relRatio": 1.55,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -618,14 +618,14 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.3,
+     "relRatio": 1.36,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
     },
     "18": {
-     "wMedian": 55,
-     "p75": 63,
+     "wMedian": 50,
+     "p75": 55,
      "min": 30,
      "max": 85,
      "days": 8,
@@ -639,7 +639,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.96,
+     "relRatio": 0.91,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -659,7 +659,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.78,
+     "relRatio": 0.82,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -679,7 +679,7 @@
       "2026-12-17",
       "2026-12-22"
      ],
-     "relRatio": 0.61,
+     "relRatio": 0.64,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -694,7 +694,7 @@
       "2026-12-12",
       "2026-12-13"
      ],
-     "relRatio": 0.43,
+     "relRatio": 0.45,
      "downDays": 0,
      "observedDays": 2,
      "downRate": 0
@@ -714,7 +714,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.26,
+     "relRatio": 0.27,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -734,7 +734,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.52,
+     "relRatio": 0.55,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
