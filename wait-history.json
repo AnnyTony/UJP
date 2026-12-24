@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T11:12:30.418Z",
+ "updatedAt": "2026-12-24T11:27:34.605Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -10,7 +10,7 @@
   "maeMinutes": 15,
   "within15Pct": 67,
   "within30Pct": 88,
-  "points": 1923,
+  "points": 1922,
   "testDays": [
    "2026-12-14",
    "2026-12-15",
@@ -68,7 +68,7 @@
    "p75": 80
   },
   "20": {
-   "wMedian": 40,
+   "wMedian": 45,
    "p75": 45
   },
   "21": {
@@ -350,9 +350,9 @@
      "redAlert": true
     },
     "20": {
-     "wMedian": 28,
-     "p75": 30,
-     "min": 10,
+     "wMedian": 30,
+     "p75": 33,
+     "min": 22.5,
      "max": 57.5,
      "days": 9,
      "sampleDates": [
@@ -366,7 +366,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.62,
+     "relRatio": 0.67,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0,
@@ -694,7 +694,7 @@
     },
     "20": {
      "wMedian": 35,
-     "p75": 38,
+     "p75": 40,
      "min": 20,
      "max": 65,
      "days": 9,
@@ -1036,7 +1036,7 @@
      "wMedian": 5,
      "p75": 5,
      "min": 5,
-     "max": 10,
+     "max": 7.5,
      "days": 9,
      "sampleDates": [
       "2026-12-12",
@@ -1337,7 +1337,7 @@
    "key": "mario",
    "name": "Mario Kart: Koopa's Challenge™",
    "dayMedian": 120,
-   "bestHour": "20",
+   "bestHour": "21",
    "worstHour": "09",
    "blocks": {
     "morning": {
@@ -1592,7 +1592,7 @@
      "downRate": 0
     },
     "20": {
-     "wMedian": 40,
+     "wMedian": 45,
      "p75": 45,
      "min": 25,
      "max": 77.5,
@@ -1608,7 +1608,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.33,
+     "relRatio": 0.38,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -2140,9 +2140,9 @@
     },
     "20": {
      "wMedian": 63,
-     "p75": 105,
+     "p75": 100,
      "min": 50,
-     "max": 105,
+     "max": 100,
      "days": 5,
      "sampleDates": [
       "2026-12-12",
@@ -2473,9 +2473,9 @@
     },
     "20": {
      "wMedian": 75,
-     "p75": 120,
+     "p75": 108,
      "min": 67.5,
-     "max": 120,
+     "max": 107.5,
      "days": 4,
      "sampleDates": [
       "2026-12-12",
@@ -2807,7 +2807,7 @@
     },
     "20": {
      "wMedian": 30,
-     "p75": 45,
+     "p75": 43,
      "min": 22.5,
      "max": 60,
      "days": 9,
@@ -3504,9 +3504,9 @@
       "2026-12-24"
      ],
      "relRatio": 0.67,
-     "downDays": 0,
+     "downDays": 1,
      "observedDays": 9,
-     "downRate": 0
+     "downRate": 0.11
     },
     "21": {
      "wMedian": 15,
@@ -4486,9 +4486,9 @@
     },
     "20": {
      "wMedian": 20,
-     "p75": 38,
+     "p75": 30,
      "min": 10,
-     "max": 40,
+     "max": 37.5,
      "days": 9,
      "sampleDates": [
       "2026-12-12",
@@ -6477,7 +6477,7 @@
     },
     "20": {
      "wMedian": 25,
-     "p75": 40,
+     "p75": 35,
      "min": 15,
      "max": 62.5,
      "days": 9,
@@ -6817,9 +6817,9 @@
     },
     "20": {
      "wMedian": 90,
-     "p75": 110,
+     "p75": 100,
      "min": 60,
-     "max": 110,
+     "max": 100,
      "days": 5,
      "sampleDates": [
       "2026-12-12",
