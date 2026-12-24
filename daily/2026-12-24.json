@@ -7,6 +7,7 @@
    "hours": {
     "10": {
      "samples": [
+      30,
       30
      ],
      "down": false
@@ -37,6 +38,7 @@
    "hours": {
     "10": {
      "samples": [
+      40,
       40
      ],
      "down": false
@@ -67,6 +69,7 @@
    "hours": {
     "10": {
      "samples": [
+      10,
       10
      ],
      "down": false
@@ -97,7 +100,8 @@
    "hours": {
     "10": {
      "samples": [
-      160
+      160,
+      170
      ],
      "down": false
     },
@@ -127,7 +131,8 @@
    "hours": {
     "10": {
      "samples": [
-      60
+      60,
+      65
      ],
      "down": false
     },
@@ -157,7 +162,8 @@
    "hours": {
     "10": {
      "samples": [
-      70
+      70,
+      65
      ],
      "down": false
     },
@@ -187,6 +193,7 @@
    "hours": {
     "10": {
      "samples": [
+      60,
       60
      ],
      "down": false
@@ -217,7 +224,8 @@
    "hours": {
     "10": {
      "samples": [
-      15
+      15,
+      25
      ],
      "down": false
     },
@@ -247,6 +255,7 @@
    "hours": {
     "10": {
      "samples": [
+      15,
       15
      ],
      "down": false
@@ -277,6 +286,7 @@
    "hours": {
     "10": {
      "samples": [
+      5,
       5
      ],
      "down": false
@@ -307,7 +317,8 @@
    "hours": {
     "10": {
      "samples": [
-      30
+      30,
+      15
      ],
      "down": false
     },
@@ -337,6 +348,7 @@
    "hours": {
     "10": {
      "samples": [
+      40,
       40
      ],
      "down": false
@@ -367,6 +379,7 @@
    "hours": {
     "10": {
      "samples": [
+      35,
       35
      ],
      "down": false
@@ -397,6 +410,7 @@
    "hours": {
     "10": {
      "samples": [
+      40,
       40
      ],
      "down": false
@@ -427,6 +441,7 @@
    "hours": {
     "10": {
      "samples": [
+      10,
       10
      ],
      "down": false
@@ -457,6 +472,7 @@
    "hours": {
     "10": {
      "samples": [
+      110,
       110
      ],
      "down": false
@@ -487,6 +503,7 @@
    "hours": {
     "10": {
      "samples": [
+      170,
       170
      ],
      "down": false
@@ -517,6 +534,7 @@
    "hours": {
     "10": {
      "samples": [
+      15,
       15
      ],
      "down": false
@@ -544,7 +562,8 @@
    "hours": {
     "10": {
      "samples": [
-      20
+      20,
+      25
      ],
      "down": false
     },
@@ -565,6 +584,7 @@
    "hours": {
     "10": {
      "samples": [
+      30,
       30
      ],
      "down": false
@@ -574,6 +594,30 @@
       30,
       30,
       30,
+      30
+     ],
+     "down": false
+    }
+   }
+  },
+  "413fc496-091b-42d2-9802-97b58d60ce84": {
+   "name": "SING on Tour",
+   "key": "sing",
+   "hours": {
+    "10": {
+     "samples": [
+      25
+     ],
+     "down": false
+    }
+   }
+  },
+  "515ead6c-5ed1-4d51-8187-593ee1fdec30": {
+   "name": "Playing with Curious George™",
+   "key": "george",
+   "hours": {
+    "10": {
+     "samples": [
       30
      ],
      "down": false
@@ -590,6 +634,7 @@
   "09:15": "2026-12-24T00:27:35.371Z",
   "09:30": "2026-12-24T00:42:33.987Z",
   "09:45": "2026-12-24T00:57:35.321Z",
-  "10:00": "2026-12-24T01:12:33.508Z"
+  "10:00": "2026-12-24T01:12:33.508Z",
+  "10:15": "2026-12-24T01:27:31.587Z"
  }
 }
