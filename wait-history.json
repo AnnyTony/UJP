@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T05:12:39.121Z",
+ "updatedAt": "2026-12-24T05:27:32.725Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -1650,7 +1650,7 @@
    "name": "Playing with Curious George™",
    "dayMedian": 30,
    "bestHour": "10",
-   "worstHour": "14",
+   "worstHour": "13",
    "blocks": {
     "midday": {
      "wMedian": 30,
@@ -1763,7 +1763,7 @@
      "downRate": 0
     },
     "14": {
-     "wMedian": 60,
+     "wMedian": 45,
      "p75": 70,
      "min": 30,
      "max": 75,
@@ -1778,7 +1778,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 2,
+     "relRatio": 1.5,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -2631,7 +2631,7 @@
     "14": {
      "wMedian": 73,
      "p75": 90,
-     "min": 70,
+     "min": 65,
      "max": 100,
      "days": 8,
      "sampleDates": [
@@ -5284,7 +5284,7 @@
     "14": {
      "wMedian": 70,
      "p75": 130,
-     "min": 55,
+     "min": 52.5,
      "max": 130,
      "days": 8,
      "sampleDates": [
@@ -5495,7 +5495,7 @@
   "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306": {
    "key": "blast",
    "name": "Illumination’s Villain-Con Minion Blast",
-   "dayMedian": 33,
+   "dayMedian": 31,
    "bestHour": "20",
    "worstHour": "16",
    "blocks": {
@@ -5544,7 +5544,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.08,
+     "relRatio": 1.12,
      "downDays": 0,
      "observedDays": 11,
      "downRate": 0
@@ -5566,7 +5566,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.92,
+     "relRatio": 0.96,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -5589,7 +5589,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.32,
+     "relRatio": 1.38,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -5611,13 +5611,13 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.23,
+     "relRatio": 1.28,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
     },
     "14": {
-     "wMedian": 35,
+     "wMedian": 33,
      "p75": 85,
      "min": 25,
      "max": 90,
@@ -5632,7 +5632,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.08,
+     "relRatio": 1.06,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5653,7 +5653,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.23,
+     "relRatio": 1.28,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5676,7 +5676,7 @@
       "2026-12-20",
       "2026-12-23"
      ],
-     "relRatio": 1.54,
+     "relRatio": 1.6,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -5699,7 +5699,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.23,
+     "relRatio": 1.28,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -5720,7 +5720,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.86,
+     "relRatio": 0.9,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5741,7 +5741,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 0.46,
+     "relRatio": 0.48,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5762,7 +5762,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 0.31,
+     "relRatio": 0.32,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5778,7 +5778,7 @@
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.4,
+     "relRatio": 0.42,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -5799,7 +5799,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.31,
+     "relRatio": 0.32,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5820,7 +5820,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.31,
+     "relRatio": 0.32,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
