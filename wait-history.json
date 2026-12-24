@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T10:12:37.950Z",
+ "updatedAt": "2026-12-24T10:27:31.230Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -113,7 +113,7 @@
     },
     "evening": {
      "wMedian": 40,
-     "p75": 55,
+     "p75": 53,
      "days": 12,
      "golden": false,
      "redAlert": true
@@ -328,7 +328,7 @@
     },
     "19": {
      "wMedian": 40,
-     "p75": 55,
+     "p75": 53,
      "min": 27.5,
      "max": 105,
      "days": 9,
@@ -3586,7 +3586,7 @@
     },
     "evening": {
      "wMedian": 10,
-     "p75": 10,
+     "p75": 13,
      "days": 12,
      "golden": false
     }
@@ -3798,7 +3798,7 @@
     },
     "19": {
      "wMedian": 10,
-     "p75": 10,
+     "p75": 13,
      "min": 5,
      "max": 25,
      "days": 9,
@@ -5261,7 +5261,7 @@
     },
     "evening": {
      "wMedian": 50,
-     "p75": 65,
+     "p75": 60,
      "days": 12,
      "golden": false
     }
@@ -5473,7 +5473,7 @@
     },
     "19": {
      "wMedian": 50,
-     "p75": 65,
+     "p75": 60,
      "min": 35,
      "max": 72.5,
      "days": 9,
@@ -5934,7 +5934,7 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 38,
+     "wMedian": 40,
      "p75": 45,
      "days": 12,
      "golden": false
@@ -6140,7 +6140,7 @@
      "downRate": 0
     },
     "19": {
-     "wMedian": 38,
+     "wMedian": 40,
      "p75": 45,
      "min": 32.5,
      "max": 72.5,
@@ -6156,7 +6156,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.95,
+     "relRatio": 1,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -6226,7 +6226,7 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 50,
+     "wMedian": 53,
      "p75": 60,
      "days": 12,
      "golden": true
@@ -6437,7 +6437,7 @@
      "downRate": 0
     },
     "19": {
-     "wMedian": 50,
+     "wMedian": 53,
      "p75": 60,
      "min": 30,
      "max": 82.5,
@@ -6453,7 +6453,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.57,
+     "relRatio": 0.61,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
