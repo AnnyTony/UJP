@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T02:42:35.957Z",
+ "updatedAt": "2026-12-24T02:57:33.473Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -5167,7 +5167,7 @@
      "downRate": 0
     },
     "11": {
-     "wMedian": 50,
+     "wMedian": 53,
      "p75": 75,
      "min": 40,
      "max": 130,
@@ -5183,7 +5183,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.93,
+     "relRatio": 0.99,
      "downDays": 1,
      "observedDays": 9,
      "downRate": 0.11
@@ -5444,7 +5444,7 @@
   "cdc1d6c1-99d6-4385-9754-bc7ea8b8a306": {
    "key": "blast",
    "name": "Illumination’s Villain-Con Minion Blast",
-   "dayMedian": 31,
+   "dayMedian": 33,
    "bestHour": "20",
    "worstHour": "16",
    "blocks": {
@@ -5493,13 +5493,13 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.12,
+     "relRatio": 1.08,
      "downDays": 0,
      "observedDays": 11,
      "downRate": 0
     },
     "11": {
-     "wMedian": 28,
+     "wMedian": 30,
      "p75": 35,
      "min": 20,
      "max": 70,
@@ -5515,7 +5515,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.9,
+     "relRatio": 0.92,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -5537,7 +5537,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 1.44,
+     "relRatio": 1.38,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -5558,7 +5558,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.28,
+     "relRatio": 1.23,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5578,7 +5578,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.12,
+     "relRatio": 1.08,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -5599,7 +5599,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.28,
+     "relRatio": 1.23,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5622,7 +5622,7 @@
       "2026-12-20",
       "2026-12-23"
      ],
-     "relRatio": 1.6,
+     "relRatio": 1.54,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -5645,7 +5645,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.28,
+     "relRatio": 1.23,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -5666,7 +5666,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 0.9,
+     "relRatio": 0.86,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5687,7 +5687,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 0.48,
+     "relRatio": 0.46,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5708,7 +5708,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 0.32,
+     "relRatio": 0.31,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5724,7 +5724,7 @@
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.42,
+     "relRatio": 0.4,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -5745,7 +5745,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.32,
+     "relRatio": 0.31,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -5766,7 +5766,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.32,
+     "relRatio": 0.31,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
