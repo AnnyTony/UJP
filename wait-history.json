@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T10:41:06.937Z",
+ "updatedAt": "2026-12-24T10:57:32.953Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -113,7 +113,7 @@
     },
     "evening": {
      "wMedian": 40,
-     "p75": 50,
+     "p75": 45,
      "days": 12,
      "golden": false,
      "redAlert": true
@@ -328,7 +328,7 @@
     },
     "19": {
      "wMedian": 40,
-     "p75": 50,
+     "p75": 43,
      "min": 27.5,
      "max": 105,
      "days": 9,
@@ -671,7 +671,7 @@
     },
     "19": {
      "wMedian": 48,
-     "p75": 50,
+     "p75": 48,
      "min": 35,
      "max": 65,
      "days": 9,
@@ -2907,7 +2907,7 @@
     },
     "evening": {
      "wMedian": 30,
-     "p75": 35,
+     "p75": 30,
      "days": 12,
      "golden": true
     }
@@ -3119,9 +3119,9 @@
     },
     "19": {
      "wMedian": 30,
-     "p75": 35,
+     "p75": 30,
      "min": 15,
-     "max": 40,
+     "max": 35,
      "days": 9,
      "sampleDates": [
       "2026-12-12",
@@ -4240,10 +4240,10 @@
      "golden": false
     },
     "evening": {
-     "wMedian": 30,
+     "wMedian": 33,
      "p75": 40,
      "days": 12,
-     "golden": true
+     "golden": false
     }
    },
    "hours": {
@@ -4452,9 +4452,9 @@
      "downRate": 0
     },
     "19": {
-     "wMedian": 30,
+     "wMedian": 33,
      "p75": 40,
-     "min": 20,
+     "min": 25,
      "max": 60,
      "days": 9,
      "sampleDates": [
@@ -4468,7 +4468,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.75,
+     "relRatio": 0.83,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -5813,7 +5813,7 @@
     },
     "19": {
      "wMedian": 15,
-     "p75": 30,
+     "p75": 25,
      "min": 10,
      "max": 57.5,
      "days": 9,
@@ -5935,7 +5935,7 @@
     },
     "evening": {
      "wMedian": 40,
-     "p75": 50,
+     "p75": 45,
      "days": 12,
      "golden": false
     }
@@ -6141,7 +6141,7 @@
     },
     "19": {
      "wMedian": 40,
-     "p75": 50,
+     "p75": 45,
      "min": 32.5,
      "max": 72.5,
      "days": 9,
@@ -6566,7 +6566,7 @@
     },
     "evening": {
      "wMedian": 105,
-     "p75": 115,
+     "p75": 120,
      "days": 12,
      "golden": true
     }
@@ -6777,7 +6777,7 @@
     },
     "19": {
      "wMedian": 105,
-     "p75": 115,
+     "p75": 120,
      "min": 87.5,
      "max": 130,
      "days": 9,
