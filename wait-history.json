@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T12:12:34.662Z",
+ "updatedAt": "2026-12-24T12:27:32.957Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -72,7 +72,7 @@
    "p75": 50
   },
   "21": {
-   "wMedian": 35,
+   "wMedian": 33,
    "p75": 40
   },
   "08": {
@@ -374,7 +374,7 @@
     },
     "21": {
      "wMedian": 5,
-     "p75": 5,
+     "p75": 18,
      "min": 5,
      "max": 45,
      "days": 4,
@@ -717,7 +717,7 @@
     },
     "21": {
      "wMedian": 25,
-     "p75": 35,
+     "p75": 28,
      "min": 25,
      "max": 50,
      "days": 4,
@@ -1617,7 +1617,7 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 35,
+     "wMedian": 33,
      "p75": 40,
      "min": 20,
      "max": 50,
@@ -1628,7 +1628,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.29,
+     "relRatio": 0.28,
      "downDays": 1,
      "observedDays": 4,
      "downRate": 0.25
@@ -5606,7 +5606,7 @@
    "key": "blast",
    "name": "Illumination’s Villain-Con Minion Blast",
    "dayMedian": 33,
-   "bestHour": "20",
+   "bestHour": "21",
    "worstHour": "16",
    "blocks": {
     "morning": {
@@ -5884,7 +5884,7 @@
      "downRate": 0
     },
     "21": {
-     "wMedian": 10,
+     "wMedian": 8,
      "p75": 13,
      "min": 5,
      "max": 35,
@@ -5895,7 +5895,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 0.31,
+     "relRatio": 0.25,
      "downDays": 0,
      "observedDays": 4,
      "downRate": 0
@@ -6215,7 +6215,7 @@
     },
     "21": {
      "wMedian": 30,
-     "p75": 35,
+     "p75": 33,
      "min": 25,
      "max": 40,
      "days": 4,
