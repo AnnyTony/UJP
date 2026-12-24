@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T04:12:34.380Z",
+ "updatedAt": "2026-12-24T04:27:34.177Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -2844,7 +2844,7 @@
     },
     "midday": {
      "wMedian": 50,
-     "p75": 60,
+     "p75": 59,
      "days": 14,
      "golden": false
     },
@@ -2933,7 +2933,7 @@
     },
     "13": {
      "wMedian": 50,
-     "p75": 60,
+     "p75": 58,
      "min": 35,
      "max": 110,
      "days": 9,
@@ -3165,7 +3165,7 @@
   "860ccdb4-6b56-4274-b79e-b66945faaa61": {
    "key": null,
    "name": "SADAKO'S CURSE: DARK HORROR RIDE",
-   "dayMedian": 20,
+   "dayMedian": 21,
    "bestHour": "20",
    "worstHour": "16",
    "blocks": {
@@ -3176,7 +3176,7 @@
      "golden": false
     },
     "midday": {
-     "wMedian": 22,
+     "wMedian": 23,
      "p75": 28,
      "days": 14,
      "golden": false
@@ -3214,7 +3214,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1,
+     "relRatio": 0.94,
      "downDays": 0,
      "observedDays": 11,
      "downRate": 0
@@ -3236,7 +3236,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.25,
+     "relRatio": 1.18,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -3259,13 +3259,13 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.15,
+     "relRatio": 1.08,
      "downDays": 1,
      "observedDays": 10,
      "downRate": 0.1
     },
     "13": {
-     "wMedian": 20,
+     "wMedian": 23,
      "p75": 30,
      "min": 15,
      "max": 85,
@@ -3281,7 +3281,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1,
+     "relRatio": 1.08,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -3301,7 +3301,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 0.94,
      "downDays": 0,
      "observedDays": 7,
      "downRate": 0
@@ -3322,7 +3322,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.75,
+     "relRatio": 1.65,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -3345,7 +3345,7 @@
       "2026-12-20",
       "2026-12-23"
      ],
-     "relRatio": 1.75,
+     "relRatio": 1.65,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -3368,7 +3368,7 @@
       "2026-12-21",
       "2026-12-23"
      ],
-     "relRatio": 1.5,
+     "relRatio": 1.41,
      "downDays": 0,
      "observedDays": 10,
      "downRate": 0
@@ -3389,7 +3389,7 @@
       "2026-12-17",
       "2026-12-23"
      ],
-     "relRatio": 1.25,
+     "relRatio": 1.18,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -3410,7 +3410,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 1,
+     "relRatio": 0.94,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -3431,7 +3431,7 @@
       "2026-12-22",
       "2026-12-23"
      ],
-     "relRatio": 0.75,
+     "relRatio": 0.71,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -3447,7 +3447,7 @@
       "2026-12-13",
       "2026-12-23"
      ],
-     "relRatio": 0.75,
+     "relRatio": 0.71,
      "downDays": 0,
      "observedDays": 3,
      "downRate": 0
@@ -3468,7 +3468,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1,
+     "relRatio": 0.94,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -3489,7 +3489,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1,
+     "relRatio": 0.94,
      "downDays": 0,
      "observedDays": 8,
      "downRate": 0
@@ -4578,7 +4578,7 @@
     "13": {
      "wMedian": 65,
      "p75": 70,
-     "min": 40,
+     "min": 45,
      "max": 95,
      "days": 9,
      "sampleDates": [
@@ -7182,7 +7182,7 @@
     },
     "13": {
      "wMedian": 70,
-     "p75": 80,
+     "p75": 70,
      "min": 55,
      "max": 90,
      "days": 9,
