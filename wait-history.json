@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": "2026-12-24T04:27:34.177Z",
+ "updatedAt": "2026-12-24T04:42:31.344Z",
  "dateRange": [
   "2026-12-11",
   "2026-12-24"
@@ -1645,7 +1645,7 @@
    "name": "Playing with Curious George™",
    "dayMedian": 30,
    "bestHour": "10",
-   "worstHour": "14",
+   "worstHour": "13",
    "blocks": {
     "midday": {
      "wMedian": 30,
@@ -1736,7 +1736,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 45,
+     "wMedian": 60,
      "p75": 60,
      "min": 30,
      "max": 75,
@@ -1752,7 +1752,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 1.5,
+     "relRatio": 2,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
@@ -2844,7 +2844,7 @@
     },
     "midday": {
      "wMedian": 50,
-     "p75": 59,
+     "p75": 58,
      "days": 14,
      "golden": false
     },
@@ -2933,7 +2933,7 @@
     },
     "13": {
      "wMedian": 50,
-     "p75": 58,
+     "p75": 55,
      "min": 35,
      "max": 110,
      "days": 9,
@@ -4578,7 +4578,7 @@
     "13": {
      "wMedian": 65,
      "p75": 70,
-     "min": 45,
+     "min": 47.5,
      "max": 95,
      "days": 9,
      "sampleDates": [
@@ -7181,7 +7181,7 @@
      "downRate": 0
     },
     "13": {
-     "wMedian": 70,
+     "wMedian": 60,
      "p75": 70,
      "min": 55,
      "max": 90,
@@ -7197,7 +7197,7 @@
       "2026-12-23",
       "2026-12-24"
      ],
-     "relRatio": 2.33,
+     "relRatio": 2,
      "downDays": 0,
      "observedDays": 9,
      "downRate": 0
